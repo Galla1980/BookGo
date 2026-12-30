@@ -252,6 +252,11 @@ namespace GUI_327LG
             {
                 form = new T();
                 form.MdiParent = this;
+                form.FormClosed += (_, _) =>
+                {
+                    if (!Disposing && !menuPrincipal_327LG.IsDisposed)
+                        menuPrincipal_327LG.Actualizar_327LG();
+                };
                 form.Show();
             }
         }

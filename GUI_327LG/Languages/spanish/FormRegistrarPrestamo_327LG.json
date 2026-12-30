@@ -2,10 +2,10 @@
     "label":
     {
       "lblTitulo": "Registrar préstamo",
-      "lblClientes": "Clientes registrados:",
+      "lblClientes": "Lectores registrados",
       "lblDNI": "DNI del cliente:",
       "lblLibroSeleccionado": "Libro seleccionado:",
-      "lblSeleccionarLibro": "No seleccionó ningún libro",
+      "lblSeleccionarLibro": "Sin seleccionar",
       "lblTituloLibro": "Título",
       "lblAutor": "Autor",
       "lblEditorial": "Editorial",
@@ -24,7 +24,7 @@
     },
     "checkbox":
     {
-      "chkVerMail": "Ver mail"
+      "chkVerMail": "Ver correo"
     },
 
     "button":

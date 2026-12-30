@@ -1,62 +1,67 @@
-# Book&Go · Biblioteca de demostración
+# Book&Go · Gestión de bibliotecas
 
-**C# · .NET 8 · Windows Forms · SQL Server LocalDB**
+**C#  /  .NET 8  /  Windows Forms  /  SQL Server LocalDB**  ·  [English](docs/English.md)
 
-Aplicación de escritorio para gestionar el catálogo, los préstamos y las devoluciones de una biblioteca. Esta versión de mi proyecto académico permite recorrer el sistema con datos ficticios. Cada inicio prepara una biblioteca nueva y cada cierre normal descarta los cambios de la sesión.
+Diseñé y desarrollé Book&Go como proyecto individual de la carrera de Analista de Sistemas en la UAI. La aplicación permite gestionar el catálogo de una biblioteca, prestar ejemplares y registrar su devolución. Esta edición se puede probar con datos ficticios desde el primer inicio.
 
-## Cómo probarla
+![Panel de Book&Go con cuatro títulos, seis ejemplares y un préstamo activo](docs/capturas/inicio.png)
 
-Requiere Windows, el SDK de .NET con soporte para .NET 8, el entorno de escritorio .NET 8 y SQL Server Express LocalDB con la instancia del usuario `MSSQLLocalDB`. La primera compilación necesita acceso a NuGet. Abrí una terminal en la raíz del proyecto y ejecutá
+[Probar la aplicación](#probar-la-aplicación) · [Ver las pantallas](#un-préstamo-paso-a-paso) · [Explorar el código](#del-requisito-al-código) · [Consultar las pruebas](docs/Verificacion.md)
+
+## Probar la aplicación
+
+En Windows, con el SDK de .NET 8, el entorno de escritorio de .NET 8 y SQL Server Express LocalDB instalados, ejecutá desde la raíz del repositorio
 
 ```powershell
 dotnet run --project GUI_327LG -c Release
 ```
 
-También podés abrir `Book&Go.sln` en Visual Studio y elegir **GUI_327LG** como proyecto de inicio.
+También podés abrir `Book&Go.sln` en Visual Studio y elegir **GUI_327LG** como proyecto de inicio. La primera compilación descarga las dependencias de NuGet.
 
-1. Abrí **Iniciar sesión**. El usuario `demo` y su contraseña aleatoria ya están cargados. Confirmá el ingreso.
-2. Consultá los préstamos. Alba Ejemplo tiene un préstamo abierto. Bruno Muestra devolvió un libro con demora y sigue activo como lector.
-3. Registrá un préstamo para Cora Prueba, con el identificador ficticio `00000013`. Elegí un ejemplar disponible, por ejemplo de *La casa de los algoritmos*. La seña es simulada.
-4. Registrá la devolución y verificá el cambio de disponibilidad. Consultá la bitácora y los reportes.
-5. Cerrá la aplicación para finalizar. Al volver a abrirla se restaura el escenario inicial con nuevas claves.
+Abrí **Usuario → Iniciar sesión** y confirmá los datos precargados. La demo genera una contraseña aleatoria y crea una base temporal en la instancia `MSSQLLocalDB`. Al cerrar la aplicación normalmente se eliminan los cambios de esa sesión. Las exportaciones que guardes por tu cuenta permanecen en el equipo.
 
-La edición de demostración no procesa pagos ni solicita datos bancarios. Usá únicamente información inventada. Las exportaciones que guardes manualmente fuera de la base permanecen en el equipo.
+## Un préstamo paso a paso
+
+**1 · Consultá el catálogo.** Cada título puede tener varios ejemplares. En la pantalla inicial se ve que *La biblioteca de las mareas* tiene dos copias y una está prestada.
+
+![Catálogo de cuatro libros con título, autor, editorial y edición](docs/capturas/catalogo.png)
+
+**2 · Registrá el préstamo.** En **Préstamos → Registrar préstamo**, elegí a Cora Prueba y pulsá **Seleccionar cliente**. En **Seleccionar libro**, elegí un ejemplar de *La casa de los algoritmos*. Confirmá el préstamo y la seña simulada. El panel pasará de cinco a cuatro ejemplares disponibles.
+
+![Cora Prueba y un ejemplar de La casa de los algoritmos en el formulario de préstamo](docs/capturas/prestamos.png)
+
+**3 · Comprobá la devolución.** En **Préstamos → Registrar devolución**, buscá a Cora con el identificador ficticio `00000013`. Devolvé el ejemplar como **Disponible**. El panel volverá a mostrar cinco ejemplares disponibles.
+
+<details>
+<summary>Ver la pantalla de devoluciones al iniciar la demo</summary>
+
+La biblioteca comienza con un préstamo abierto y otro devuelto fuera de plazo. Las fechas son relativas al día de ejecución.
+
+![Préstamo pendiente de Alba y devolución de Bruno registrada dos días después del vencimiento](docs/capturas/devoluciones.png)
+
+</details>
 
 ## Del requisito al código
 
-| Regla | Implementación | Cómo se comprueba |
+El problema central es mantener sincronizados el estado del préstamo y el del ejemplar, incluso si una operación falla a mitad de camino.
+
+| Regla de negocio | Decisión técnica | Comprobación |
 |---|---|---|
-| Un ejemplar solo admite un préstamo abierto | [Transacción de préstamo](DAL_327LG/DALPrestamo_327LG.cs) e [índices únicos](Demo/Esquema.sql) | Un segundo intento sobre el mismo ejemplar se rechaza. |
-| Un lector con un préstamo abierto no puede iniciar otro | Validación al crear el préstamo dentro de la transacción | Si se rechaza el alta, la reserva se revierte y el otro libro sigue disponible. |
-| La devolución y el estado del ejemplar deben coincidir | La devolución actualiza ambos registros en la misma transacción | Un número de préstamo incorrecto mantiene el ejemplar prestado. |
-| Un préstamo cerrado no desactiva al lector | Las consultas usan nombres distintos para los estados de préstamo y cliente | El caso de Bruno comprueba ambos estados. |
+| Un ejemplar admite un solo préstamo activo. | [Actualización condicional](DAL_327LG/DALPrestamo_327LG.cs) e [índice único filtrado](Demo/Esquema.sql). | Se rechaza un segundo préstamo del mismo ejemplar. |
+| Un lector con un préstamo activo no puede iniciar otro. | La reserva y el alta comparten una transacción. | Cuando se rechaza el alta, el segundo libro sigue disponible. |
+| Una devolución debe coincidir con el préstamo. | El cierre comprueba los identificadores del préstamo y del ejemplar. | Si el identificador es incorrecto, el ejemplar sigue prestado. |
+| Devolver un libro no desactiva al lector. | El mapeo usa columnas distintas para ambos estados. | Bruno sigue activo después de devolver el libro. |
 
-La interfaz WinForms llama a la capa de negocio (BLL). El acceso a SQL Server queda en DAL, las entidades están en BE y los servicios compartidos manejan sesión, idiomas, contraseñas y cifrado.
+La [interfaz](GUI_327LG) delega las operaciones en la [capa de negocio](BLL_327LG). La [capa de datos](DAL_327LG) usa ADO.NET y SQL Server. Las [entidades](BE_327LG) representan el dominio y los [servicios](Services_327LG) gestionan sesión, idiomas y protección de datos.
 
-## Base de datos y alcance
+## Calidad y seguridad
 
-- [Esquema](Demo/Esquema.sql) de 24 tablas reconstruido para esta edición. [Datos de ejemplo](Demo/Datos.sql) con dos perfiles, tres lectores, cuatro títulos, seis ejemplares, dos préstamos y una sanción.
-- [Inicio y cierre de sesión de demostración](Demo/SesionDemo.cs). El programa crea una base de nombre aleatorio en LocalDB con autenticación integrada. No acepta cadenas de conexión ni respaldos externos. Los scripts necesitan parámetros generados por el iniciador y no se ejecutan por separado.
-- Los correos de lectores usan AES-256-GCM y una clave efímera. Las contraseñas usan PBKDF2-HMAC-SHA256 con sal individual. No se admiten formatos heredados.
-- La cuenta precargada tiene permisos administrativos dentro de esta demo local. No usar con datos reales ni desplegar como servicio compartido. Los controles de integridad de la aplicación son parte del ejercicio académico.
-- Si se interrumpe el proceso a la fuerza, puede quedar una base temporal con prefijo `BookGoDemo_`. El inicio siguiente crea otra base. No se eliminan bases por coincidencia de nombre.
-- Los manuales y respaldos de la entrega original se mantienen fuera de esta edición. La ayuda en PDF y la restauración de copias están deshabilitadas.
+- [Integración continua](.github/workflows/ci.yml) con compilación en Windows, pruebas unitarias, recorridos contra LocalDB y carga de formularios en español e inglés.
+- [Auditoría de seguridad](.github/workflows/security.yml) de paquetes NuGet y revisión de archivos que deben quedar fuera del repositorio.
+- [Dependabot](.github/dependabot.yml) para proponer actualizaciones semanales de NuGet y GitHub Actions.
 
-## Pruebas
+[Cómo repetir las pruebas y regenerar las capturas](docs/Verificacion.md) · [Esquema SQL](Demo/Esquema.sql) · [Datos de ejemplo](Demo/Datos.sql)
 
-Desde la raíz del repositorio en Windows
+> **Alcance académico.** Usá datos ficticios. La cuenta de prueba es administradora. Las operaciones de pago son simuladas. No se incluyen respaldos ni documentos privados.
 
-```powershell
-dotnet build 'Book&Go.sln' -c Release
-dotnet test Seguridad.Tests -c Release --no-build
-dotnet run --project Demo -c Release --no-build -- --verificar
-dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
-```
-
-Las [pruebas unitarias](Seguridad.Tests/ProteccionTests.cs) comprueban el manejo de contraseñas y correos. La [verificación de integración](Demo/Program.cs) recorre los flujos principales en una base temporal propia. La última orden carga los formularios de inicio, préstamos y devoluciones en segundo plano y prueba el cambio de idioma. Devuelve código 0 si termina correctamente.
-
-El registro de la seña, las sanciones, la auditoría y la actualización de los controles de integridad se ejecutan fuera de la transacción que une préstamo y ejemplar. Los reportes PDF conservan la dependencia académica iTextSharp, que genera advertencias de compatibilidad con .NET 8.
-
-## Autor
-
-Lucas Gallardo Camilli · [Portfolio](https://lucasgallardo.dev/es/)
+**Lucas Gallardo Camilli** · [Portfolio](https://lucasgallardo.dev/es/) · [GitHub](https://github.com/Galla1980)

@@ -13,7 +13,7 @@ namespace GUI_327LG.GUIRF1
         BLLSancion_327LG bllSancion_327LG;
         BLLEjemplar_327LG bLLEjemplar_327LG;
 
-        private string dniCliente_327LG = string.Empty;
+        private string? dniCliente_327LG;
         string Estado = Estado_327LG.Disponible.ToString();
 
         public FormRegDevolucion_327LG()
@@ -125,7 +125,7 @@ namespace GUI_327LG.GUIRF1
             }
         }
 
-        private void CargarGrillaPrestamos_327LG(string dniCliente)
+        private void CargarGrillaPrestamos_327LG(string? dniCliente)
         {
             var linq = from x in bllPrestamo_327LG.ObtenerPrestamos_327LG(dniCliente) select new { nroPrestamo = x.nroPrestamo_327LG, FechaDevolucion = x.FechaDevolucion_327LG, FechaADevolver = x.FechaADevolver_327LG, TituloLibro = x.Ejemplar_327LG.libro_327LG.titulo_327LG, Estado = x.Activo_327LG };
             dgvPrestamos.DataSource = linq.ToList();
@@ -134,11 +134,11 @@ namespace GUI_327LG.GUIRF1
             {
                 if (Convert.ToBoolean(row.Cells[4].Value) == false)
                 {
-                    row.DefaultCellStyle.BackColor = Color.LightGreen;
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(218, 244, 236);
                 }
                 else if (Convert.ToDateTime(row.Cells[2].Value) < DateTime.Today)
                 {
-                    row.DefaultCellStyle.BackColor = Color.Red;
+                    row.DefaultCellStyle.BackColor = Color.MistyRose;
                 }
                 if (dgvPrestamos.Rows.Count > 0)
                     dgvPrestamos.ClearSelection();
@@ -147,20 +147,25 @@ namespace GUI_327LG.GUIRF1
             dgvPrestamos.Columns[1].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_devolucion");
             dgvPrestamos.Columns[2].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_a_devolver");
             dgvPrestamos.Columns[3].HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo_libro");
-            dgvPrestamos.Columns[0].FillWeight = 15;
-            dgvPrestamos.Columns[1].FillWeight = 15;
-            dgvPrestamos.Columns[2].FillWeight = 15;
-            dgvPrestamos.Columns[3].FillWeight = 60;
+            bool en = LM_327LG.Idioma_327LG == "english";
+            dgvPrestamos.Columns[0].HeaderText = en ? "Loan" : "N.º";
+            dgvPrestamos.Columns[1].HeaderText = en ? "Returned" : "Devolución";
+            dgvPrestamos.Columns[2].HeaderText = en ? "Due date" : "Vencimiento";
+            dgvPrestamos.Columns[1].DefaultCellStyle.NullValue = en ? "Pending" : "Pendiente";
+            dgvPrestamos.Columns[1].DefaultCellStyle.Format = "dd/MM/yyyy";
+            dgvPrestamos.Columns[2].DefaultCellStyle.Format = "dd/MM/yyyy";
+            dgvPrestamos.Columns[0].FillWeight = 10;
+            dgvPrestamos.Columns[1].FillWeight = 21;
+            dgvPrestamos.Columns[2].FillWeight = 21;
+            dgvPrestamos.Columns[3].FillWeight = 48;
         }
 
         private void FormRegDevolucion_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
+            EstiloDemo.Aplicar(this, dgvPrestamos, btnRegistrarDevolucion);
+            btnRegistrarDevolucion.Width = 190 * DeviceDpi / 96;
+            btnRegistrarDevolucion.Left = (ClientSize.Width - btnRegistrarDevolucion.Width) / 2;
+            lblTituloForm.Left = (ClientSize.Width - lblTituloForm.Width) / 2;
             CargarGrillaPrestamos_327LG(null);
         }
         public void Actualizar_327LG()
@@ -168,6 +173,7 @@ namespace GUI_327LG.GUIRF1
             LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
 
             lblTituloForm.Text = LM_327LG.ObtenerString("label.lblTituloForm");
+            Text = "Book&Go  ·  " + lblTituloForm.Text;
             lblPrestamos.Text = LM_327LG.ObtenerString("label.lblPrestamos");
             lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNICliente");
             lblEstadoLibro.Text = LM_327LG.ObtenerString("label.lblEstadoLibro");

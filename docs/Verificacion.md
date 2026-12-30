@@ -1,0 +1,47 @@
+# Pruebas y entorno de demostración
+
+[Volver a Book&Go](../README.md)
+
+## Ejecutar las verificaciones en Windows
+
+Usá la raíz de la solución. La integración y la interfaz necesitan la instancia de usuario `MSSQLLocalDB` de SQL Server Express LocalDB. La interfaz requiere Windows con escritorio.
+
+```powershell
+dotnet build 'Book&Go.sln' -c Release
+dotnet test Seguridad.Tests -c Release --no-build
+dotnet run --project Demo -c Release --no-build -- --verificar
+dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
+```
+
+| Control | Qué se valida |
+|---|---|
+| [Pruebas unitarias](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
+| [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
+| [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. El éxito se indica con código de salida 0. |
+
+## Generar capturas
+
+Después de compilar, la siguiente orden vuelve a crear las cuatro imágenes en `docs/capturas`. Usa el contenido de las ventanas WinForms y una sesión nueva, sin capturar el escritorio ni la ventana de credenciales.
+
+```powershell
+dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --capturas
+```
+
+Las fechas dependen del día de ejecución. Revisá visualmente los PNG antes de incluirlos en una actualización.
+
+## Automatización
+
+- [BookGo CI](../.github/workflows/ci.yml) corre en cada push, en propuestas de cambio a `main` y por ejecución manual.
+- [BookGo Security](../.github/workflows/security.yml) corre en propuestas de cambio, al actualizar `main`, por ejecución manual y los lunes a las 09:23 de Buenos Aires. La auditoría incluye las dependencias indirectas. Falla si NuGet informa alertas o no consigue completar la consulta de seguridad.
+- El [control de archivos](../.github/scripts/revisar_publicacion.py) revisa las rutas versionadas, credenciales literales comunes, posibles correos externos y rutas personales. Se ejecuta desde una copia Git con `python .github/scripts/revisar_publicacion.py`. No inspecciona el contenido gráfico ni el historial. Requiere revisión humana de las capturas.
+- [Dependabot](../.github/dependabot.yml) propone actualizaciones semanales. La integración requiere revisión. Los flujos tienen acceso de lectura al contenido del repositorio y no publican ejecutables ni versiones.
+
+## Diseño y límites
+
+[SesionDemo](../Demo/SesionDemo.cs) crea una base de nombre aleatorio por ejecución y usa autenticación integrada. Los scripts de [estructura](../Demo/Esquema.sql) y [datos](../Demo/Datos.sql) se cargan desde la aplicación. El segundo necesita parámetros generados en memoria. No se aceptan cadenas de conexión ni respaldos externos.
+
+El modelo incluye 24 tablas, dos perfiles, tres lectores, cuatro títulos, seis ejemplares, dos préstamos y una sanción. Los correos de lectores usan AES-256-GCM con una clave efímera. Las contraseñas usan PBKDF2-HMAC-SHA256 con sal individual.
+
+Si se interrumpe el proceso de forma abrupta, puede quedar una base temporal con prefijo `BookGoDemo_`. Las ejecuciones nuevas solo retiran la base creada por su propia sesión.
+
+El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. El generador de reportes utiliza iTextSharp, que produce advertencias de compatibilidad con .NET 8. Esta edición está pensada para una demostración local con datos sintéticos.

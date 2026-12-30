@@ -47,13 +47,21 @@ namespace GUI_327LG.GUIRF1
 
         private void FormRegistrarPrestamo_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
+            EstiloDemo.Aplicar(this, dgvClientes, btnRegistrarPrestamo);
+            int unidad(int px) => px * DeviceDpi / 96;
+            lblLibroSel.Top = unidad(320);
+            (Label etiqueta, TextBox campo, int x, int ancho)[] campos =
+            [
+                (lblTituloLibro, txtTitulo, 12, 234), (lblAutor, txtAutor, 258, 123),
+                (lblEditorial, txtEditorial, 393, 147), (lblEdicion, txtEdicion, 552, 87)
+            ];
+            foreach (var (etiqueta, campo, x, ancho) in campos)
             {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
+                etiqueta.Location = new Point(unidad(x), unidad(359));
+                campo.Location = new Point(unidad(x), unidad(385));
+                campo.Width = unidad(ancho);
             }
-
+            chkVerMail.Left = dgvClientes.Right - 115 * DeviceDpi / 96;
             CargarGrillaClientes_327LG();
         }
         private void btnSeleccionarLibro_Click(object sender, EventArgs e)
@@ -62,8 +70,7 @@ namespace GUI_327LG.GUIRF1
             {
                 if (formSeleccionarLibro_327LG.ShowDialog() == DialogResult.OK)
                 {
-                    ejemplarPrestamo = formSeleccionarLibro_327LG.libroSeleccionado_327LG;
-                    HabilitarLibroSeleccionado_327LG(true);
+                    SeleccionarEjemplar(formSeleccionarLibro_327LG.libroSeleccionado_327LG);
                 }
                 else if (formSeleccionarLibro_327LG.DialogResult == DialogResult.Abort)
                 {
@@ -71,6 +78,12 @@ namespace GUI_327LG.GUIRF1
                     HabilitarLibroSeleccionado_327LG(false);
                 }
             }
+        }
+
+        internal void SeleccionarEjemplar(BEEjemplar_327LG ejemplar)
+        {
+            ejemplarPrestamo = ejemplar;
+            HabilitarLibroSeleccionado_327LG(true);
         }
 
         private void HabilitarLibroSeleccionado_327LG(bool seleccionado)
@@ -94,7 +107,7 @@ namespace GUI_327LG.GUIRF1
             }
             else
             {
-                lblLibroSel.Text = LM_327LG.ObtenerString("label.lblLibroSeleccionado") + " - " + LM_327LG.ObtenerString("label.lblSeleccionarLibro");
+                lblLibroSel.Text = LM_327LG.ObtenerString("label.lblLibroSeleccionado") + " " + LM_327LG.ObtenerString("label.lblSeleccionarLibro");
                 txtTitulo.Clear();
                 txtAutor.Clear();
                 txtEdicion.Clear();
@@ -114,10 +127,12 @@ namespace GUI_327LG.GUIRF1
         private void CargarGrillaClientes_327LG()
         {
             dgvClientes.DataSource = bllCliente_327LG.ObtenerClientes_327LG();
+            dgvClientes.Columns["Direccion_327LG"].Visible = false;
+            dgvClientes.Columns["Telefono_327LG"].Visible = false;
             dgvClientes.Columns["DNI_327LG"].FillWeight = 20;
             dgvClientes.Columns["Nombre_327LG"].FillWeight = 20;
             dgvClientes.Columns["Apellido_327LG"].FillWeight = 20;
-            dgvClientes.Columns["Email_327LG"].FillWeight = 30;
+            dgvClientes.Columns["Email_327LG"].FillWeight = 47;
             dgvClientes.Columns["Activo_327LG"].Visible = false;
             if (chkVerMail.Checked)
             {
@@ -190,9 +205,11 @@ namespace GUI_327LG.GUIRF1
             //strings de labels
             HabilitarLibroSeleccionado_327LG(ejemplarPrestamo != null);
             lblTituloForm.Text = LM_327LG.ObtenerString("label.lblTitulo");
+            Text = "Book&Go  ·  " + lblTituloForm.Text;
             lblClientes.Text = LM_327LG.ObtenerString("label.lblClientes");
             //lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNI");
             //string de datagridview
+            if (dgvClientes.Columns.Count == 0) return;
             dgvClientes.Columns["DNI_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.dni");
             dgvClientes.Columns["Nombre_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
             dgvClientes.Columns["Apellido_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");

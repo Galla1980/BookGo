@@ -64,8 +64,11 @@ namespace GUI_327LG.Maestros
 
         private void FormLibroMaestro_327LG_Load(object sender, EventArgs e)
         {
+            EstiloDemo.Aplicar(this, dgvLibros, btnCargarLibro);
             CargarGrilla();
             ModoConsulta();
+            lblTituloForm.Left = (ClientSize.Width - lblTituloForm.Width) / 2;
+            Text = "Book&Go  ·  " + lblTituloForm.Text;
         }
 
         private void CargarGrilla()
@@ -82,7 +85,9 @@ namespace GUI_327LG.Maestros
                        };
             dgvLibros.DataSource = linq.ToList();
             dgvLibros.Columns["ISBN"].FillWeight = 100;
-            dgvLibros.Columns["Titulo"].FillWeight = 200;
+            dgvLibros.Columns["Titulo"].FillWeight = 210;
+            dgvLibros.Columns["Titulo"].HeaderText = LM_327LG.Idioma_327LG == "english" ? "Title" : "Título";
+            dgvLibros.Columns["Edicion"].HeaderText = LM_327LG.Idioma_327LG == "english" ? "Edition" : "Edición";
             dgvLibros.Columns["Autor"].FillWeight = 150;
             dgvLibros.Columns["Editorial"].FillWeight = 120;
             dgvLibros.Columns["Edicion"].FillWeight = 80;

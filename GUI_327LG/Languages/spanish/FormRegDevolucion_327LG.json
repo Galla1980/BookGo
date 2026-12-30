@@ -1,9 +1,9 @@
 {
     "label":
     {
-      "lblTituloForm": "Registrar Devolución",
-      "lblPrestamos": "Prestamos del cliente:",
-      "lblDNICliente": "DNI Cliente:",
+      "lblTituloForm": "Registrar devolución",
+      "lblPrestamos": "Préstamos de lectores",
+      "lblDNICliente": "DNI del lector",
       "lblEstadoLibro": "Estado del libro"
     },
 
@@ -14,7 +14,7 @@
         "nro_prestamo": "nro. Prestamo",
         "fecha_devolucion": "Fecha de devolución",
         "fecha_a_devolver": "Fecha a devolver",
-        "titulo_libro": "Titulo de libro"
+        "titulo_libro": "Título del libro"
       }
     },
 

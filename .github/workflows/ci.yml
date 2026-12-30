@@ -1,0 +1,52 @@
+name: BookGo CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  windows:
+    name: Compilación, pruebas y LocalDB
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restaurar paquetes
+        run: dotnet restore 'Book&Go.sln'
+      - name: Compilar en Release
+        run: dotnet build 'Book&Go.sln' -c Release --no-restore
+      - name: Probar contraseñas y cifrado
+        run: dotnet test Seguridad.Tests -c Release --no-build --nologo
+      - name: Iniciar SQL Server Express LocalDB
+        shell: pwsh
+        run: |
+          $sql = Get-Command SqlLocalDB.exe -ErrorAction SilentlyContinue
+          if (!$sql) {
+            $sql = Get-ChildItem "$env:ProgramFiles/Microsoft SQL Server/*/Tools/Binn/SqlLocalDB.exe" |
+              Sort-Object FullName -Descending | Select-Object -First 1
+          }
+          if (!$sql) { throw 'La imagen de Windows no incluye SqlLocalDB.' }
+          $exe = if ($sql.Source) { $sql.Source } else { $sql.FullName }
+          & $exe start MSSQLLocalDB
+      - name: Probar autenticación, préstamos, devoluciones e integridad
+        run: dotnet run --project Demo -c Release --no-build -- --verificar
+      - name: Comprobar carga de formularios y cambio de idioma
+        run: dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
