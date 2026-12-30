@@ -1,0 +1,62 @@
+## Ignorar carpetas de compilación
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+## Ignorar configuraciones de VS/VSCode
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+*.pdb
+*.dbmdl
+*.opendb
+*.log
+*.tlog
+*.vspscc
+*.vssscc
+
+## Paquetes NuGet
+*.nupkg
+*.snupkg
+*.nuspec
+*.psmdcp
+packages/
+
+## Archivos de publicación
+publish/
+*.publishsettings
+
+## Archivos de sistema
+*.DS_Store
+Thumbs.db
+
+# Sólo ejemplos sin credenciales. Nunca subir respaldos o material privado.
+*.bak
+*.bck
+*.trn
+*.mdf
+*.ldf
+*.ndf
+*.bacpac
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+!.env.example
+ConnectionString.json
+appsettings.*.local.json
+secrets.json
+
+# La documentación académica permanece privada
+*.pdf
+*.eapx
+*.pubxml
+*.zip

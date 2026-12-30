@@ -1,0 +1,45 @@
+{
+  "label":
+  {
+    "lblTituloForm": "Book Master",
+    "lblTituloLibro": "Title",
+    "lblAutor": "Author",
+    "lblEditorial": "Publisher",
+    "lblEdicion": "Edition"
+  },
+
+  "button":
+  {
+    "btnCargarLibro": "Load Book"
+  },
+
+  "exception":
+  {
+    "campos_vacios": "All fields must be filled in.",
+    "isbn_caracteres": "The ISBN must have 13 numeric characters.",
+    "libro_existe": "A book with this ISBN already exists.",
+    "edicion_entero": "The edition must be an integer.",
+    "seleccionar_fila": "You must select a book in the grid to modify.",
+    "sin_cambios": "The modification must change at least one field."
+  },
+
+  "messagebox":
+  {
+    "titulo":
+    {
+      "error": "Error",
+      "libro_modificado": "Book Modified",
+      "libro_cargado": "Book Loaded"
+    },
+    "mensaje":
+    {
+      "libro_modificado": "Book successfully modified.",
+      "libro_cargado": "Book successfully loaded."
+    },
+    "button":
+    {
+      "aceptar": "OK",
+      "cancelar": "Cancel"
+    }
+  }
+}
