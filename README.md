@@ -1,6 +1,6 @@
 # Book&Go · Gestión de bibliotecas
 
-**C#  /  .NET 8  /  Windows Forms  /  SQL Server LocalDB**  ·  [English](docs/English.md)
+**C#  /  .NET 10  /  Windows Forms  /  SQL Server LocalDB**  ·  [English](docs/English.md)
 
 Diseñé y desarrollé Book&Go como proyecto individual de la carrera de Analista de Sistemas en la UAI. La aplicación permite gestionar el catálogo de una biblioteca, prestar ejemplares y registrar su devolución. Esta edición se puede probar con datos ficticios desde el primer inicio.
 
@@ -10,7 +10,7 @@ Diseñé y desarrollé Book&Go como proyecto individual de la carrera de Analist
 
 ## Probar la aplicación
 
-En Windows, con el SDK de .NET 8, el entorno de escritorio de .NET 8 y SQL Server Express LocalDB instalados, ejecutá desde la raíz del repositorio
+En Windows, con el SDK de .NET 10, el entorno de escritorio de .NET 10 y SQL Server Express LocalDB instalados, ejecutá desde la raíz del repositorio
 
 ```powershell
 dotnet run --project GUI_327LG -c Release

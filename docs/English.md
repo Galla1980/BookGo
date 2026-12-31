@@ -1,6 +1,6 @@
 # Book&Go · Library management
 
-**C# · .NET 8 · Windows Forms · SQL Server LocalDB** · [Español](../README.md)
+**C# · .NET 10 · Windows Forms · SQL Server LocalDB** · [Español](../README.md)
 
 I designed and built Book&Go as an individual project for my Systems Analyst degree at Universidad Abierta Interamericana in Buenos Aires. The Windows app manages a library catalog, individual copies, loans and returns. The interface supports English and Spanish.
 
@@ -8,7 +8,7 @@ I designed and built Book&Go as an individual project for my Systems Analyst deg
 
 ## Run the demo
 
-On Windows, install the .NET 8 SDK, .NET 8 Desktop Runtime and SQL Server Express LocalDB. From the repository root, run
+On Windows, install the .NET 10 SDK, .NET 10 Desktop Runtime and SQL Server Express LocalDB. From the repository root, run
 
 ```powershell
 dotnet run --project GUI_327LG -c Release

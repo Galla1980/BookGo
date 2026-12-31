@@ -10,7 +10,7 @@ Usá la raíz de la solución. La integración y la interfaz necesitan la instan
 dotnet build 'Book&Go.sln' -c Release
 dotnet test Seguridad.Tests -c Release --no-build
 dotnet run --project Demo -c Release --no-build -- --verificar
-dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
+dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 ```
 
 | Control | Qué se valida |
@@ -24,7 +24,7 @@ dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
 Después de compilar, la siguiente orden vuelve a crear las cuatro imágenes en `docs/capturas`. Usa el contenido de las ventanas WinForms y una sesión nueva, sin capturar el escritorio ni la ventana de credenciales.
 
 ```powershell
-dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --capturas
+dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --capturas
 ```
 
 Las fechas dependen del día de ejecución. Revisá visualmente los PNG antes de incluirlos en una actualización.
@@ -44,4 +44,4 @@ El modelo incluye 24 tablas, dos perfiles, tres lectores, cuatro títulos, seis 
 
 Si se interrumpe el proceso de forma abrupta, puede quedar una base temporal con prefijo `BookGoDemo_`. Las ejecuciones nuevas solo retiran la base creada por su propia sesión.
 
-El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. El generador de reportes utiliza iTextSharp, que produce advertencias de compatibilidad con .NET 8. Esta edición está pensada para una demostración local con datos sintéticos.
+El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. El generador de reportes utiliza iTextSharp, que produce advertencias de compatibilidad con .NET 10. Esta edición está pensada para una demostración local con datos sintéticos.

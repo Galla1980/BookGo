@@ -1,6 +1,5 @@
 using BE_327LG;
 using BLL_327LG;
-using Microsoft.IdentityModel.Tokens;
 using Services_327LG.Observer_327LG;
 using System.Diagnostics;
 
@@ -63,8 +62,9 @@ namespace GUI_327LG.GUIRF1
                 string? editorial = string.IsNullOrWhiteSpace(txtEditorial.Text) ? null : txtEditorial.Text;
                 int? edicion = null;
                 if (int.TryParse(txtEdicion.Text, out int edicionParsed)) edicion = edicionParsed;
-                if (bllLibro_327LG.FiltrarLibros_327LG(null, titulo, autor, editorial, edicion).IsNullOrEmpty()) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
-                dgvLibro.DataSource = bllLibro_327LG.FiltrarLibros_327LG(null, titulo, autor, editorial, edicion);
+                var libros = bllLibro_327LG.FiltrarLibros_327LG(null, titulo, autor, editorial, edicion);
+                if (libros.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
+                dgvLibro.DataSource = libros;
                 Actualizar_327LG();
             }
             catch (Exception ex)

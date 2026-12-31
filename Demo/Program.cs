@@ -29,6 +29,10 @@ using (var demo = new SesionDemo())
     var clientes = new BLLCliente_327LG().ObtenerClientes_327LG();
     Exigir(clientes.Count == 3 && clientes.All(c => Encriptador_327LG.DesencriptarReversible_327LG(c.Email_327LG).EndsWith("@example.invalid")), "Clientes sintéticos y correos cifrados");
     var ejemplares = new BLLEjemplar_327LG().ObtenerTodosEjemplares();
+    var libros = new BLLLibro_327LG();
+    Exigir(libros.FiltrarLibros_327LG(null, "mareas", null, null, null).Count == 1 &&
+        libros.FiltrarLibros_327LG(null, "titulo inexistente", null, null, null).Count == 0,
+        "Filtro de libros con y sin coincidencias");
     Exigir(ejemplares.Count == 6 && new DALLibro_C_327LG().ObtenerTodosCambios_327LG().Count == 4, "Catálogo e historial");
     var prestamos = new BLLPrestamo_327LG();
     var filas = prestamos.ObtenerPrestamos_327LG(null);
