@@ -48,10 +48,10 @@ namespace DAL_327LG
                     while (dr_327LG.Read())
                     {
                         BELibro_327LG libro = new BELibro_327LG(
-                            dr_327LG["ISBN_327LG"].ToString(),
-                            dr_327LG["Titulo_327LG"].ToString(),
-                            dr_327LG["Autor_327LG"].ToString(),
-                            dr_327LG["Editorial_327LG"].ToString(),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("ISBN_327LG")),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("Titulo_327LG")),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("Autor_327LG")),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("Editorial_327LG")),
                             Convert.ToInt32(dr_327LG["Edicion_327LG"])
                         );
                         listaLibros.Add(libro);
@@ -88,8 +88,8 @@ namespace DAL_327LG
                     {
                         while (dr_327LG.Read())
                         {
-                            BELibro_327LG libro = new BELibro_327LG(dr_327LG["ISBN_327LG"].ToString(), dr_327LG["Titulo_327LG"].ToString(), dr_327LG["Autor_327LG"].ToString(),
-                                                  dr_327LG["Editorial_327LG"].ToString(), Convert.ToInt32(dr_327LG["Edicion_327LG"]));
+                            BELibro_327LG libro = new BELibro_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("ISBN_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("Titulo_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("Autor_327LG")),
+                                                  dr_327LG.GetString(dr_327LG.GetOrdinal("Editorial_327LG")), Convert.ToInt32(dr_327LG["Edicion_327LG"]));
                             listaLibros.Add(libro);
                         }
                     }
@@ -136,8 +136,8 @@ namespace DAL_327LG
                     {
                         while (dr_327LG.Read())
                         {
-                            BELibro_327LG libro = new BELibro_327LG(dr_327LG["ISBN_327LG"].ToString(), dr_327LG["Titulo_327LG"].ToString(), dr_327LG["Autor_327LG"].ToString(),
-                                                  dr_327LG["Editorial_327LG"].ToString(), Convert.ToInt32(dr_327LG["Edicion_327LG"]));
+                            BELibro_327LG libro = new BELibro_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("ISBN_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("Titulo_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("Autor_327LG")),
+                                                  dr_327LG.GetString(dr_327LG.GetOrdinal("Editorial_327LG")), Convert.ToInt32(dr_327LG["Edicion_327LG"]));
                             listaLibros.Add(libro);
                         }
                     }

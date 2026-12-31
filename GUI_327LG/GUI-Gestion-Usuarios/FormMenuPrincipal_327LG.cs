@@ -34,7 +34,7 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
 
     public void Actualizar_327LG()
     {
-        var usuario = SessionManager_327LG.Instancia.Usuario;
+        var usuario = SessionManager_327LG.Instancia.UsuarioActual;
         mostrarDatos = usuario != null && new BLLPerfil_327LG().FamiliaContienePermiso_327LG(
             usuario.rol_327LG, new BEPermiso_327LG(4, "Prestamos"));
         if (mostrarDatos)

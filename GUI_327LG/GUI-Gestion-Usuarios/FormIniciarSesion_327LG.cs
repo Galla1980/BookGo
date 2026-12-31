@@ -44,8 +44,7 @@ namespace GUI_327LG
                 LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
                 if (SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new Exception(LM_327LG.ObtenerString("exception.sesion_iniciada"));
                 bllUsuario_327LG.IniciarSesion_327LG(txtUsuario.Text, txtContraseña.Text);
-                FormMDI_327LG form = (FormMDI_327LG)this.MdiParent;
-                form.ActualizarFormulario_327LG();
+                if (MdiParent is FormMDI_327LG mdi) mdi.ActualizarFormulario_327LG();
                 this.Close();
             }
             catch (LoginException_327LG ex)

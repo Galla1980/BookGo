@@ -55,7 +55,7 @@ namespace DAL_327LG
                     }
                     transaction.Commit();
                 }
-                catch (Exception ex)
+                catch
                 {
                     transaction.Rollback();
                     using (SqlCommand cmd = new SqlCommand("ENABLE TRIGGER trg_Libro_Update ON Libro_327LG;", con))
@@ -152,12 +152,12 @@ namespace DAL_327LG
                             BELibro_C_327LG cambio = new BELibro_C_327LG
                             {
                                 IDCambio_327LG = Convert.ToInt32(dr["IDCambio_327LG"]),
-                                ISBN_327LG = dr["ISBN_327LG"].ToString(),
+                                ISBN_327LG = dr.GetString(dr.GetOrdinal("ISBN_327LG")),
                                 Fecha_327LG = Convert.ToDateTime(dr["Fecha_327LG"]),
                                 Hora_327LG = (TimeSpan)dr["Hora_327LG"],
-                                Titulo_327LG = dr["Titulo_327LG"].ToString(),
-                                Autor_327LG = dr["Autor_327LG"].ToString(),
-                                Editorial_327LG = dr["Editorial_327LG"].ToString(),
+                                Titulo_327LG = dr.GetString(dr.GetOrdinal("Titulo_327LG")),
+                                Autor_327LG = dr.GetString(dr.GetOrdinal("Autor_327LG")),
+                                Editorial_327LG = dr.GetString(dr.GetOrdinal("Editorial_327LG")),
                                 Edicion_327LG = Convert.ToInt32(dr["Edicion_327LG"]),
                                 Eliminado_327LG = Convert.ToBoolean(dr["Eliminado_327LG"]),
                                 Activo_327LG = Convert.ToBoolean(dr["Activo_327LG"])

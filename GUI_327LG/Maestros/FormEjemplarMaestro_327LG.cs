@@ -32,7 +32,7 @@ namespace GUI_327LG.Maestros
             {
                 if (dgvLibros.SelectedRows.Count == 0) throw new Exception("Debe seleccionar un libro para agregar un ejemplar.");
                 int cantidad = (int)nudCant.Value;
-                BELibro_327LG libro = (BELibro_327LG)dgvLibros.SelectedRows[0].DataBoundItem;
+                if (dgvLibros.SelectedRows[0].DataBoundItem is not BELibro_327LG libro) return;
                 BEEjemplar_327LG bEEjemplar_327LG = new BEEjemplar_327LG(Estado_327LG.Disponible, libro);
                 bllEjemplar_327.AgregarEjemplar_327LG(bEEjemplar_327LG, cantidad);
                 MessageBox.Show("Ejemplar agregado correctamente.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -46,12 +46,12 @@ namespace GUI_327LG.Maestros
         private void FormEjemplarMaestro_327LG_Load(object sender, EventArgs e)
         {
             dgvLibros.DataSource = bllLibro_327LG.ObtenerLibros_327LG();
-            dgvLibros.Columns["ISBN_327LG"].FillWeight = 20;
-            dgvLibros.Columns["Editorial_327LG"].FillWeight = 15;
-            dgvLibros.Columns["Edicion_327LG"].FillWeight = 15;
-            dgvLibros.Columns["Titulo_327LG"].FillWeight = 50;
-            dgvLibros.Columns["Autor_327LG"].FillWeight = 20;
-            dgvLibros.Columns["Eliminado_327LG"].Visible = false;
+            dgvLibros.Columna("ISBN_327LG").FillWeight = 20;
+            dgvLibros.Columna("Editorial_327LG").FillWeight = 15;
+            dgvLibros.Columna("Edicion_327LG").FillWeight = 15;
+            dgvLibros.Columna("Titulo_327LG").FillWeight = 50;
+            dgvLibros.Columna("Autor_327LG").FillWeight = 20;
+            dgvLibros.Columna("Eliminado_327LG").Visible = false;
         }
     }
 }

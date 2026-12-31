@@ -172,13 +172,13 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                            x.Criticidad_327LG
                        };
             dgvEventos.DataSource = linq.ToList();
-            dgvEventos.Columns["IdEvento_327LG"].FillWeight = 90;
-            dgvEventos.Columns["Login_327LG"].FillWeight = 80;
-            dgvEventos.Columns["Fecha_327LG"].FillWeight = 80;
-            dgvEventos.Columns["Hora_327LG"].FillWeight = 70;
-            dgvEventos.Columns["Modulo_327LG"].FillWeight = 160;
-            dgvEventos.Columns["evento_327LG"].FillWeight = 160;
-            dgvEventos.Columns["Criticidad_327LG"].FillWeight = 60;
+            dgvEventos.Columna("IdEvento_327LG").FillWeight = 90;
+            dgvEventos.Columna("Login_327LG").FillWeight = 80;
+            dgvEventos.Columna("Fecha_327LG").FillWeight = 80;
+            dgvEventos.Columna("Hora_327LG").FillWeight = 70;
+            dgvEventos.Columna("Modulo_327LG").FillWeight = 160;
+            dgvEventos.Columna("evento_327LG").FillWeight = 160;
+            dgvEventos.Columna("Criticidad_327LG").FillWeight = 60;
 
             Actualizar_327LG();
         }
@@ -195,12 +195,13 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                 List<Evento_327LG> listaEventos = new List<Evento_327LG>();
                 foreach (DataGridViewRow row in dgvEventos.Rows)
                 {
-                    string idEvento = row.Cells["IdEvento_327LG"].Value.ToString();
-                    string login = row.Cells["Login_327LG"].Value.ToString();
+                    string idEvento = row.Cells["IdEvento_327LG"].Identificador();
+                    string login = row.Cells["Login_327LG"].Texto();
                     DateTime fecha = Convert.ToDateTime(row.Cells["Fecha_327LG"].Value);
-                    TimeSpan hora = (TimeSpan)row.Cells["Hora_327LG"].Value;
-                    string modulo = row.Cells["Modulo_327LG"].Value.ToString();
-                    string even = row.Cells["evento_327LG"].Value.ToString();
+                    if (row.Cells["Hora_327LG"].Value is not TimeSpan hora)
+                        throw new InvalidDataException("La hora del evento no es válida.");
+                    string modulo = row.Cells["Modulo_327LG"].Texto();
+                    string even = row.Cells["evento_327LG"].Texto();
                     int criticidad = Convert.ToInt32(row.Cells["Criticidad_327LG"].Value);
 
                     Evento_327LG evento = new Evento_327LG(idEvento, login, fecha.Date, hora, modulo, even, criticidad);
@@ -242,23 +243,23 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
             chkFiltrarFecha.Text = LM_327LG.ObtenerString("checkbox.chkFiltrarFecha");
 
-            dgvEventos.Columns["IdEvento_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.idEvento");
-            dgvEventos.Columns["Login_327LG"].HeaderText = "Login";
-            dgvEventos.Columns["Fecha_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.fecha");
-            dgvEventos.Columns["Hora_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.hora");
-            dgvEventos.Columns["Modulo_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.modulo");
-            dgvEventos.Columns["evento_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.evento");
-            dgvEventos.Columns["Criticidad_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.column.criticidad");
+            dgvEventos.Columna("IdEvento_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.idEvento");
+            dgvEventos.Columna("Login_327LG").HeaderText = "Login";
+            dgvEventos.Columna("Fecha_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.fecha");
+            dgvEventos.Columna("Hora_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.hora");
+            dgvEventos.Columna("Modulo_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.modulo");
+            dgvEventos.Columna("evento_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.evento");
+            dgvEventos.Columna("Criticidad_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.column.criticidad");
         }
 
         private void dgvEventos_SelectionChanged(object sender, EventArgs e)
         {
             if (dgvEventos.SelectedRows.Count > 0)
             {
-                string username = dgvEventos.SelectedRows[0].Cells["Login_327LG"].Value.ToString();
-                Usuario_327LG usuario = bllUsuario_327LG.ObtenerUsuarios_327LG().FirstOrDefault(x => x.userName_327LG == username);
-                txtNombre.Text = usuario.nombre_327LG;
-                txtApellido.Text = usuario.apellido_327LG;
+                string username = dgvEventos.SelectedRows[0].Cells["Login_327LG"].Texto();
+                var usuario = bllUsuario_327LG.ObtenerUsuarios_327LG().FirstOrDefault(x => x.userName_327LG == username);
+                txtNombre.Text = usuario?.nombre_327LG ?? string.Empty;
+                txtApellido.Text = usuario?.apellido_327LG ?? string.Empty;
             }
             else
             {

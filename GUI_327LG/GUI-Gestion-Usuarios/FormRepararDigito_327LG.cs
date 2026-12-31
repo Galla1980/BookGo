@@ -19,9 +19,10 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
         LanguageManager_327LG LM_327LG;
         BLLDigitoVerificador_327LG bllDigitoVerificador;
         BLLUsuario_327LG bllUsuario;
-        public FormMDI_327LG formPadre;
-        public FormRepararDigito_327LG()
+        private readonly FormMDI_327LG formPadre;
+        public FormRepararDigito_327LG(FormMDI_327LG formPadre)
         {
+            this.formPadre = formPadre;
             InitializeComponent();
             btnRestaurar.Visible = false;
             LM_327LG = LanguageManager_327LG.Instance_327LG;

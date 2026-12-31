@@ -61,7 +61,7 @@ namespace DAL_327LG
 
                 while (reader.Read())
                 {
-                    string nombreCompleto = reader["NombreCompleto"].ToString();
+                    string nombreCompleto = reader.GetString(reader.GetOrdinal("NombreCompleto"));
                     int totalSanciones = (int)reader["TotalSanciones"];
                     ranking.Add((nombreCompleto, totalSanciones));
                 }

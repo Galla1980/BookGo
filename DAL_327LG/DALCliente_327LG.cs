@@ -75,12 +75,12 @@ namespace DAL_327LG
                     while (dr.Read())
                     {
                         BECliente_327LG cliente = new BECliente_327LG(
-                            dr["DNI_327LG"].ToString(),
-                            dr["Nombre_327LG"].ToString(),
-                            dr["Apellido_327LG"].ToString(),
-                            dr["Email_327LG"].ToString(),
-                            dr["Direccion_327LG"].ToString(),
-                            dr["Telefono_327LG"].ToString(),
+                            dr.GetString(dr.GetOrdinal("DNI_327LG")),
+                            dr.GetString(dr.GetOrdinal("Nombre_327LG")),
+                            dr.GetString(dr.GetOrdinal("Apellido_327LG")),
+                            dr.GetString(dr.GetOrdinal("Email_327LG")),
+                            dr.GetString(dr.GetOrdinal("Direccion_327LG")),
+                            dr.GetString(dr.GetOrdinal("Telefono_327LG")),
                             Convert.ToBoolean(dr["Activo_327LG"])
                         );
                         listaClientes.Add(cliente);

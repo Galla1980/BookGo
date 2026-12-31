@@ -10,12 +10,12 @@ namespace BE_327LG
     [Serializable]
     public class BECliente_327LG
     {
-        public string DNI_327LG { get; set; }
-        public string Nombre_327LG { get; set; }
-        public string Apellido_327LG { get; set; }
-        public string Email_327LG { get; set; }
-        public string Direccion_327LG { get; set; }
-        public string Telefono_327LG { get; set; }
+        public string DNI_327LG { get; set; } = string.Empty;
+        public string Nombre_327LG { get; set; } = string.Empty;
+        public string Apellido_327LG { get; set; } = string.Empty;
+        public string Email_327LG { get; set; } = string.Empty;
+        public string Direccion_327LG { get; set; } = string.Empty;
+        public string Telefono_327LG { get; set; } = string.Empty;
 
         [XmlIgnore]
         public bool Activo_327LG { get; set; }

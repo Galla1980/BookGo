@@ -7,7 +7,7 @@
 Usá la raíz de la solución. La integración y la interfaz necesitan la instancia de usuario `MSSQLLocalDB` de SQL Server Express LocalDB. La interfaz requiere Windows con escritorio.
 
 ```powershell
-dotnet build 'Book&Go.sln' -c Release
+dotnet build 'Book&Go.sln' -c Release -warnaserror
 dotnet test Seguridad.Tests -c Release --no-build
 dotnet run --project Demo -c Release --no-build -- --verificar
 dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
@@ -17,7 +17,7 @@ dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 |---|---|
 | [Pruebas unitarias](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
 | [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
-| [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. El éxito se indica con código de salida 0. |
+| [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. También prueba los cuatro tipos de [reporte PDF](../GUI_327LG/VerificacionReportes.cs) sin abrir un visor. El éxito se indica con código de salida 0. |
 
 ## Generar capturas
 
@@ -44,4 +44,4 @@ El modelo incluye 24 tablas, dos perfiles, tres lectores, cuatro títulos, seis 
 
 Si se interrumpe el proceso de forma abrupta, puede quedar una base temporal con prefijo `BookGoDemo_`. Las ejecuciones nuevas solo retiran la base creada por su propia sesión.
 
-El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. El generador de reportes utiliza iTextSharp, que produce advertencias de compatibilidad con .NET 10. Esta edición está pensada para una demostración local con datos sintéticos.
+El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. Los reportes utilizan iTextSharp.LGPLv2.Core. La verificación de interfaz genera en memoria la factura, la orden de compra, la bitácora en dos idiomas y las estadísticas con gráficos. Comprueba que cada PDF se pueda leer y que la primera página tenga contenido. Esta edición está pensada para una demostración local con datos sintéticos.

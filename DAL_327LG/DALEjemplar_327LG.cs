@@ -68,17 +68,17 @@ namespace DAL_327LG
                     while (dr.Read())
                     {
                         Estado_327LG estado;
-                        if (!Enum.TryParse(dr["Estado_327LG"].ToString(), out estado))
+                        if (!Enum.TryParse(dr.GetString(dr.GetOrdinal("Estado_327LG")), out estado))
                             estado = Estado_327LG.Disponible;
 
                         BEEjemplar_327LG ejemplar = new BEEjemplar_327LG(
                             Convert.ToInt32(dr["nroEjemplar_327LG"]),
                             estado,
                             new BELibro_327LG(
-                                dr["ISBN_327LG"].ToString(),
-                                dr["Titulo_327LG"].ToString(),
-                                dr["Autor_327LG"].ToString(),
-                                dr["Editorial_327LG"].ToString(),
+                                dr.GetString(dr.GetOrdinal("ISBN_327LG")),
+                                dr.GetString(dr.GetOrdinal("Titulo_327LG")),
+                                dr.GetString(dr.GetOrdinal("Autor_327LG")),
+                                dr.GetString(dr.GetOrdinal("Editorial_327LG")),
                                 Convert.ToInt32(dr["Edicion_327LG"])
                             )
                         );
@@ -104,13 +104,13 @@ namespace DAL_327LG
                     while (dr.Read())
                     {
                         Estado_327LG estado;
-                        if (!Enum.TryParse(dr["Estado_327LG"].ToString(), out estado))
+                        if (!Enum.TryParse(dr.GetString(dr.GetOrdinal("Estado_327LG")), out estado))
                             estado = Estado_327LG.Disponible;
 
                         BEEjemplar_327LG ejemplar = new BEEjemplar_327LG(
                             Convert.ToInt32(dr["nroEjemplar_327LG"]),
                             estado,
-                            Convert.ToString(dr["ISBN_327LG"])
+                            dr.GetString(dr.GetOrdinal("ISBN_327LG"))
                         );
                         listaEjemplares.Add(ejemplar);
                     }

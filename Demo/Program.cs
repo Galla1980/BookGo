@@ -46,6 +46,12 @@ using (var demo = new SesionDemo())
     Exigir(new DALDistribuidor_327LG().ObtenerDistribuidores_327LG().Count == 1 &&
            new DALOrdenCompra_327LG().ObtenerOrdenesCompra_327LG().Count == 0 &&
            new DALSolicitudCotizacion_327LG().ObtenerTodasSolicitudesActivas_327LG().Count == 0, "Reposición");
+    Exigir(new DALOrdenCompra_327LG().ObtenerNumeroUltimaOrden_327LG() is null &&
+           new DALSolicitudCotizacion_327LG().ObtenerNumeroUltimaSolicitud_327LG() is null,
+           "Primera orden y primera solicitud sin antecedentes");
+    Exigir(new DALUsuario_327LG().ConsultaIndividual_327LG("inexistente") is null &&
+           new DALDistribuidor_327LG().ObtenerDistribuidorPorCUIT("inexistente") is null,
+           "Consultas sin usuario ni distribuidor");
     var lector = clientes.Single(c => c.DNI_327LG == "00000013");
     var libro = ejemplares.Single(e => e.nroEjemplar_327LG == 4);
     prestamos.RegistrarPrestamo_327LG(lector, libro);

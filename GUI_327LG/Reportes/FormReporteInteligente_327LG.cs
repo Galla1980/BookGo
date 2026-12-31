@@ -34,113 +34,11 @@ namespace GUI_327LG.Reportes
                 return;
             }
 
-            GenerarPDFCombinado(rankingLibros, rankingClientes, serieMensual);
-        }
-
-        private void GenerarPDFCombinado(
-            List<(string Titulo, int Cantidad)> rankingLibros,
-            List<(string NombreCompleto, int TotalSanciones)> rankingClientes,
-            List<(string Periodo, int TotalPrestamos)> serieMensual)
-        {
-            string imgLibrosPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_Libros.png");
-            string imgClientesPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_Clientes.png");
-            string imgSeriePath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_Serie.png");
-            string pdfPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_ReporteCombinado.pdf");
-
-            if (rankingLibros.Count > 0)
-            {
-                GenerarGrafico(rankingLibros, imgLibrosPath, "Ranking de Libros Más Prestados", "Cantidad de Préstamos");
-            }
-
-            if (rankingClientes.Count > 0)
-            {
-                GenerarGrafico(rankingClientes, imgClientesPath, "Ranking de Riesgo de Cliente", "Total de Sanciones");
-            }
-
-            if (serieMensual.Count > 0)
-            {
-                GenerarGraficoLineal(serieMensual, imgSeriePath);
-            }
-
-            Document doc = new Document(PageSize.A4);
-            List<string> tempFiles = new List<string> { pdfPath };
-
+            string ruta = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_ReporteCombinado.pdf");
             try
             {
-                using (var fs = new FileStream(pdfPath, FileMode.Create))
-                {
-                    PdfWriter.GetInstance(doc, fs);
-                    doc.Open();
-
-                    var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 22, new BaseColor(50, 50, 50));
-                    var subtitleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16, new BaseColor(80, 80, 80));
-
-                    Paragraph mainTitle = new Paragraph("Reporte de Desempeño y Riesgo de la Biblioteca", titleFont);
-                    mainTitle.Alignment = Element.ALIGN_CENTER;
-                    doc.Add(mainTitle);
-                    doc.Add(new Paragraph("\n\n"));
-
-                    // --- Sección 1: Ranking de Libros (Barras) ---
-                    if (File.Exists(imgLibrosPath))
-                    {
-                        tempFiles.Add(imgLibrosPath);
-                        Paragraph section1Title = new Paragraph("1. Análisis de Popularidad de Libros", subtitleFont);
-                        section1Title.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(section1Title);
-                        doc.Add(new Paragraph("\n"));
-
-                        var img = iTextSharp.text.Image.GetInstance(imgLibrosPath);
-                        img.ScaleToFit(500f, 400f);
-                        img.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(img);
-                        doc.Add(new Paragraph("\n\n"));
-                        doc.NewPage();
-                    }
-
-                    // --- Sección 2: Ranking de Clientes (Barras) ---
-                    if (File.Exists(imgClientesPath))
-                    {
-                        tempFiles.Add(imgClientesPath);
-                        Paragraph section2Title = new Paragraph("2. Perfil de Riesgo de Clientes Sancionados", subtitleFont);
-                        section2Title.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(section2Title);
-                        doc.Add(new Paragraph("\n"));
-
-                        var img = iTextSharp.text.Image.GetInstance(imgClientesPath);
-                        img.ScaleToFit(500f, 400f);
-                        img.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(img);
-                        doc.Add(new Paragraph("\n\n"));
-                        doc.NewPage();
-                    }
-
-                    // --- Sección 3: Serie Temporal (Línea) ---
-                    if (File.Exists(imgSeriePath))
-                    {
-                        tempFiles.Add(imgSeriePath);
-                        Paragraph section3Title = new Paragraph("3. Serie Histórica de Préstamos Mensuales", subtitleFont);
-                        section3Title.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(section3Title);
-                        doc.Add(new Paragraph("\n"));
-
-                        var img = iTextSharp.text.Image.GetInstance(imgSeriePath);
-                        img.ScaleToFit(500f, 400f);
-                        img.Alignment = Element.ALIGN_CENTER;
-                        doc.Add(img);
-                    }
-
-                    if (!File.Exists(imgLibrosPath) && !File.Exists(imgClientesPath) && !File.Exists(imgSeriePath))
-                    {
-                        doc.Add(new Paragraph("No hay datos suficientes para generar gráficos en este momento.", titleFont));
-                    }
-
-                    doc.Close();
-                }
-
-                var p = new System.Diagnostics.Process();
-                p.StartInfo.FileName = pdfPath;
-                p.StartInfo.UseShellExecute = true;
-                p.Start();
+                File.WriteAllBytes(ruta, CrearPdf(rankingLibros, rankingClientes, serieMensual));
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ruta) { UseShellExecute = true });
             }
             catch (Exception ex)
             {
@@ -148,28 +46,94 @@ namespace GUI_327LG.Reportes
             }
             finally
             {
-                var timer = new System.Windows.Forms.Timer();
-                timer.Interval = 10000;
-                timer.Tick += (s2, e2) =>
+                var timer = new System.Windows.Forms.Timer { Interval = 10000 };
+                timer.Tick += (_, _) =>
                 {
-                    timer.Stop();
-                    foreach (string file in tempFiles)
-                    {
-                        try { if (File.Exists(file)) File.Delete(file); } catch { }
-                    }
+                    timer.Dispose();
+                    try { File.Delete(ruta); }
+                    catch (IOException) { /* El visor todavía tiene abierto el informe. */ }
+                    catch (UnauthorizedAccessException) { /* El archivo no se puede eliminar. */ }
                 };
                 timer.Start();
             }
         }
 
+        internal static byte[] CrearPdf(
+            List<(string Titulo, int Cantidad)> rankingLibros,
+            List<(string NombreCompleto, int TotalSanciones)> rankingClientes,
+            List<(string Periodo, int TotalPrestamos)> serieMensual)
+        {
+            using var fs = new MemoryStream();
+            using var doc = new Document(PageSize.A4);
+            PdfWriter.GetInstance(doc, fs);
+            doc.Open();
+
+            var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 22, new BaseColor(50, 50, 50));
+            var subtitleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16, new BaseColor(80, 80, 80));
+
+            Paragraph mainTitle = new Paragraph("Reporte de Desempeño y Riesgo de la Biblioteca", titleFont);
+            mainTitle.Alignment = Element.ALIGN_CENTER;
+            doc.Add(mainTitle);
+            doc.Add(new Paragraph("\n\n"));
+
+            // --- Sección 1: Ranking de Libros (Barras) ---
+            if (rankingLibros.Count > 0)
+            {
+                Paragraph section1Title = new Paragraph("1. Análisis de Popularidad de Libros", subtitleFont);
+                section1Title.Alignment = Element.ALIGN_CENTER;
+                doc.Add(section1Title);
+                doc.Add(new Paragraph("\n"));
+
+                var img = iTextSharp.text.Image.GetInstance(GenerarGrafico(rankingLibros, "Ranking de Libros Más Prestados", "Cantidad de Préstamos"));
+                img.ScaleToFit(500f, 400f);
+                img.Alignment = Element.ALIGN_CENTER;
+                doc.Add(img);
+                doc.Add(new Paragraph("\n\n"));
+                doc.NewPage();
+            }
+
+            // --- Sección 2: Ranking de Clientes (Barras) ---
+            if (rankingClientes.Count > 0)
+            {
+                Paragraph section2Title = new Paragraph("2. Perfil de Riesgo de Clientes Sancionados", subtitleFont);
+                section2Title.Alignment = Element.ALIGN_CENTER;
+                doc.Add(section2Title);
+                doc.Add(new Paragraph("\n"));
+
+                var img = iTextSharp.text.Image.GetInstance(GenerarGrafico(rankingClientes, "Ranking de Riesgo de Cliente", "Total de Sanciones"));
+                img.ScaleToFit(500f, 400f);
+                img.Alignment = Element.ALIGN_CENTER;
+                doc.Add(img);
+                doc.Add(new Paragraph("\n\n"));
+                doc.NewPage();
+            }
+
+            // --- Sección 3: Serie Temporal (Línea) ---
+            if (serieMensual.Count > 0)
+            {
+                Paragraph section3Title = new Paragraph("3. Serie Histórica de Préstamos Mensuales", subtitleFont);
+                section3Title.Alignment = Element.ALIGN_CENTER;
+                doc.Add(section3Title);
+                doc.Add(new Paragraph("\n"));
+
+                var img = iTextSharp.text.Image.GetInstance(GenerarGraficoLineal(serieMensual));
+                img.ScaleToFit(500f, 400f);
+                img.Alignment = Element.ALIGN_CENTER;
+                doc.Add(img);
+            }
+
+            doc.Close();
+            return fs.ToArray();
+        }
+
         // --- Generar Grafico de BARRAS ---
-        private void GenerarGrafico(List<(string Nombre, int Cantidad)> datos, string outputPath, string chartTitle, string labelEjeY)
+        private static byte[] GenerarGrafico(List<(string Nombre, int Cantidad)> datos, string chartTitle, string labelEjeY)
         {
             int width = 800;
             int height = 500;
 
-            Bitmap bmp = new Bitmap(width, height);
-            Graphics g = Graphics.FromImage(bmp);
+            using var bmp = new Bitmap(width, height);
+            using var g = Graphics.FromImage(bmp);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             g.Clear(Color.FromArgb(245, 245, 245));
@@ -283,20 +247,19 @@ namespace GUI_327LG.Reportes
                 g.Restore(state);
             }
 
-            g.Save();
-            bmp.Save(outputPath, ImageFormat.Png);
-            g.Dispose();
-            bmp.Dispose();
+            using var png = new MemoryStream();
+            bmp.Save(png, ImageFormat.Png);
+            return png.ToArray();
         }
 
         // --- Generar Grafico LINEAL ---
-        private void GenerarGraficoLineal(List<(string Periodo, int TotalPrestamos)> datos, string outputPath)
+        private static byte[] GenerarGraficoLineal(List<(string Periodo, int TotalPrestamos)> datos)
         {
             int width = 800;
             int height = 500;
 
-            Bitmap bmp = new Bitmap(width, height);
-            Graphics g = Graphics.FromImage(bmp);
+            using var bmp = new Bitmap(width, height);
+            using var g = Graphics.FromImage(bmp);
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             g.Clear(Color.FromArgb(245, 245, 245));
@@ -389,10 +352,9 @@ namespace GUI_327LG.Reportes
                 g.DrawLines(linePen, points);
             }
 
-            g.Save();
-            bmp.Save(outputPath, ImageFormat.Png);
-            g.Dispose();
-            bmp.Dispose();
+            using var png = new MemoryStream();
+            bmp.Save(png, ImageFormat.Png);
+            return png.ToArray();
         }
 
         private void FormReporteInteligente_327LG_Load(object sender, EventArgs e)

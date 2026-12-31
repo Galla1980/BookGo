@@ -8,9 +8,9 @@ namespace BE_327LG
 {
     public class BEDigitoVerificador_327LG
     {
-        public string NombreTabla_327LG { get; set; }
-        public string DigitoVerificadorHorizontal_327LG { get; set; }
-        public string DigitoVerificadorVertical_327LG { get; set; }
+        public string NombreTabla_327LG { get; set; } = string.Empty;
+        public string DigitoVerificadorHorizontal_327LG { get; set; } = string.Empty;
+        public string DigitoVerificadorVertical_327LG { get; set; } = string.Empty;
 
         public BEDigitoVerificador_327LG()
         {

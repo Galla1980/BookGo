@@ -13,9 +13,9 @@ namespace DAL_327LG
     {
 
 
-        public Usuario_327LG ConsultaIndividual_327LG(string dni)
+        public Usuario_327LG? ConsultaIndividual_327LG(string dni)
         {
-            Usuario_327LG user = null;
+            Usuario_327LG? user = null;
             using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
             {
                 SqlCommand cmd_327LG = new SqlCommand("SELECT * FROM Usuario_327LG WHERE DNI_327LG = @dni", con_327LG);
@@ -25,9 +25,9 @@ namespace DAL_327LG
                 {
                     if (dr_327LG.Read())
                     {
-                        user = new Usuario_327LG(dr_327LG["dni_327LG"].ToString(), dr_327LG["apellido_327LG"].ToString(), dr_327LG["nombre_327LG"].ToString(),
-                            dr_327LG["userName_327LG"].ToString(), dr_327LG["password_327LG"].ToString(),new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG["email_327LG"].ToString(),
-                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG["IdiomaPref_327LG"].ToString());
+                        user = new Usuario_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("dni_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("apellido_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("nombre_327LG")),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("userName_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("password_327LG")),new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG.GetString(dr_327LG.GetOrdinal("email_327LG")),
+                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG.GetString(dr_327LG.GetOrdinal("IdiomaPref_327LG")));
                     }
                 }
             }
@@ -44,9 +44,9 @@ namespace DAL_327LG
                 {
                     while (dr_327LG.Read())
                     {
-                        Usuario_327LG user = new Usuario_327LG(dr_327LG["dni_327LG"].ToString(), dr_327LG["apellido_327LG"].ToString(), dr_327LG["nombre_327LG"].ToString(),
-                            dr_327LG["userName_327LG"].ToString(), dr_327LG["password_327LG"].ToString(), new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG["email_327LG"].ToString(),
-                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG["IdiomaPref_327LG"].ToString());
+                        Usuario_327LG user = new Usuario_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("dni_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("apellido_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("nombre_327LG")),
+                            dr_327LG.GetString(dr_327LG.GetOrdinal("userName_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("password_327LG")), new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG.GetString(dr_327LG.GetOrdinal("email_327LG")),
+                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG.GetString(dr_327LG.GetOrdinal("IdiomaPref_327LG")));
                         listaUsuarios_327LG.Add(user);
                     }
                 }

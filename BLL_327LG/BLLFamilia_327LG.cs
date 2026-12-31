@@ -106,8 +106,8 @@ namespace BLL_327LG
             {
                 if (componentesBase.Any(compBase => compBase.Codigo_327LG == compAgregado.Codigo_327LG))
                 {
-                    BEFamilia_327LG familiaContenedora = BuscarContenedora_327LG(familiaBase, compAgregado.Codigo_327LG);
-                    if (compAgregado is BEFamilia_327LG famRepetida && !familiasConRepetidos.Any(f => f.Codigo_327LG == famRepetida.Codigo_327LG))
+                    var familiaContenedora = BuscarContenedora_327LG(familiaBase, compAgregado.Codigo_327LG);
+                    if (familiaContenedora != null && compAgregado is BEFamilia_327LG famRepetida && !familiasConRepetidos.Any(f => f.Codigo_327LG == famRepetida.Codigo_327LG))
                     {
                         familiasConRepetidos.Add(familiaContenedora);
                     }
@@ -128,9 +128,9 @@ namespace BLL_327LG
             return familiasConRepetidos;
         }
 
-        private BEFamilia_327LG BuscarContenedora_327LG(BEFamilia_327LG familia, int codigo)
+        private BEFamilia_327LG? BuscarContenedora_327LG(BEFamilia_327LG familia, int codigo)
         {
-            foreach (BEFamilia_327LG hijo in familia.ObtenerHijos_327LG())
+            foreach (var hijo in familia.ObtenerHijos_327LG())
             {
                 if (hijo.Codigo_327LG == codigo) return familia;
 

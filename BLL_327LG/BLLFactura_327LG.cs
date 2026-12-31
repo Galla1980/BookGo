@@ -37,8 +37,31 @@ namespace BLL_327LG
 
             string rutaPdf = Path.Combine(tempFolder, $"Factura_{factura.nroFactura_327LG}.pdf");
 
-            Document documento = new Document();
-            PdfWriter.GetInstance(documento, new FileStream(rutaPdf, FileMode.Create));
+            File.WriteAllBytes(rutaPdf, CrearPdf(factura));
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = rutaPdf,
+                UseShellExecute = true
+            });
+            Task.Run(async () =>
+            {
+                await Task.Delay(5000);
+                try
+                {
+                    if (File.Exists(rutaPdf)) File.Delete(rutaPdf);
+                    if (Directory.Exists(tempFolder)) Directory.Delete(tempFolder, true);
+                }
+                catch
+                {
+                }
+            });
+        }
+
+        public static byte[] CrearPdf(BEFactura_327LG factura)
+        {
+            using var salida = new MemoryStream();
+            using var documento = new Document();
+            PdfWriter.GetInstance(documento, salida);
             documento.Open();
 
             var fontTitulo = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18);
@@ -64,24 +87,7 @@ namespace BLL_327LG
             documento.Add(new Paragraph($"Edición: {factura.Libro_327LG.edicion_327LG}", fontTexto));
             documento.Add(new Paragraph($"Editorial: {factura.Libro_327LG.editorial_327LG}", fontTexto));
             documento.Close();
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = rutaPdf,
-                UseShellExecute = true
-            });
-            Task.Run(async () =>
-            {
-                await Task.Delay(5000);
-                try
-                {
-                    if (File.Exists(rutaPdf)) File.Delete(rutaPdf);
-                    if (Directory.Exists(tempFolder)) Directory.Delete(tempFolder, true);
-                }
-                catch
-                {
-                }
-            });
+            return salida.ToArray();
         }
 
 

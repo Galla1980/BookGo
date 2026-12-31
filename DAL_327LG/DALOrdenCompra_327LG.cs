@@ -91,8 +91,8 @@ namespace DAL_327LG
                             {
                                 libro_327LG = new BELibro_327LG
                                 {
-                                    ISBN_327LG = reader["ISBN_327LG"].ToString(),
-                                    titulo_327LG = reader["Titulo_327LG"].ToString(),
+                                    ISBN_327LG = reader.GetString(reader.GetOrdinal("ISBN_327LG")),
+                                    titulo_327LG = reader.GetString(reader.GetOrdinal("Titulo_327LG")),
                                 },
                                 Cantidad_327LG = Convert.ToInt32(reader["Cantidad_327LG"]),
                                 PrecioUnitario_327LG = Convert.ToDecimal(reader["PrecioUnitario_327LG"])
@@ -128,20 +128,20 @@ namespace DAL_327LG
                         {
                             BEOrdenCompra_327LG orden = new BEOrdenCompra_327LG
                             {
-                                nroOrden_327LG = reader["NroOrden_327LG"].ToString(),
+                                nroOrden_327LG = reader.GetString(reader.GetOrdinal("NroOrden_327LG")),
                                 Fecha_327LG = Convert.ToDateTime(reader["Fecha_327LG"]),
                                 Total_327LG = Convert.ToDecimal(reader["Total_327LG"]),
-                                Banco_327LG = reader["Banco_327LG"].ToString(),
-                                CBU_327LG = reader["CBU_327LG"].ToString(),
-                                NombreTitular_327LG = reader["NombreTitular_327LG"].ToString(),
-                                NroTarjeta_327LG = reader["NumeroTarjeta_327LG"].ToString(),
-                                Estado_327LG = (EstadoOrden_327LG)Enum.Parse(typeof(EstadoOrden_327LG), reader["Estado_327LG"].ToString()),
+                                Banco_327LG = reader.GetString(reader.GetOrdinal("Banco_327LG")),
+                                CBU_327LG = reader.GetString(reader.GetOrdinal("CBU_327LG")),
+                                NombreTitular_327LG = reader.GetString(reader.GetOrdinal("NombreTitular_327LG")),
+                                NroTarjeta_327LG = reader.GetString(reader.GetOrdinal("NumeroTarjeta_327LG")),
+                                Estado_327LG = (EstadoOrden_327LG)Enum.Parse(typeof(EstadoOrden_327LG), reader.GetString(reader.GetOrdinal("Estado_327LG"))),
                                 Distribuidor_327LG = new BEDistribuidor_327LG
                                 {
-                                    CUIT_327LG = reader["CUIT_327LG"].ToString(),
-                                    Empresa_327LG = reader["Empresa_327LG"].ToString(),
-                                    Correo_327LG = reader["Correo_327LG"].ToString(),
-                                    Telefono_327LG = reader["Telefono_327LG"].ToString()
+                                    CUIT_327LG = reader.GetString(reader.GetOrdinal("CUIT_327LG")),
+                                    Empresa_327LG = reader.GetString(reader.GetOrdinal("Empresa_327LG")),
+                                    Correo_327LG = reader.GetString(reader.GetOrdinal("Correo_327LG")),
+                                    Telefono_327LG = reader.GetString(reader.GetOrdinal("Telefono_327LG"))
 
                                 }
                             };
@@ -156,35 +156,13 @@ namespace DAL_327LG
             }
         }
 
-        public BEOrdenCompra_327LG ObtenerUltimaOrden_327LG()
+        public string? ObtenerNumeroUltimaOrden_327LG()
         {
-            BEOrdenCompra_327LG ultimaOrden = null;
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using (SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"
-                    SELECT TOP 1
-                        NroOrden_327LG, Fecha_327LG
-                    FROM OrdenCompra_327LG
-                    ORDER BY NroOrden_327LG DESC;";
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            ultimaOrden = new BEOrdenCompra_327LG
-                            {
-                                nroOrden_327LG = reader["NroOrden_327LG"].ToString(),
-                                Fecha_327LG = Convert.ToDateTime(reader["Fecha_327LG"])
-                            };
-                        }
-                    }
-                    con.Close();
-                }
-            }
-            return ultimaOrden;
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "SELECT TOP 1 NroOrden_327LG FROM OrdenCompra_327LG ORDER BY NroOrden_327LG DESC";
+            con.Open();
+            return cmd.ExecuteScalar() as string;
         }
     }
 }

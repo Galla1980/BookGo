@@ -41,7 +41,7 @@ namespace DAL_327LG
                     BigInteger sumaParcial = 0;
                     foreach (object o in datos)
                     {
-                        string hex = Encriptador_327LG.HashIntegridad(o.ToString());
+                        string hex = Encriptador_327LG.HashIntegridad(o?.ToString() ?? string.Empty);
                         BigInteger num = BigInteger.Parse("00" + hex, NumberStyles.HexNumber);
                         sumaParcial += num;
                     }
@@ -135,8 +135,8 @@ namespace DAL_327LG
 
                 while (reader.Read())
                 {
-                    BEDigitoVerificador_327LG dv = new BEDigitoVerificador_327LG(reader["NombreTabla_327LG"].ToString(), reader["DigitoHorizontal_327LG"].ToString()
-                        , reader["DigitoVertical_327LG"].ToString());
+                    BEDigitoVerificador_327LG dv = new BEDigitoVerificador_327LG(reader.GetString(reader.GetOrdinal("NombreTabla_327LG")), reader.GetString(reader.GetOrdinal("DigitoHorizontal_327LG"))
+                        , reader.GetString(reader.GetOrdinal("DigitoVertical_327LG")));
 
                     lista.Add(dv);
                 }

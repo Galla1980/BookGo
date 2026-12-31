@@ -25,7 +25,7 @@ namespace DAL_327LG
                     while (reader.Read())
                     {
                         int codigoPermiso = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        string nombrePermiso = reader["NombrePermiso_327LG"].ToString();
+                        string nombrePermiso = reader.GetString(reader.GetOrdinal("NombrePermiso_327LG"));
                         BEPermiso_327LG permiso = new BEPermiso_327LG(codigoPermiso, nombrePermiso);
                         listaPermisos.Add(permiso);
                     }

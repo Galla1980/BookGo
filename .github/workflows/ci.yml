@@ -32,7 +32,7 @@ jobs:
       - name: Restaurar paquetes
         run: dotnet restore 'Book&Go.sln'
       - name: Compilar en Release
-        run: dotnet build 'Book&Go.sln' -c Release --no-restore
+        run: dotnet build 'Book&Go.sln' -c Release --no-restore -warnaserror
       - name: Probar contraseñas y cifrado
         run: dotnet test Seguridad.Tests -c Release --no-build --nologo
       - name: Iniciar SQL Server Express LocalDB
@@ -48,5 +48,5 @@ jobs:
           & $exe start MSSQLLocalDB
       - name: Probar autenticación, préstamos, devoluciones e integridad
         run: dotnet run --project Demo -c Release --no-build -- --verificar
-      - name: Comprobar carga de formularios y cambio de idioma
+      - name: Comprobar formularios, idiomas y reportes PDF
         run: dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz

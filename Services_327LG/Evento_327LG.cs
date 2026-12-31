@@ -1,4 +1,3 @@
-using Org.BouncyCastle.Asn1.Cms;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,13 +8,13 @@ namespace Services_327LG
 {
     public class Evento_327LG
     {
-        public string IdEvento_327LG { get; set; }
-        public string Login_327LG { get; set; }
-        public string DNI_327LG { get; set; }
+        public string IdEvento_327LG { get; set; } = string.Empty;
+        public string Login_327LG { get; set; } = string.Empty;
+        public string DNI_327LG { get; set; } = string.Empty;
         public DateTime Fecha_327LG { get; set; }
         public TimeSpan Hora_327LG{ get; set; }
-        public string Modulo_327LG { get; set; }
-        public string evento_327LG { get; set; }
+        public string Modulo_327LG { get; set; } = string.Empty;
+        public string evento_327LG { get; set; } = string.Empty;
         public int Criticidad_327LG { get; set; }
         // Obtener de base de datos
         public Evento_327LG(string id, string login, DateTime fecha,TimeSpan hora, string modulo, string evento, int criticidad)

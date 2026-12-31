@@ -8,10 +8,10 @@ namespace BE_327LG
 {
     public class BELibro_327LG
     {
-        public string ISBN_327LG { get; set; }
-        public string titulo_327LG { get; set; }
-        public string autor_327LG { get; set; }
-        public string editorial_327LG { get; set; }
+        public string ISBN_327LG { get; set; } = string.Empty;
+        public string titulo_327LG { get; set; } = string.Empty;
+        public string autor_327LG { get; set; } = string.Empty;
+        public string editorial_327LG { get; set; } = string.Empty;
         public int edicion_327LG { get; set; }
         public bool Eliminado_327LG { get; set; }
 

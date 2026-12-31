@@ -7,7 +7,7 @@ namespace Services_327LG.Observer_327LG
     {
         private List<IObserverIdioma_327LG> listaFormularios_327LG = new List<IObserverIdioma_327LG>();
         private Dictionary<string, object> traduccion_327LG = new Dictionary<string, object>();
-        public string Idioma_327LG { get; set; }
+        public string Idioma_327LG { get; set; } = "spanish";
         public static LanguageManager_327LG Instance_327LG { get; } = new LanguageManager_327LG();
         public LanguageManager_327LG()
         {
@@ -22,13 +22,14 @@ namespace Services_327LG.Observer_327LG
             string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Languages", $"{Idioma_327LG}", $"{formulario}.json");
             if (!File.Exists(path)) throw new FileNotFoundException($"No se encontro el archivo de idioma{path}");
             string json = File.ReadAllText(path);
-            traduccion_327LG = JsonSerializer.Deserialize<Dictionary<string, object>>(json);
+            traduccion_327LG = JsonSerializer.Deserialize<Dictionary<string, object>>(json)
+                ?? throw new InvalidDataException("El archivo de idioma está vacío.");
         }
 
         public string ObtenerString(string clave)
         {
             var claves = clave.Split('.');
-            object current = traduccion_327LG;
+            object? current = traduccion_327LG;
             foreach (var subclave in claves)
             {
                 if (current is Dictionary<string, object> dict && dict.ContainsKey(subclave))

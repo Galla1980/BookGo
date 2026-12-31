@@ -64,7 +64,8 @@ namespace DAL_327LG
 
                     BESolicitudCotizacion_327LG solicitud = new BESolicitudCotizacion_327LG(nroSolicitud, fecha)
                     {
-                        Distribuidor_327LG = dalDistribuidor_327LG.ObtenerDistribuidorPorCUIT(cuit),
+                        Distribuidor_327LG = dalDistribuidor_327LG.ObtenerDistribuidorPorCUIT(cuit)
+                            ?? throw new InvalidDataException("La solicitud no tiene un distribuidor válido."),
                         librosSolicitados = ObtenerLibrosPorSolicitud(nroSolicitud)
                     };
 
@@ -102,11 +103,11 @@ namespace DAL_327LG
                         {
                             BELibro_327LG libro = new BELibro_327LG
                             {
-                                ISBN_327LG = dr["ISBN_327LG"].ToString(),
-                                titulo_327LG = dr["Titulo_327LG"].ToString(),
-                                autor_327LG = dr["Autor_327LG"].ToString(),
+                                ISBN_327LG = dr.GetString(dr.GetOrdinal("ISBN_327LG")),
+                                titulo_327LG = dr.GetString(dr.GetOrdinal("Titulo_327LG")),
+                                autor_327LG = dr.GetString(dr.GetOrdinal("Autor_327LG")),
                                 edicion_327LG = Convert.ToInt32(dr["Edicion_327LG"]),
-                                editorial_327LG = dr["Editorial_327LG"].ToString()
+                                editorial_327LG = dr.GetString(dr.GetOrdinal("Editorial_327LG"))
                             };
 
                             listaLibros.Add(libro);
@@ -119,31 +120,13 @@ namespace DAL_327LG
         }
 
 
-        public BESolicitudCotizacion_327LG ObtenerUltimaSolicitud_327LG()
+        public string? ObtenerNumeroUltimaSolicitud_327LG()
         {
-            BESolicitudCotizacion_327LG ultimaSolicitud = null;
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using (SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"
-                    SELECT TOP 1
-                        NroSolicitud_327LG, Fecha_327LG
-                    FROM SolicitudCotizacion_327LG
-                    ORDER BY NroSolicitud_327LG DESC;";
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            ultimaSolicitud = new BESolicitudCotizacion_327LG(reader.GetString(reader.GetOrdinal("nroSolicitud_327LG")), reader.GetDateTime(reader.GetOrdinal("Fecha_327LG")));
-                        }
-                    }
-                    con.Close();
-                }
-            }
-            return ultimaSolicitud;
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = con.CreateCommand();
+            cmd.CommandText = "SELECT TOP 1 NroSolicitud_327LG FROM SolicitudCotizacion_327LG ORDER BY NroSolicitud_327LG DESC";
+            con.Open();
+            return cmd.ExecuteScalar() as string;
         }
 
         public void ActualizarEstadoSolicitud_327LG(string nroSolicitud)

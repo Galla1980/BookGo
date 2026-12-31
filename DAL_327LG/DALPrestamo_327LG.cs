@@ -79,7 +79,7 @@ namespace DAL_327LG
                 WHERE  (@DNI IS NULL OR p.DNI_327LG = @DNI)";
 
                 SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@DNI", (object)dni ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@DNI", (object?)dni ?? DBNull.Value);
                 con.Open();
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
@@ -87,14 +87,14 @@ namespace DAL_327LG
                     {
                         // Libro
                         BELibro_327LG libro = new BELibro_327LG(
-                            iSBN_327LG: dr["ISBN_327LG"].ToString(),
-                            titulo_327LG: dr["Titulo_327LG"].ToString(),
-                            autor_327LG: dr["Autor_327LG"].ToString(),
+                            iSBN_327LG: dr.GetString(dr.GetOrdinal("ISBN_327LG")),
+                            titulo_327LG: dr.GetString(dr.GetOrdinal("Titulo_327LG")),
+                            autor_327LG: dr.GetString(dr.GetOrdinal("Autor_327LG")),
                             edicion_327LG: Convert.ToInt32(dr["Edicion_327LG"]),
-                            editorial_327LG: dr["Editorial_327LG"].ToString()
+                            editorial_327LG: dr.GetString(dr.GetOrdinal("Editorial_327LG"))
                         );
                         // Estado del ejemplar
-                        Estado_327LG estadoEjemplar = Enum.TryParse(dr["Estado_327LG"].ToString(), out Estado_327LG estado)
+                        Estado_327LG estadoEjemplar = Enum.TryParse(dr.GetString(dr.GetOrdinal("Estado_327LG")), out Estado_327LG estado)
                             ? estado
                             : Estado_327LG.Disponible; // Valor por defecto si no parsea
 
@@ -107,12 +107,12 @@ namespace DAL_327LG
 
                         // Cliente
                         BECliente_327LG cliente = new BECliente_327LG(
-                            dni_327LG: dr["DNI_327LG"].ToString(),
-                            nombre_327LG: dr["Nombre_327LG"].ToString(),
-                            apellido_327LG: dr["Apellido_327LG"].ToString(),
-                            email_327LG: dr["Email_327LG"].ToString(),
-                            direccion_327LG: dr["Direccion_327LG"].ToString(),
-                            telefono_327LG: dr["Telefono_327LG"].ToString(),
+                            dni_327LG: dr.GetString(dr.GetOrdinal("DNI_327LG")),
+                            nombre_327LG: dr.GetString(dr.GetOrdinal("Nombre_327LG")),
+                            apellido_327LG: dr.GetString(dr.GetOrdinal("Apellido_327LG")),
+                            email_327LG: dr.GetString(dr.GetOrdinal("Email_327LG")),
+                            direccion_327LG: dr.GetString(dr.GetOrdinal("Direccion_327LG")),
+                            telefono_327LG: dr.GetString(dr.GetOrdinal("Telefono_327LG")),
                             activo:Convert.ToBoolean( dr["ClienteActivo"])
                         );
 

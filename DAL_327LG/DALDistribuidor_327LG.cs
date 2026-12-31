@@ -7,9 +7,9 @@ namespace DAL_327LG
     {
 
 
-        public BEDistribuidor_327LG ObtenerDistribuidorPorCUIT(string cuit)
+        public BEDistribuidor_327LG? ObtenerDistribuidorPorCUIT(string cuit)
         {
-            BEDistribuidor_327LG distribuidor = null;
+            BEDistribuidor_327LG? distribuidor = null;
             using (SqlConnection con = new SqlConnection(connectionString_327LG))
             {
                 using (SqlCommand cmd = new SqlCommand("SELECT * from Distribuidor_327LG WHERE CUIT_327LG = @CUIT", con))
@@ -21,11 +21,11 @@ namespace DAL_327LG
                         while (reader.Read())
                         {
                             distribuidor = new(
-                                reader["CUIT_327LG"].ToString(),
-                                reader["Empresa_327LG"].ToString(),
-                                reader["Telefono_327LG"].ToString(),
-                                reader["Direccion_327LG"].ToString(),
-                                reader["Correo_327LG"].ToString(),
+                                reader.GetString(reader.GetOrdinal("CUIT_327LG")),
+                                reader.GetString(reader.GetOrdinal("Empresa_327LG")),
+                                reader.GetString(reader.GetOrdinal("Telefono_327LG")),
+                                reader.GetString(reader.GetOrdinal("Direccion_327LG")),
+                                reader.GetString(reader.GetOrdinal("Correo_327LG")),
                                 Convert.ToBoolean(reader["Activo_327LG"]));
                         }
                     }
@@ -65,11 +65,11 @@ namespace DAL_327LG
                         while (reader.Read())
                         {
                             BEDistribuidor_327LG distribuidor = new(
-                                reader["CUIT_327LG"].ToString(),
-                                reader["Empresa_327LG"].ToString(),
-                                reader["Telefono_327LG"].ToString(),
-                                reader["Direccion_327LG"].ToString(),
-                                reader["Correo_327LG"].ToString(),
+                                reader.GetString(reader.GetOrdinal("CUIT_327LG")),
+                                reader.GetString(reader.GetOrdinal("Empresa_327LG")),
+                                reader.GetString(reader.GetOrdinal("Telefono_327LG")),
+                                reader.GetString(reader.GetOrdinal("Direccion_327LG")),
+                                reader.GetString(reader.GetOrdinal("Correo_327LG")),
                                 Convert.ToBoolean(reader["Activo_327LG"]));
                             listaDistribuidores.Add(distribuidor);
                         }
@@ -113,11 +113,11 @@ namespace DAL_327LG
                         while (reader.Read())
                         {
                             BEDistribuidor_327LG distribuidor = new(
-                                reader["CUIT_327LG"].ToString(),
-                                reader["Empresa_327LG"].ToString(),
-                                reader["Telefono_327LG"].ToString(),
-                                reader["Direccion_327LG"].ToString(),
-                                reader["Correo_327LG"].ToString(),
+                                reader.GetString(reader.GetOrdinal("CUIT_327LG")),
+                                reader.GetString(reader.GetOrdinal("Empresa_327LG")),
+                                reader.GetString(reader.GetOrdinal("Telefono_327LG")),
+                                reader.GetString(reader.GetOrdinal("Direccion_327LG")),
+                                reader.GetString(reader.GetOrdinal("Correo_327LG")),
                                 Convert.ToBoolean(reader["Activo_327LG"]));
                             listaDistribuidores.Add(distribuidor);
                         }

@@ -13,8 +13,8 @@ namespace GUI_327LG.GUIRF1
 {
     public partial class FormRegSancion_327LG : Form, IObserverIdioma_327LG
     {
-        public string razon;
-        public string descripcion;
+        public string razon = string.Empty;
+        public string descripcion = string.Empty;
         LanguageManager_327LG LM_327LG;
         public FormRegSancion_327LG()
         {

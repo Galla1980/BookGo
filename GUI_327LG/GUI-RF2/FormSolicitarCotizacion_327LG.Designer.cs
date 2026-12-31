@@ -415,13 +415,9 @@ namespace GUI_327LG.GUI_RF2
         private Label lblTitulo;
         private Label lblAutor;
         private Label lblEditorial;
-        private Label label1;
-        private Label label2;
         private Label lblEmpresa;
         private Label lblCUIT;
         private Button btnFiltrarDistribuidor;
-        private TextBox textBox1;
-        private TextBox textBox2;
         private TextBox txtEmpresa;
         private TextBox txtCUIT;
         private Label lblEdicion;

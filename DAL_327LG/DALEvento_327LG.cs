@@ -61,9 +61,9 @@ namespace DAL_327LG
             return eventos;
         }
 
-        public Evento_327LG ObtenerUltimoEvento_327LG()
+        public Evento_327LG? ObtenerUltimoEvento_327LG()
         {
-            Evento_327LG evento = null;
+            Evento_327LG? evento = null;
             using (SqlConnection con = new SqlConnection(connectionString_327LG))
             {
                 using(SqlCommand cmd = new SqlCommand())

@@ -165,7 +165,7 @@ namespace GUI_327LG.GUI_RF2
 
                 dgvLibros.Rows.Clear();
                 if (dgvSolicitudes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
-                string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Value.ToString();
+                string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Identificador();
                 List<BEOrdenCompraDetalle_327LG> detalles = bllSolicitudCotizacion_327LG.ObtenerDetallesSolicitud_327LG(nroSolicitud);
                 foreach (var detalle in detalles)
                 {
@@ -179,10 +179,10 @@ namespace GUI_327LG.GUI_RF2
                 SetEnabled(btnSeleccionar, false);
                 SetEnabled(btnGenerarOrden, true);
                 SetEnabled(dgvSolicitudes, false);
-                dgvLibros.Columns["Titulo"].FillWeight = 200;
-                dgvLibros.Columns["Autor"].FillWeight = 150;
-                dgvLibros.Columns["Editorial"].FillWeight = 120;
-                dgvLibros.Columns["Edicion"].FillWeight = 80;
+                dgvLibros.Columna("Titulo").FillWeight = 200;
+                dgvLibros.Columna("Autor").FillWeight = 150;
+                dgvLibros.Columna("Editorial").FillWeight = 120;
+                dgvLibros.Columna("Edicion").FillWeight = 80;
             }
             catch (Exception ex)
             {
@@ -224,8 +224,9 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
                 if (dgvSolicitudes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
-                string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Value.ToString();
-                BESolicitudCotizacion_327LG solicitud = bllSolicitudCotizacion_327LG.ObtenerSolicitudesPendientes_327LG().FirstOrDefault(x => x.NroSolicitud_327LG == nroSolicitud);
+                string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Identificador();
+                BESolicitudCotizacion_327LG solicitud = bllSolicitudCotizacion_327LG.ObtenerSolicitudesPendientes_327LG().FirstOrDefault(x => x.NroSolicitud_327LG == nroSolicitud)
+                    ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
                 decimal monto = 0;
                 if (dgvLibros.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.sin_libros_orden_compra"));
                 foreach (DataGridViewRow fila in dgvLibros.Rows)
@@ -234,11 +235,11 @@ namespace GUI_327LG.GUI_RF2
                     {
                         throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios_libro"));
                     }
-                    if (!int.TryParse(fila.Cells["Cantidad"].Value.ToString(), out int cantidad) || cantidad <= 0)
+                    if (!int.TryParse(fila.Cells["Cantidad"].Texto(), out int cantidad) || cantidad <= 0)
                     {
                         throw new Exception(LM_327LG.ObtenerString("exception.cantidad_invalida_libro"));
                     }
-                    if (!decimal.TryParse(fila.Cells[6].Value.ToString(), out decimal precio) || precio <= 0)
+                    if (!decimal.TryParse(fila.Cells[6].Texto(), out decimal precio) || precio <= 0)
                     {
                         throw new Exception(LM_327LG.ObtenerString("exception.precio_invalido_libro"));
                     }
@@ -255,7 +256,7 @@ namespace GUI_327LG.GUI_RF2
                 decimal total = 0;
                 foreach (DataGridViewRow fila in dgvLibros.Rows)
                 {
-                    string isbn = fila.Cells["ISBN"].Value.ToString();
+                    string isbn = fila.Cells["ISBN"].Identificador();
                     int cantidad = Convert.ToInt32(fila.Cells["Cantidad"].Value);
                     decimal precioUnitario = Convert.ToDecimal(fila.Cells[6].Value);
                     BEOrdenCompraDetalle_327LG detalle = new BEOrdenCompraDetalle_327LG
@@ -298,8 +299,8 @@ namespace GUI_327LG.GUI_RF2
             txtPrecioUnit.Clear();
             if (dgvLibros.SelectedRows.Count > 0)
             {
-                txtPrecioUnit.Text = dgvLibros.SelectedRows[0].Cells[6].Value.ToString();
-                txtCantidad.Text = dgvLibros.SelectedRows[0].Cells["Cantidad"].Value.ToString();
+                txtPrecioUnit.Text = dgvLibros.SelectedRows[0].Cells[6].Texto();
+                txtCantidad.Text = dgvLibros.SelectedRows[0].Cells["Cantidad"].Texto();
             }
 
         }

@@ -46,12 +46,12 @@ namespace GUI_327LG.GUIRF1
                 AvisarCorreo();
                 return;
             }
-            dgvClientes.Columns["DNI"].FillWeight = 20;
-            dgvClientes.Columns["Nombre"].FillWeight = 20;
-            dgvClientes.Columns["Apellido"].FillWeight = 20;
-            dgvClientes.Columns["Email"].FillWeight = 50;
-            dgvClientes.Columns["Direccion"].FillWeight = 30;
-            dgvClientes.Columns["Telefono"].FillWeight = 30;
+            dgvClientes.Columna("DNI").FillWeight = 20;
+            dgvClientes.Columna("Nombre").FillWeight = 20;
+            dgvClientes.Columna("Apellido").FillWeight = 20;
+            dgvClientes.Columna("Email").FillWeight = 50;
+            dgvClientes.Columna("Direccion").FillWeight = 30;
+            dgvClientes.Columna("Telefono").FillWeight = 30;
             Actualizar_327LG();
         }
 
@@ -142,12 +142,12 @@ namespace GUI_327LG.GUIRF1
             lblModo.Text = LM_327LG.ObtenerString("label.lblModoModificar");
             if (dgvClientes.SelectedRows.Count != 0)
             {
-                txtDNI.Text = dgvClientes.SelectedRows[0].Cells["DNI"].Value.ToString();
-                txtNombre.Text = dgvClientes.SelectedRows[0].Cells["Nombre"].Value.ToString();
-                txtApellido.Text = dgvClientes.SelectedRows[0].Cells["Apellido"].Value.ToString();
+                txtDNI.Text = dgvClientes.SelectedRows[0].Cells["DNI"].Texto();
+                txtNombre.Text = dgvClientes.SelectedRows[0].Cells["Nombre"].Texto();
+                txtApellido.Text = dgvClientes.SelectedRows[0].Cells["Apellido"].Texto();
                 if (!LeerCorreoSeleccionado()) return;
-                txtDireccion.Text = dgvClientes.SelectedRows[0].Cells["Direccion"].Value.ToString();
-                txtTelefono.Text = dgvClientes.SelectedRows[0].Cells["Telefono"].Value.ToString();
+                txtDireccion.Text = dgvClientes.SelectedRows[0].Cells["Direccion"].Texto();
+                txtTelefono.Text = dgvClientes.SelectedRows[0].Cells["Telefono"].Texto();
             }
         }
 
@@ -186,7 +186,7 @@ namespace GUI_327LG.GUIRF1
                         break;
                     case "Eliminar":
                         if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-                        string dniEliminar = dgvClientes.SelectedRows[0].Cells["DNI"].Value.ToString();
+                        string dniEliminar = dgvClientes.SelectedRows[0].Cells["DNI"].Identificador();
                         BECliente_327LG cliente = bllCliente_327LG.ObtenerClientes_327LG().First(x => x.DNI_327LG == dniEliminar);
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmacion_eliminar_cliente"), LM_327LG.ObtenerString("messagebox.titulo.confirmacion_eliminar_cliente"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                         {
@@ -199,7 +199,7 @@ namespace GUI_327LG.GUIRF1
                         break;
                     case "Modificar":
                         if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-                        string dniModificar = dgvClientes.SelectedRows[0].Cells["DNI"].Value.ToString();
+                        string dniModificar = dgvClientes.SelectedRows[0].Cells["DNI"].Identificador();
                         BECliente_327LG clienteModificar = bllCliente_327LG.ObtenerClientes_327LG().First(x => x.DNI_327LG == dniModificar);
                         if (txtNombre.Text == string.Empty || txtApellido.Text == string.Empty || txtEmail.Text == string.Empty || txtDireccion.Text == string.Empty || txtTelefono.Text == string.Empty) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
                         if (txtNombre.Text.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
@@ -251,12 +251,12 @@ namespace GUI_327LG.GUIRF1
             btnModificar.Text = LM_327LG.ObtenerString("button.btnModificar");
             btnEliminar.Text = LM_327LG.ObtenerString("button.btnEliminar");
             chkDesencriptar.Text = LM_327LG.ObtenerString("label.lblDesencriptar");
-            dgvClientes.Columns["DNI"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.dni");
-            dgvClientes.Columns["Nombre"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
-            dgvClientes.Columns["Apellido"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
-            dgvClientes.Columns["Email"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
-            dgvClientes.Columns["Direccion"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
-            dgvClientes.Columns["Telefono"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
+            dgvClientes.Columna("DNI").HeaderText = LM_327LG.ObtenerString("datagridview.columna.dni");
+            dgvClientes.Columna("Nombre").HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
+            dgvClientes.Columna("Apellido").HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
+            dgvClientes.Columna("Email").HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
+            dgvClientes.Columna("Direccion").HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
+            dgvClientes.Columna("Telefono").HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
         }
 
         private void chkDesencriptar_CheckedChanged(object sender, EventArgs e)
@@ -268,12 +268,12 @@ namespace GUI_327LG.GUIRF1
         {
             if (dgvClientes.SelectedRows.Count != 0 && modo == "Modificar")
             {
-                txtDNI.Text = dgvClientes.SelectedRows[0].Cells["DNI"].Value.ToString();
-                txtNombre.Text = dgvClientes.SelectedRows[0].Cells["Nombre"].Value.ToString();
-                txtApellido.Text = dgvClientes.SelectedRows[0].Cells["Apellido"].Value.ToString();
+                txtDNI.Text = dgvClientes.SelectedRows[0].Cells["DNI"].Texto();
+                txtNombre.Text = dgvClientes.SelectedRows[0].Cells["Nombre"].Texto();
+                txtApellido.Text = dgvClientes.SelectedRows[0].Cells["Apellido"].Texto();
                 if (!LeerCorreoSeleccionado()) return;
-                txtDireccion.Text = dgvClientes.SelectedRows[0].Cells["Direccion"].Value.ToString();
-                txtTelefono.Text = dgvClientes.SelectedRows[0].Cells["Telefono"].Value.ToString();
+                txtDireccion.Text = dgvClientes.SelectedRows[0].Cells["Direccion"].Texto();
+                txtTelefono.Text = dgvClientes.SelectedRows[0].Cells["Telefono"].Texto();
             }
         }
 
@@ -288,12 +288,12 @@ namespace GUI_327LG.GUIRF1
                 List<BECliente_327LG> listaCLientes = new List<BECliente_327LG>();
                 foreach (DataGridViewRow row in dgvClientes.Rows)
                 {
-                    string dni = row.Cells["DNI"].Value.ToString();
-                    string nombre = row.Cells["Nombre"].Value.ToString();
-                    string apellido = row.Cells["Apellido"].Value.ToString();
-                    string email = row.Cells["Email"].Value.ToString();
-                    string direccion = row.Cells["Direccion"].Value.ToString();
-                    string telefono = row.Cells["Telefono"].Value.ToString();
+                    string dni = row.Cells["DNI"].Identificador();
+                    string nombre = row.Cells["Nombre"].Texto();
+                    string apellido = row.Cells["Apellido"].Texto();
+                    string email = row.Cells["Email"].Texto();
+                    string direccion = row.Cells["Direccion"].Texto();
+                    string telefono = row.Cells["Telefono"].Texto();
 
                     BECliente_327LG cliente = new BECliente_327LG(dni, nombre, apellido, email, direccion, telefono);
                     listaCLientes.Add(cliente);

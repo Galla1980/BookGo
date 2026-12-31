@@ -28,7 +28,7 @@ namespace DAL_327LG
                     while (reader.Read())
                     {
                         int codigoFamilia = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
-                        string nombreFamilia = reader["NombreFamilia_327LG"].ToString();
+                        string nombreFamilia = reader.GetString(reader.GetOrdinal("NombreFamilia_327LG"));
                         BEFamilia_327LG familia = new BEFamilia_327LG(codigoFamilia, nombreFamilia);
                         listaFamilias.Add(familia);
                     }
@@ -41,7 +41,7 @@ namespace DAL_327LG
                     while (reader.Read())
                     {
                         int codigoPermiso = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        string nombrePermiso = reader["NombrePermiso_327LG"].ToString();
+                        string nombrePermiso = reader.GetString(reader.GetOrdinal("NombrePermiso_327LG"));
                         BEPermiso_327LG permiso = new BEPermiso_327LG(codigoPermiso, nombrePermiso);
                         listaPermisos.Add(permiso);
                     }
@@ -55,8 +55,8 @@ namespace DAL_327LG
                     {
                         int codigoFamilia = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
                         int codigoPermiso = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        BEFamilia_327LG familia = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamilia);
-                        BEPermiso_327LG permiso = listaPermisos.FirstOrDefault(p => p.Codigo_327LG == codigoPermiso);
+                        var familia = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamilia);
+                        var permiso = listaPermisos.FirstOrDefault(p => p.Codigo_327LG == codigoPermiso);
                         if (familia != null && permiso != null)
                         {
                             familia.AñadirHijo_327LG(permiso);
@@ -72,8 +72,8 @@ namespace DAL_327LG
                     {
                         int codigoFamiliaPadre = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
                         int codigoFamiliaHijo = Convert.ToInt32(reader["CodigoFamiliaRelacionado_327LG"]);
-                        BEFamilia_327LG familiaPadre = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaPadre);
-                        BEFamilia_327LG familiaHijo = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaHijo);
+                        var familiaPadre = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaPadre);
+                        var familiaHijo = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaHijo);
                         if (familiaPadre != null && familiaHijo != null)
                         {
                             familiaPadre.AñadirHijo_327LG(familiaHijo);

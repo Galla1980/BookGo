@@ -54,11 +54,15 @@ namespace GUI_327LG.GUIRF1
             {
                 LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
                 if (dgvPrestamos.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
-                if (dgvPrestamos.SelectedRows[0].Cells[4].Value.ToString() == "False") throw new Exception(LM_327LG.ObtenerString("exception.prestamo_ya_devuelto"));
-
-                int nroPrestamo_327LG = Convert.ToInt32(dgvPrestamos.SelectedRows[0].Cells[0].Value);
-                BEPrestamo_327LG prestamo = bllPrestamo_327LG.ObtenerPrestamos_327LG(null).FirstOrDefault(x => x.nroPrestamo_327LG == nroPrestamo_327LG);
-                if(prestamo.FechaDevolucion_327LG.HasValue) throw new Exception("El prestamo ya fue devuelto.");
+                if (dgvPrestamos.SelectedRows[0].Cells[0].Value is not int numero)
+                    throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
+                var prestamo = bllPrestamo_327LG.ObtenerPrestamos_327LG(null).FirstOrDefault(x => x.nroPrestamo_327LG == numero);
+                if (prestamo == null || !prestamo.Activo_327LG || prestamo.FechaDevolucion_327LG.HasValue)
+                {
+                    CargarGrillaPrestamos_327LG(dniCliente_327LG);
+                    throw new InvalidOperationException(LM_327LG.ObtenerString(prestamo == null
+                        ? "exception.prestamos_no_encontrados" : "exception.prestamo_ya_devuelto"));
+                }
                 BEEjemplar_327LG ejemplar = prestamo.Ejemplar_327LG;
                 ejemplar.Estado_327LG = Estado_327LG.Disponible;
                 prestamo.FechaDevolucion_327LG = DateTime.Today;

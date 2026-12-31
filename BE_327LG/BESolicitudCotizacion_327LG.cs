@@ -10,7 +10,7 @@ namespace BE_327LG
     {
         public string NroSolicitud_327LG { get; set; }
         public List<BELibro_327LG> librosSolicitados = new List<BELibro_327LG>();
-        public BEDistribuidor_327LG Distribuidor_327LG { get; set; }
+        public required BEDistribuidor_327LG Distribuidor_327LG { get; set; }
         public DateTime Fecha_327LG { get; set; }
 
         public BESolicitudCotizacion_327LG(string nroSolicitud, DateTime fecha)
@@ -19,6 +19,7 @@ namespace BE_327LG
             Fecha_327LG = fecha;
         }
 
+        [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
         public BESolicitudCotizacion_327LG(string nroSolicitud, List<BELibro_327LG> libros, BEDistribuidor_327LG distribuidor, DateTime fecha)
         {
             NroSolicitud_327LG = nroSolicitud;

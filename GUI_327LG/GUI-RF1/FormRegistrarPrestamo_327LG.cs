@@ -25,8 +25,8 @@ namespace GUI_327LG.GUIRF1
         BLLEjemplar_327LG bllEjemplar_327LG;
         BLLSancion_327LG bllSancion_327LG;
 
-        BECliente_327LG clienteSeleccionado;
-        BEEjemplar_327LG ejemplarPrestamo;
+        BECliente_327LG? clienteSeleccionado;
+        BEEjemplar_327LG? ejemplarPrestamo;
         public FormRegistrarPrestamo_327LG()
         {
             InitializeComponent();
@@ -68,7 +68,8 @@ namespace GUI_327LG.GUIRF1
         {
             using (FormSeleccionarLibro_327LG formSeleccionarLibro_327LG = new FormSeleccionarLibro_327LG())
             {
-                if (formSeleccionarLibro_327LG.ShowDialog() == DialogResult.OK)
+                if (formSeleccionarLibro_327LG.ShowDialog() == DialogResult.OK &&
+                    formSeleccionarLibro_327LG.libroSeleccionado_327LG != null)
                 {
                     SeleccionarEjemplar(formSeleccionarLibro_327LG.libroSeleccionado_327LG);
                 }
@@ -97,7 +98,7 @@ namespace GUI_327LG.GUIRF1
             txtAutor.Visible = seleccionado;
             txtEdicion.Visible = seleccionado;
             txtEditorial.Visible = seleccionado;
-            if (seleccionado)
+            if (seleccionado && ejemplarPrestamo != null)
             {
                 lblLibroSel.Text = LM_327LG.ObtenerString("label.lblLibroSeleccionado");
                 txtTitulo.Text = ejemplarPrestamo.libro_327LG.titulo_327LG;
@@ -127,13 +128,13 @@ namespace GUI_327LG.GUIRF1
         private void CargarGrillaClientes_327LG()
         {
             dgvClientes.DataSource = bllCliente_327LG.ObtenerClientes_327LG();
-            dgvClientes.Columns["Direccion_327LG"].Visible = false;
-            dgvClientes.Columns["Telefono_327LG"].Visible = false;
-            dgvClientes.Columns["DNI_327LG"].FillWeight = 20;
-            dgvClientes.Columns["Nombre_327LG"].FillWeight = 20;
-            dgvClientes.Columns["Apellido_327LG"].FillWeight = 20;
-            dgvClientes.Columns["Email_327LG"].FillWeight = 47;
-            dgvClientes.Columns["Activo_327LG"].Visible = false;
+            dgvClientes.Columna("Direccion_327LG").Visible = false;
+            dgvClientes.Columna("Telefono_327LG").Visible = false;
+            dgvClientes.Columna("DNI_327LG").FillWeight = 20;
+            dgvClientes.Columna("Nombre_327LG").FillWeight = 20;
+            dgvClientes.Columna("Apellido_327LG").FillWeight = 20;
+            dgvClientes.Columna("Email_327LG").FillWeight = 47;
+            dgvClientes.Columna("Activo_327LG").Visible = false;
             if (chkVerMail.Checked)
             {
                 try
@@ -161,10 +162,11 @@ namespace GUI_327LG.GUIRF1
             try
             {
                 if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
-                string dniSeleccionado = dgvClientes.SelectedRows[0].Cells["DNI_327LG"].Value.ToString();
+                string dniSeleccionado = dgvClientes.SelectedRows[0].Cells["DNI_327LG"].Identificador();
                 if (bllPrestamo_327LG.ObtenerPrestamos_327LG(dniSeleccionado).Any(x => x.Activo_327LG == true)) throw new Exception(LM_327LG.ObtenerString("exception.prestamo_activo"));
                 if (bllSancion_327LG.ObtenerSanciones_327LG(dniSeleccionado).Count >= 3) throw new Exception(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
-                clienteSeleccionado = dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG;
+                clienteSeleccionado = dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG
+                    ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cliente_seleccionado") + " " + clienteSeleccionado.Nombre_327LG + " " + clienteSeleccionado.Apellido_327LG, LM_327LG.ObtenerString("messagebox.titulo.cliente_seleccionado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
         }
             catch (Exception ex)
@@ -210,10 +212,10 @@ namespace GUI_327LG.GUIRF1
             //lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNI");
             //string de datagridview
             if (dgvClientes.Columns.Count == 0) return;
-            dgvClientes.Columns["DNI_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.dni");
-            dgvClientes.Columns["Nombre_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
-            dgvClientes.Columns["Apellido_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
-            dgvClientes.Columns["Email_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
+            dgvClientes.Columna("DNI_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.dni");
+            dgvClientes.Columna("Nombre_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
+            dgvClientes.Columna("Apellido_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
+            dgvClientes.Columna("Email_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
             //strings de botones
             btnSeleccionarLibro.Text = LM_327LG.ObtenerString("button.btnSeleccionarLibro");
             btnRegistrarCliente.Text = LM_327LG.ObtenerString("button.btnRegistrarCliente");

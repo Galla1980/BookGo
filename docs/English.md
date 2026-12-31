@@ -27,6 +27,6 @@ Choose Cora Prueba, reader `00000013`, and lend her one copy of *La casa de los 
 - [SQL Server transactions](../DAL_327LG/DALPrestamo_327LG.cs) keep a loan and its copy in sync. If the reader already has a loan, the reservation rolls back.
 - [Filtered unique indexes](../Demo/Esquema.sql) enforce one active loan per reader and per copy.
 - The [integration checks](../Demo/Program.cs) cover successful transactions, rejected duplicates and rollback. [Unit tests](../Seguridad.Tests/ProteccionTests.cs) cover password handling and authenticated encryption.
-- [GitHub Actions](../.github/workflows/ci.yml) builds the Windows solution and runs tests with LocalDB. A [separate workflow](../.github/workflows/security.yml) checks dependencies and files.
+- [GitHub Actions](../.github/workflows/ci.yml) treats build warnings as errors and runs tests with LocalDB. The interface check also generates and reads the four types of [PDF reports](../GUI_327LG/VerificacionReportes.cs) in memory. A [separate workflow](../.github/workflows/security.yml) checks dependencies and files.
 
 **Lucas Gallardo Camilli** · [Portfolio](https://lucasgallardo.dev/en/)

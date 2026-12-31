@@ -89,11 +89,11 @@ namespace GUI_327LG.GUI_RF2
             btnCancelar.Text = LM_327LG.ObtenerString("button.btnCancelar");
 
             //datagridview
-            dgvDistribuidores.Columns["CUIT"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.CUIT");
-            dgvDistribuidores.Columns["Empresa"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.empresa");
-            dgvDistribuidores.Columns["Telefono"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
-            dgvDistribuidores.Columns["Direccion"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
-            dgvDistribuidores.Columns["Correo"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
+            dgvDistribuidores.Columna("CUIT").HeaderText = LM_327LG.ObtenerString("datagridview.columna.CUIT");
+            dgvDistribuidores.Columna("Empresa").HeaderText = LM_327LG.ObtenerString("datagridview.columna.empresa");
+            dgvDistribuidores.Columna("Telefono").HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
+            dgvDistribuidores.Columna("Direccion").HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
+            dgvDistribuidores.Columna("Correo").HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
 
         }
 
@@ -123,11 +123,11 @@ namespace GUI_327LG.GUI_RF2
             lblModo.Text = LM_327LG.ObtenerString("label.lblModoModificar");
             if (dgvDistribuidores.SelectedRows.Count != 0)
             {
-                txtCuit.Text = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Value.ToString();
-                txtEmpresa.Text = dgvDistribuidores.SelectedRows[0].Cells["Empresa"].Value.ToString();
-                txtTelefono.Text = dgvDistribuidores.SelectedRows[0].Cells["Telefono"].Value.ToString();
-                txtDireccion.Text = dgvDistribuidores.SelectedRows[0].Cells["Direccion"].Value.ToString();
-                txtCorreo.Text = dgvDistribuidores.SelectedRows[0].Cells["Correo"].Value.ToString();
+                txtCuit.Text = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Texto();
+                txtEmpresa.Text = dgvDistribuidores.SelectedRows[0].Cells["Empresa"].Texto();
+                txtTelefono.Text = dgvDistribuidores.SelectedRows[0].Cells["Telefono"].Texto();
+                txtDireccion.Text = dgvDistribuidores.SelectedRows[0].Cells["Direccion"].Texto();
+                txtCorreo.Text = dgvDistribuidores.SelectedRows[0].Cells["Correo"].Texto();
             }
         }
 
@@ -208,8 +208,8 @@ namespace GUI_327LG.GUI_RF2
         private BEDistribuidor_327LG ObtenerDistribuidorSeleccionado_327LG()
         {
             if (dgvDistribuidores.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-            string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Value.ToString();
-            BEDistribuidor_327LG distribuidor = BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().FirstOrDefault(x => x.CUIT_327LG == cuit);
+            string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Identificador();
+            var distribuidor = BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().FirstOrDefault(x => x.CUIT_327LG == cuit);
             if (distribuidor == null) throw new Exception(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
             return distribuidor;
         }
@@ -248,11 +248,11 @@ namespace GUI_327LG.GUI_RF2
                            Correo = x.Correo_327LG
                        };
             dgvDistribuidores.DataSource = linq.ToList();
-            dgvDistribuidores.Columns["CUIT"].FillWeight = 80;
-            dgvDistribuidores.Columns["Empresa"].FillWeight = 150;
-            dgvDistribuidores.Columns["Telefono"].FillWeight = 100;
-            dgvDistribuidores.Columns["Direccion"].FillWeight = 150;
-            dgvDistribuidores.Columns["Correo"].FillWeight = 150;
+            dgvDistribuidores.Columna("CUIT").FillWeight = 80;
+            dgvDistribuidores.Columna("Empresa").FillWeight = 150;
+            dgvDistribuidores.Columna("Telefono").FillWeight = 100;
+            dgvDistribuidores.Columna("Direccion").FillWeight = 150;
+            dgvDistribuidores.Columna("Correo").FillWeight = 150;
 
             Actualizar_327LG();
         }

@@ -8,11 +8,11 @@ namespace BE_327LG
 {
     public class BEDistribuidor_327LG
     {
-        public string CUIT_327LG { get; set; }
-        public string Empresa_327LG { get; set; }
-        public string Telefono_327LG { get; set; }
-        public string Direccion_327LG { get; set; }
-        public string Correo_327LG { get; set; }
+        public string CUIT_327LG { get; set; } = string.Empty;
+        public string Empresa_327LG { get; set; } = string.Empty;
+        public string Telefono_327LG { get; set; } = string.Empty;
+        public string Direccion_327LG { get; set; } = string.Empty;
+        public string Correo_327LG { get; set; } = string.Empty;
         public bool Activo_327LG { get; set; }
 
         public BEDistribuidor_327LG()

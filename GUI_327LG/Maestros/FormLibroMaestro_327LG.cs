@@ -84,13 +84,13 @@ namespace GUI_327LG.Maestros
                            Edicion = x.edicion_327LG
                        };
             dgvLibros.DataSource = linq.ToList();
-            dgvLibros.Columns["ISBN"].FillWeight = 100;
-            dgvLibros.Columns["Titulo"].FillWeight = 210;
-            dgvLibros.Columns["Titulo"].HeaderText = LM_327LG.Idioma_327LG == "english" ? "Title" : "Título";
-            dgvLibros.Columns["Edicion"].HeaderText = LM_327LG.Idioma_327LG == "english" ? "Edition" : "Edición";
-            dgvLibros.Columns["Autor"].FillWeight = 150;
-            dgvLibros.Columns["Editorial"].FillWeight = 120;
-            dgvLibros.Columns["Edicion"].FillWeight = 80;
+            dgvLibros.Columna("ISBN").FillWeight = 100;
+            dgvLibros.Columna("Titulo").FillWeight = 210;
+            dgvLibros.Columna("Titulo").HeaderText = LM_327LG.Idioma_327LG == "english" ? "Title" : "Título";
+            dgvLibros.Columna("Edicion").HeaderText = LM_327LG.Idioma_327LG == "english" ? "Edition" : "Edición";
+            dgvLibros.Columna("Autor").FillWeight = 150;
+            dgvLibros.Columna("Editorial").FillWeight = 120;
+            dgvLibros.Columna("Edicion").FillWeight = 80;
         }
 
         private void btnAplicar_Click(object sender, EventArgs e)
@@ -122,7 +122,8 @@ namespace GUI_327LG.Maestros
                         if (!Regex.IsMatch(txtISBN.Text, @"^\d{13}$")) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
                         if (!int.TryParse(txtEdicion.Text, out _)) throw new Exception(LM_327LG.ObtenerString("exception.edicion_entero"));
 
-                        BELibro_327LG libroModificado = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Value.ToString());
+                        BELibro_327LG libroModificado = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Texto())
+                            ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
                         if(libroModificado.titulo_327LG == txtTitulo.Text &&
                            libroModificado.autor_327LG == txtAutor.Text &&
                            libroModificado.editorial_327LG == txtEditorial.Text &&
@@ -141,7 +142,8 @@ namespace GUI_327LG.Maestros
                         break;
                     case "Eliminar":
                         if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-                        BELibro_327LG libroEliminar = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Value.ToString());
+                        BELibro_327LG libroEliminar = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Texto())
+                            ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
                         libroEliminar.Eliminado_327LG = true;
                         bllLibro_327LG.EliminarLibro_327LG(libroEliminar);
                         break;
@@ -166,11 +168,11 @@ namespace GUI_327LG.Maestros
             btnEliminar.Enabled = false;
             btnCargarLibro.Enabled = false;
             txtISBN.Enabled = false;
-            txtISBN.Text = dgvLibros.SelectedRows[0].Cells["ISBN"].Value.ToString();
-            txtTitulo.Text = dgvLibros.SelectedRows[0].Cells["Titulo"].Value.ToString();
-            txtAutor.Text = dgvLibros.SelectedRows[0].Cells["Autor"].Value.ToString();
-            txtEdicion.Text = dgvLibros.SelectedRows[0].Cells["Edicion"].Value.ToString();
-            txtEditorial.Text = dgvLibros.SelectedRows[0].Cells["Editorial"].Value.ToString();
+            txtISBN.Text = dgvLibros.SelectedRows[0].Cells["ISBN"].Texto();
+            txtTitulo.Text = dgvLibros.SelectedRows[0].Cells["Titulo"].Texto();
+            txtAutor.Text = dgvLibros.SelectedRows[0].Cells["Autor"].Texto();
+            txtEdicion.Text = dgvLibros.SelectedRows[0].Cells["Edicion"].Texto();
+            txtEditorial.Text = dgvLibros.SelectedRows[0].Cells["Editorial"].Texto();
             btnRefrescar.Enabled = false;
 
         }
@@ -197,11 +199,11 @@ namespace GUI_327LG.Maestros
         {
             if (modo == "Modificar")
             {
-                txtISBN.Text = dgvLibros.SelectedRows[0].Cells["ISBN"].Value.ToString();
-                txtTitulo.Text = dgvLibros.SelectedRows[0].Cells["Titulo"].Value.ToString();
-                txtAutor.Text = dgvLibros.SelectedRows[0].Cells["Autor"].Value.ToString();
-                txtEdicion.Text = dgvLibros.SelectedRows[0].Cells["Edicion"].Value.ToString();
-                txtEditorial.Text = dgvLibros.SelectedRows[0].Cells["Editorial"].Value.ToString();
+                txtISBN.Text = dgvLibros.SelectedRows[0].Cells["ISBN"].Texto();
+                txtTitulo.Text = dgvLibros.SelectedRows[0].Cells["Titulo"].Texto();
+                txtAutor.Text = dgvLibros.SelectedRows[0].Cells["Autor"].Texto();
+                txtEdicion.Text = dgvLibros.SelectedRows[0].Cells["Edicion"].Texto();
+                txtEditorial.Text = dgvLibros.SelectedRows[0].Cells["Editorial"].Texto();
             }
         }
 

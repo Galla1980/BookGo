@@ -42,16 +42,16 @@ namespace GUI_327LG
                            Activo = cambio.Activo_327LG
                        };
             dgvLibro_C.DataSource = linq.ToList();
-            dgvLibro_C.Columns["IdCambio"].FillWeight = 80;
-            dgvLibro_C.Columns["ISBN"].FillWeight = 100;
-            dgvLibro_C.Columns["Fecha"].FillWeight = 100;
-            dgvLibro_C.Columns["Hora"].FillWeight = 80;
-            dgvLibro_C.Columns["Titulo"].FillWeight = 200;
-            dgvLibro_C.Columns["Autor"].FillWeight = 150;
-            dgvLibro_C.Columns["Editorial"].FillWeight = 120;
-            dgvLibro_C.Columns["Edicion"].FillWeight = 80;
-            dgvLibro_C.Columns["Eliminado"].FillWeight = 80;
-            dgvLibro_C.Columns["Activo"].FillWeight = 80;
+            dgvLibro_C.Columna("IdCambio").FillWeight = 80;
+            dgvLibro_C.Columna("ISBN").FillWeight = 100;
+            dgvLibro_C.Columna("Fecha").FillWeight = 100;
+            dgvLibro_C.Columna("Hora").FillWeight = 80;
+            dgvLibro_C.Columna("Titulo").FillWeight = 200;
+            dgvLibro_C.Columna("Autor").FillWeight = 150;
+            dgvLibro_C.Columna("Editorial").FillWeight = 120;
+            dgvLibro_C.Columna("Edicion").FillWeight = 80;
+            dgvLibro_C.Columna("Eliminado").FillWeight = 80;
+            dgvLibro_C.Columna("Activo").FillWeight = 80;
 
             Actualizar_327LG();
         }
@@ -74,15 +74,15 @@ namespace GUI_327LG
             btnActivar.Text = LM_327LG.ObtenerString("button.btnActivar");
 
             //DataGridView Headers
-            dgvLibro_C.Columns["IdCambio"].HeaderText = LM_327LG.ObtenerString("dataGridView.idCambio");
-            dgvLibro_C.Columns["Fecha"].HeaderText = LM_327LG.ObtenerString("dataGridView.Fecha");
-            dgvLibro_C.Columns["Hora"].HeaderText = LM_327LG.ObtenerString("dataGridView.Hora");
-            dgvLibro_C.Columns["Titulo"].HeaderText = LM_327LG.ObtenerString("dataGridView.Titulo");
-            dgvLibro_C.Columns["Autor"].HeaderText = LM_327LG.ObtenerString("dataGridView.Autor");
-            dgvLibro_C.Columns["Editorial"].HeaderText = LM_327LG.ObtenerString("dataGridView.Editorial");
-            dgvLibro_C.Columns["Edicion"].HeaderText = LM_327LG.ObtenerString("dataGridView.Edicion");
-            dgvLibro_C.Columns["Eliminado"].HeaderText = LM_327LG.ObtenerString("dataGridView.Eliminado");
-            dgvLibro_C.Columns["Activo"].HeaderText = LM_327LG.ObtenerString("dataGridView.Activo");
+            dgvLibro_C.Columna("IdCambio").HeaderText = LM_327LG.ObtenerString("dataGridView.idCambio");
+            dgvLibro_C.Columna("Fecha").HeaderText = LM_327LG.ObtenerString("dataGridView.Fecha");
+            dgvLibro_C.Columna("Hora").HeaderText = LM_327LG.ObtenerString("dataGridView.Hora");
+            dgvLibro_C.Columna("Titulo").HeaderText = LM_327LG.ObtenerString("dataGridView.Titulo");
+            dgvLibro_C.Columna("Autor").HeaderText = LM_327LG.ObtenerString("dataGridView.Autor");
+            dgvLibro_C.Columna("Editorial").HeaderText = LM_327LG.ObtenerString("dataGridView.Editorial");
+            dgvLibro_C.Columna("Edicion").HeaderText = LM_327LG.ObtenerString("dataGridView.Edicion");
+            dgvLibro_C.Columna("Eliminado").HeaderText = LM_327LG.ObtenerString("dataGridView.Eliminado");
+            dgvLibro_C.Columna("Activo").HeaderText = LM_327LG.ObtenerString("dataGridView.Activo");
 
         }
 
@@ -192,7 +192,7 @@ namespace GUI_327LG
                 LM_327LG.CargarFormulario_327LG("FormLibro_C_327LG");
                 if (dgvLibro_C.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                 int idCambio = Convert.ToInt32(dgvLibro_C.SelectedRows[0].Cells["IdCambio"].Value);
-                BELibro_C_327LG cambio = bllLibro_C_327LG.ObtenerTodosCambios_327LG().FirstOrDefault(x => x.IDCambio_327LG == idCambio);
+                var cambio = bllLibro_C_327LG.ObtenerTodosCambios_327LG().FirstOrDefault(x => x.IDCambio_327LG == idCambio);
                 if (cambio == null) throw new Exception(LM_327LG.ObtenerString("exception.cambio_no_encontrado"));
                 if (cambio.Activo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.cambio_activo"));
                 bllLibro_C_327LG.ActivarCambio_327LG(cambio);

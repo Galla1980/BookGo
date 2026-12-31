@@ -8,7 +8,7 @@ namespace BE_327LG
 {
     public class BERepcecionDetalle_327LG
     {
-        public BELibro_327LG Libro_327LG { get; set; }
+        public required BELibro_327LG Libro_327LG { get; set; }
         public int Cantidad_327LG { get; set; }
 
         public BERepcecionDetalle_327LG()

@@ -31,10 +31,10 @@ namespace BLL_327LG
         {
             string nroOrden = string.Empty;
             int numero = 1;
-            BEOrdenCompra_327LG ultimaSolicitud = ObtenerUltimaOrden_327LG();
-            if (ultimaSolicitud != null)
+            string? ultimoNumero = ObtenerNumeroUltimaOrden_327LG();
+            if (ultimoNumero != null)
             {
-                var partes = ultimaSolicitud.nroOrden_327LG.ToString().Split('-');
+                var partes = ultimoNumero.Split('-');
                 DateTime Fecha = DateTime.ParseExact(partes[0], "yyyyMMdd", null);
                 if (Fecha.Date == DateTime.Now.Date) numero = int.Parse(partes[1]) + 1;
             }
@@ -53,8 +53,30 @@ namespace BLL_327LG
 
             string rutaPdf = Path.Combine(tempFolder, $"OrdenCompra_{ordenCompra.nroOrden_327LG}.pdf");
 
-            Document documento = new Document(PageSize.A4, 50, 50, 50, 50);
-            PdfWriter.GetInstance(documento, new FileStream(rutaPdf, FileMode.Create));
+            File.WriteAllBytes(rutaPdf, CrearPdf(ordenCompra));
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = rutaPdf,
+                UseShellExecute = true
+            });
+
+            Task.Run(async () =>
+            {
+                await Task.Delay(5000);
+                try
+                {
+                    if (File.Exists(rutaPdf)) File.Delete(rutaPdf);
+                    if (Directory.Exists(tempFolder)) Directory.Delete(tempFolder, true);
+                }
+                catch { }
+            });
+        }
+
+        public static byte[] CrearPdf(BEOrdenCompra_327LG ordenCompra)
+        {
+            using var salida = new MemoryStream();
+            using var documento = new Document(PageSize.A4, 50, 50, 50, 50);
+            PdfWriter.GetInstance(documento, salida);
             documento.Open();
 
             // Fuentes
@@ -82,7 +104,7 @@ namespace BLL_327LG
 
 
             // --- Línea divisoria ---
-            var linea = new LineSeparator(1f, 100f, BaseColor.GRAY, Element.ALIGN_CENTER, -2);
+            var linea = new LineSeparator(1f, 100f, BaseColor.Gray, Element.ALIGN_CENTER, -2);
             documento.Add(new Chunk(linea));
             documento.Add(new Paragraph("\n"));
 
@@ -144,23 +166,7 @@ namespace BLL_327LG
             documento.Add(new Paragraph($"Total: ${ordenCompra.Total_327LG:N2}", fontSubTitulo));
 
             documento.Close();
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = rutaPdf,
-                UseShellExecute = true
-            });
-
-            Task.Run(async () =>
-            {
-                await Task.Delay(5000);
-                try
-                {
-                    if (File.Exists(rutaPdf)) File.Delete(rutaPdf);
-                    if (Directory.Exists(tempFolder)) Directory.Delete(tempFolder, true);
-                }
-                catch { }
-            });
+            return salida.ToArray();
         }
 
 
@@ -175,9 +181,9 @@ namespace BLL_327LG
             return dalOrdenCompra_327LG.ObtenerOrdenesCompra_327LG();
         }
 
-        private BEOrdenCompra_327LG ObtenerUltimaOrden_327LG()
+        private string? ObtenerNumeroUltimaOrden_327LG()
         {
-            return dalOrdenCompra_327LG.ObtenerUltimaOrden_327LG();
+            return dalOrdenCompra_327LG.ObtenerNumeroUltimaOrden_327LG();
         }
     }
 }

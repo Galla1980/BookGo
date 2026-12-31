@@ -14,7 +14,7 @@ namespace GUI_327LG
 {
     public partial class FormMDI_327LG : Form, IObserverIdioma_327LG
     {
-        private FormMenuPrincipal_327LG menuPrincipal_327LG;
+        private FormMenuPrincipal_327LG? menuPrincipal_327LG;
         BLLDigitoVerificador_327LG bllDigitoVerificador_327LG;
         BLLUsuario_327LG bllUsuario_327LG;
         private LanguageManager_327LG LM_327LG;
@@ -144,10 +144,7 @@ namespace GUI_327LG
         public void ActualizarFormulario_327LG()
         {
 
-            Usuario_327LG usuario = SessionManager_327LG.Instancia.Usuario;
-            bool logueado = SessionManager_327LG.Instancia.IsLoggedIn_327LG();
-
-            if (logueado)
+            if (SessionManager_327LG.Instancia.UsuarioActual is { } usuario)
             {
                 CargarIdioma_327LG();
 
@@ -155,9 +152,8 @@ namespace GUI_327LG
                 {
                     if (bllPerfil_327LG.FamiliaContienePermiso_327LG(usuario.rol_327LG, new BEPermiso_327LG(2, "Admin")))
                     {
-                        using (FormRepararDigito_327LG form = new FormRepararDigito_327LG())
+                        using (FormRepararDigito_327LG form = new FormRepararDigito_327LG(this))
                         {
-                            form.formPadre = this;
                             form.ShowDialog();
                         }
                     }
@@ -243,7 +239,7 @@ namespace GUI_327LG
 
         private void AbrirFormulario_327LG<T>() where T : Form, new()
         {
-            Form form = Application.OpenForms.OfType<T>().FirstOrDefault();
+            var form = Application.OpenForms.OfType<T>().FirstOrDefault();
             if (form != null)
             {
                 form.BringToFront();
@@ -254,7 +250,7 @@ namespace GUI_327LG
                 form.MdiParent = this;
                 form.FormClosed += (_, _) =>
                 {
-                    if (!Disposing && !menuPrincipal_327LG.IsDisposed)
+                    if (!Disposing && menuPrincipal_327LG is { IsDisposed: false })
                         menuPrincipal_327LG.Actualizar_327LG();
                 };
                 form.Show();
@@ -476,7 +472,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-
+                MessageBox.Show($"No se pudo abrir la ayuda: {ex.Message}");
             }
         }
 

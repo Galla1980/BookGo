@@ -107,7 +107,7 @@ namespace DAL_327LG
                     while (reader.Read())
                     {
                         int codigo = Convert.ToInt32(reader["CodigoPerfil_327LG"]);
-                        string nombre = reader["NombrePerfil_327LG"].ToString();
+                        string nombre = reader.GetString(reader.GetOrdinal("NombrePerfil_327LG"));
                         listaPerfiles.Add(new BEPerfil_327LG(codigo, nombre));
                     }
                 }
@@ -119,7 +119,7 @@ namespace DAL_327LG
                     while (reader.Read())
                     {
                         int codigo = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        string nombre = reader["NombrePermiso_327LG"].ToString();
+                        string nombre = reader.GetString(reader.GetOrdinal("NombrePermiso_327LG"));
                         listaPermisos.Add(new BEPermiso_327LG(codigo, nombre));
                     }
                 }
@@ -136,7 +136,8 @@ namespace DAL_327LG
                         var perfil = listaPerfiles.FirstOrDefault(p => p.Codigo_327LG == codPerfil);
                         var permiso = listaPermisos.FirstOrDefault(p => p.Codigo_327LG == codPermiso);
 
-                        perfil?.AñadirHijo_327LG(permiso);
+                        if (perfil != null && permiso != null)
+                            perfil.AñadirHijo_327LG(permiso);
                     }
                 }
 
@@ -155,7 +156,8 @@ namespace DAL_327LG
                         var perfil = listaPerfiles.FirstOrDefault(p => p.Codigo_327LG == codPerfil);
                         var familia = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codFamilia);
 
-                        perfil?.AñadirHijo_327LG(familia);
+                        if (perfil != null && familia != null)
+                            perfil.AñadirHijo_327LG(familia);
                     }
                 }
             }
@@ -175,7 +177,7 @@ namespace DAL_327LG
                 while (reader.Read())
                 {
                     int codigo = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
-                    string nombre = reader["NombreFamilia_327LG"].ToString();
+                    string nombre = reader.GetString(reader.GetOrdinal("NombreFamilia_327LG"));
                     listaFamilias.Add(new BEFamilia_327LG(codigo, nombre));
                 }
             }
@@ -187,7 +189,7 @@ namespace DAL_327LG
                 while (reader.Read())
                 {
                     int codigo = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                    string nombre = reader["NombrePermiso_327LG"].ToString();
+                    string nombre = reader.GetString(reader.GetOrdinal("NombrePermiso_327LG"));
                     listaPermisos.Add(new BEPermiso_327LG(codigo, nombre));
                 }
             }
@@ -204,7 +206,8 @@ namespace DAL_327LG
                     var familia = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codFamilia);
                     var permiso = listaPermisos.FirstOrDefault(p => p.Codigo_327LG == codPermiso);
 
-                    familia?.AñadirHijo_327LG(permiso);
+                    if (familia != null && permiso != null)
+                        familia.AñadirHijo_327LG(permiso);
                 }
             }
 
@@ -220,7 +223,8 @@ namespace DAL_327LG
                     var padre = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codPadre);
                     var hijo = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codHijo);
 
-                    padre?.AñadirHijo_327LG(hijo);
+                    if (padre != null && hijo != null)
+                        padre.AñadirHijo_327LG(hijo);
                 }
             }
 

@@ -10,7 +10,7 @@ namespace GUI_327LG.GUIRF1
         BLLLibro_327LG bllLibro_327LG;
         LanguageManager_327LG LM_327LG;
         BLLEjemplar_327LG bllEjemplar_327LG;
-        public BEEjemplar_327LG libroSeleccionado_327LG;
+        public BEEjemplar_327LG? libroSeleccionado_327LG;
         public FormSeleccionarLibro_327LG()
         {
             InitializeComponent();
@@ -34,23 +34,23 @@ namespace GUI_327LG.GUIRF1
             }
             dgvLibro.DataSource = bllLibro_327LG.ObtenerLibros_327LG();
             Actualizar_327LG();
-            dgvLibro.Columns["ISBN_327LG"].FillWeight = 20;
-            dgvLibro.Columns["Editorial_327LG"].FillWeight = 15;
-            dgvLibro.Columns["Edicion_327LG"].FillWeight = 15;
-            dgvLibro.Columns["Titulo_327LG"].FillWeight = 50;
-            dgvLibro.Columns["Autor_327LG"].FillWeight = 20;
-            dgvLibro.Columns["Editorial_327LG"].FillWeight = 15;
-            dgvLibro.Columns["Edicion_327LG"].FillWeight = 15;
-            dgvLibro.Columns["Eliminado_327LG"].Visible = false;
+            dgvLibro.Columna("ISBN_327LG").FillWeight = 20;
+            dgvLibro.Columna("Editorial_327LG").FillWeight = 15;
+            dgvLibro.Columna("Edicion_327LG").FillWeight = 15;
+            dgvLibro.Columna("Titulo_327LG").FillWeight = 50;
+            dgvLibro.Columna("Autor_327LG").FillWeight = 20;
+            dgvLibro.Columna("Editorial_327LG").FillWeight = 15;
+            dgvLibro.Columna("Edicion_327LG").FillWeight = 15;
+            dgvLibro.Columna("Eliminado_327LG").Visible = false;
         }
 
         private void CambiarIdiomaGrillaLibros_327LG()
         {
-            dgvLibro.Columns["ISBN_327LG"].HeaderText = "ISBN";
-            dgvLibro.Columns["Titulo_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo");
-            dgvLibro.Columns["Autor_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.autor");
-            dgvLibro.Columns["Editorial_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.editorial");
-            dgvLibro.Columns["Edicion_327LG"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.edicion");
+            dgvLibro.Columna("ISBN_327LG").HeaderText = "ISBN";
+            dgvLibro.Columna("Titulo_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo");
+            dgvLibro.Columna("Autor_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.autor");
+            dgvLibro.Columna("Editorial_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.editorial");
+            dgvLibro.Columna("Edicion_327LG").HeaderText = LM_327LG.ObtenerString("datagridview.columna.edicion");
         }
 
         private void btnBuscar_Click(object sender, EventArgs e)
@@ -95,7 +95,7 @@ namespace GUI_327LG.GUIRF1
         private void dgvLibro_SelectionChanged(object sender, EventArgs e)
         {
             if (dgvLibro.SelectedRows.Count == 0) return;
-            string isbn = dgvLibro.SelectedRows[0].Cells[0].Value.ToString();
+            string isbn = dgvLibro.SelectedRows[0].Cells[0].Identificador();
             int disponibles = 0;
             int prestados = 0;
             int desaparecidos = 0;
@@ -131,8 +131,8 @@ namespace GUI_327LG.GUIRF1
             try
             {
                 if (dgvLibro.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
-                string isbn = dgvLibro.SelectedRows[0].Cells[0].Value.ToString();
-                BEEjemplar_327LG ejemplar = bllEjemplar_327LG.ObtenerEjemplares(isbn).FirstOrDefault(e => e.Estado_327LG == Estado_327LG.Disponible);
+                string isbn = dgvLibro.SelectedRows[0].Cells[0].Identificador();
+                var ejemplar = bllEjemplar_327LG.ObtenerEjemplares(isbn).FirstOrDefault(e => e.Estado_327LG == Estado_327LG.Disponible);
                 if (ejemplar == null) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_disponible"));
                 libroSeleccionado_327LG = ejemplar;
                 this.DialogResult = DialogResult.OK;

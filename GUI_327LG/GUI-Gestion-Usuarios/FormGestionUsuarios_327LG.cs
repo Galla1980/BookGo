@@ -75,18 +75,18 @@ namespace GUI_327LG
             //Pinta los registros desactivados y bloqueados
             foreach (DataGridViewRow row in dgvUsuarios.Rows)
             {
-                string dni = row.Cells[0].Value.ToString();
+                string dni = row.Cells[0].Identificador();
                 var usuario = listaUsuarios.FirstOrDefault(x => x.dni_327LG == dni);
                 if (usuario != null && usuario.bloqueado_327LG)
                     row.DefaultCellStyle.BackColor = Color.Red;
-                else if (usuario.activo_327LG == false)
+                else if (usuario?.activo_327LG == false)
                     row.DefaultCellStyle.BackColor = Color.Gray;
             }
 
-            dgvUsuarios.Columns["Apellido"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
-            dgvUsuarios.Columns["Nombre"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
-            dgvUsuarios.Columns["Username"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.usuario");
-            dgvUsuarios.Columns["Email"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
+            dgvUsuarios.Columna("Apellido").HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
+            dgvUsuarios.Columna("Nombre").HeaderText = LM_327LG.ObtenerString("datagridview.columna.nombre");
+            dgvUsuarios.Columna("Username").HeaderText = LM_327LG.ObtenerString("datagridview.columna.usuario");
+            dgvUsuarios.Columna("Email").HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
             lblCanUsuarios.Text = LM_327LG.ObtenerString("label.lblCantidadUsuarios") + dgvUsuarios.Rows.Count.ToString();
             if (dgvUsuarios.Rows.Count > 0)
                 dgvUsuarios.ClearSelection();
@@ -161,7 +161,7 @@ namespace GUI_327LG
 
         private void LlenarCamposTlp_327LG()
         {
-            txtDNI.Text = dgvUsuarios.SelectedRows[0].Cells[0].Value.ToString();
+            txtDNI.Text = dgvUsuarios.SelectedRows[0].Cells[0].Texto();
             Usuario_327LG user = bllUsuario_327LG.ConsultaIndividual_327LG(txtDNI.Text);
             txtApellido.Text = user.apellido_327LG;
             txtNombre.Text = user.nombre_327LG;
@@ -209,7 +209,8 @@ namespace GUI_327LG
                         string nombre_327LG = txtNombre.Text;
                         string username_327LG = dni_327LG + nombre_327LG;
                         string email_327LG = txtEmail.Text;
-                        BEPerfil_327LG rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text);
+                        BEPerfil_327LG rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text)
+                            ?? throw new InvalidOperationException("Seleccioná un perfil válido.");
 
                         if (!Regex.IsMatch(dni_327LG, @"^\d{8}$")) throw new Exception(LM_327LG.ObtenerString("exception.dni_no_valido"));
                         if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.dni_327LG.Equals(dni_327LG))) throw new Exception(LM_327LG.ObtenerString("exception.dni_en_uso"));
@@ -225,7 +226,7 @@ namespace GUI_327LG
 
                     case "Modo Desbloquear":
                         if (dgvUsuarios.SelectedRows.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccion_usuario_desbloqueo"));
-                        string dniBloqueado_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Value.ToString();
+                        string dniBloqueado_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Identificador();
                         var respuesta = MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.desbloquear_usuario.mensaje"), LM_327LG.ObtenerString("messagebox.desbloquear_usuario.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question);
                         if (respuesta != DialogResult.Yes) return;
                         if (bllUsuario_327LG.ConsultaIndividual_327LG(dniBloqueado_327LG).bloqueado_327LG == false) throw new Exception(LM_327LG.ObtenerString("exception.usuario_no_bloqueado"));
@@ -244,7 +245,8 @@ namespace GUI_327LG
                         user.nombre_327LG = txtNombre.Text;
                         user.apellido_327LG = txtApellido.Text;
                         user.email_327LG = txtEmail.Text;
-                        user.rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text);
+                        user.rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text)
+                            ?? throw new InvalidOperationException("Seleccioná un perfil válido.");
                         user.userName_327LG = txtDNI.Text + txtNombre.Text;
                         string? reemplazo = null;
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.cambiar_contrasena.mensaje"), LM_327LG.ObtenerString("messagebox.cambiar_contrasena.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), "No", MessageBoxIcon.Question) == DialogResult.Yes)
@@ -260,7 +262,7 @@ namespace GUI_327LG
 
                     case "Modo Activar/Desactivar":
                         if (dgvUsuarios.SelectedRows.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccion_usuario_desactivar"));
-                        string dniActDes_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Value.ToString();
+                        string dniActDes_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Identificador();
                         //si el usuario es el mismo que el que inicio sesion no se puede desactivar
                         if (dniActDes_327LG == SessionManager_327LG.Instancia.Usuario.dni_327LG) throw new Exception(LM_327LG.ObtenerString("exception.usuario_desactivar_no_valido"));
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.desactivar_activar.mensaje"), LM_327LG.ObtenerString("messagebox.desactivar_activar.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)

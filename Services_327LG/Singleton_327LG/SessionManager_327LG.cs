@@ -8,10 +8,10 @@ namespace Services_327LG.Singleton_327LG
 {
     public class SessionManager_327LG
     {
-        private static SessionManager_327LG instancia;
+        private static SessionManager_327LG? instancia;
         private static object Lock = new object();
 
-        private Usuario_327LG user;
+        private Usuario_327LG? user;
         private SessionManager_327LG() { }
 
         public static SessionManager_327LG Instancia
@@ -29,9 +29,11 @@ namespace Services_327LG.Singleton_327LG
             }
         }
 
+        public Usuario_327LG? UsuarioActual => user;
+
         public Usuario_327LG Usuario
         {
-            get { return user; }
+            get { return user ?? throw new InvalidOperationException("No hay una sesión activa."); }
         }
 
         public void LogIn_327LG(Usuario_327LG usuario)

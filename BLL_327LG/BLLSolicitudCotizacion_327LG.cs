@@ -25,14 +25,18 @@ namespace BLL_327LG
             bllEvento_327LG = new BLLEvento_327LG();
         }
 
-        public void GenerarSolicitudCotizacion_327LG(List<BELibro_327LG> librosSolicitados, BEDistribuidor_327LG? distribuidor_327LG)
+        public void GenerarSolicitudCotizacion_327LG(List<BELibro_327LG> librosSolicitados, BEDistribuidor_327LG distribuidor_327LG)
         {
+            ArgumentNullException.ThrowIfNull(distribuidor_327LG);
+            ArgumentNullException.ThrowIfNull(librosSolicitados);
+            if (librosSolicitados.Count == 0 || librosSolicitados.Any(libro => libro is null))
+                throw new ArgumentException("La solicitud requiere libros válidos.", nameof(librosSolicitados));
             string nroSolicitud = string.Empty;
             int numero = 1;
-            BESolicitudCotizacion_327LG ultimaSolicitud = ObtenerUltimaSolicitud_327LG();
-            if (ultimaSolicitud != null)
+            string? ultimoNumero = ObtenerNumeroUltimaSolicitud_327LG();
+            if (ultimoNumero != null)
             {
-                var partes = ultimaSolicitud.NroSolicitud_327LG.ToString().Split('-');
+                var partes = ultimoNumero.Split('-');
                 DateTime Fecha = DateTime.ParseExact(partes[0], "yyyyMMdd", null);
                 if (Fecha.Date == DateTime.Now.Date) numero = int.Parse(partes[1]) + 1;
             }
@@ -45,9 +49,9 @@ namespace BLL_327LG
 
         }
 
-        private BESolicitudCotizacion_327LG ObtenerUltimaSolicitud_327LG()
+        private string? ObtenerNumeroUltimaSolicitud_327LG()
         {
-            return dalSolicitudCotizacion_327LG.ObtenerUltimaSolicitud_327LG();
+            return dalSolicitudCotizacion_327LG.ObtenerNumeroUltimaSolicitud_327LG();
         }
 
         public List<BELibro_327LG> SolicitudRepetida_327LG(BEDistribuidor_327LG distribuidor_327LG, List<BELibro_327LG> librosSolicitados)
@@ -75,7 +79,7 @@ namespace BLL_327LG
             return dalSolicitudCotizacion_327LG.ObtenerTodasSolicitudesActivas_327LG();
         }
 
-        public List<BEOrdenCompraDetalle_327LG> ObtenerDetallesSolicitud_327LG(string? nroSolicitud)
+        public List<BEOrdenCompraDetalle_327LG> ObtenerDetallesSolicitud_327LG(string nroSolicitud)
         {
             List<BEOrdenCompraDetalle_327LG> detalles = new List<BEOrdenCompraDetalle_327LG>();
             List<BELibro_327LG> libros = dalSolicitudCotizacion_327LG.ObtenerLibrosPorSolicitud(nroSolicitud);

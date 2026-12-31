@@ -1,6 +1,5 @@
 using BE_327LG;
 using BLL_327LG;
-using Org.BouncyCastle.Pqc.Crypto.Lms;
 using Services_327LG.Observer_327LG;
 using System;
 using System.Collections.Generic;
@@ -53,7 +52,8 @@ namespace GUI_327LG.Reportes
         {
             try
             {
-                BEFactura_327LG bEFactura_327LG = bllFactura_327LG.ObtenerFacturas_327LG().Find(x=> x.nroFactura_327LG == Convert.ToInt32(dgvFacturas.SelectedRows[0].Cells[0].Value));
+                BEFactura_327LG bEFactura_327LG = bllFactura_327LG.ObtenerFacturas_327LG().Find(x=> x.nroFactura_327LG == Convert.ToInt32(dgvFacturas.SelectedRows[0].Cells[0].Value))
+                    ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
                 bllFactura_327LG.GenerarReporte(bEFactura_327LG);
             }
             catch(Exception ex)

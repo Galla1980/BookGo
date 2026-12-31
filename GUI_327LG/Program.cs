@@ -45,6 +45,29 @@ internal static class Program
                 if (tabla.Rows.Count < 3) throw new InvalidOperationException("No se cargaron los clientes.");
                 LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("english");
                 LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
+                if (!capturar)
+                {
+                    VerificacionReportes.Ejecutar();
+                    // Probar también tablas vacías y cambios de idioma con los formularios cargados.
+                    using var clientes = new FormRegistrarCliente_327LG();
+                    using var seleccion = new FormSeleccionarLibro_327LG();
+                    using var usuarios = new FormGestionUsuarios_327LG();
+                    using var familias = new GUI_Gestion_Perfiles.FormGestionFamilia_327LG();
+                    using var perfiles = new GUI_Gestion_Perfiles.FormGestionPerfiles_327LG();
+                    using var eventos = new GUI_Gestion_Usuarios.FormBitacoraEventos_327LG();
+                    using var catalogo = new Maestros.FormLibroMaestro_327LG();
+                    using var ejemplares = new Maestros.FormEjemplarMaestro_327LG();
+                    using var historial = new FormLibro_C_327LG();
+                    using var distribuidores = new GUI_RF2.FormRegistrarDistribuidor_327LG();
+                    using var cotizaciones = new GUI_RF2.FormSolicitarCotizacion_327LG();
+                    using var ordenes = new GUI_RF2.FormGenerarOrdenCompra_327LG();
+                    using var recepciones = new GUI_RF2.FormRegistrarRecepcion_327LG();
+                    foreach (var ventana in new Form[] { clientes, seleccion, usuarios, familias, perfiles,
+                        eventos, catalogo, ejemplares, historial, distribuidores, cotizaciones, ordenes, recepciones })
+                        Cargar(ventana);
+                    LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("english");
+                    LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
+                }
                 if (capturar)
                 {
                     static void Guardar(Form form, string archivo)

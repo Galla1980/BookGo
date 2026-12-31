@@ -8,7 +8,7 @@ namespace BE_327LG
 {
     public class BEOrdenCompraDetalle_327LG
     {
-        public BELibro_327LG libro_327LG { get; set; }
+        public required BELibro_327LG libro_327LG { get; set; }
         public int Cantidad_327LG { get; set; }
         public decimal PrecioUnitario_327LG { get; set; }
 
@@ -16,6 +16,7 @@ namespace BE_327LG
         {
 
         }
+        [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
         public BEOrdenCompraDetalle_327LG(BELibro_327LG libro_327LG, int cantidad_327LG, decimal precioUnitario_327LG)
         {
             this.libro_327LG = libro_327LG;

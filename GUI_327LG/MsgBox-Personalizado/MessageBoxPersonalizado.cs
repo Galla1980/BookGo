@@ -18,7 +18,7 @@ namespace GUI_327LG
             return MostrarFormulario(mensaje, titulo, textoBotonAceptar, textoBotonCancelar, icono);
         }
 
-        private static DialogResult MostrarFormulario(string mensaje, string titulo, string textoAceptar, string textoCancelar, MessageBoxIcon icono)
+        private static DialogResult MostrarFormulario(string mensaje, string titulo, string textoAceptar, string? textoCancelar, MessageBoxIcon icono)
         {
             using (Form form = new Form())
             {
@@ -29,7 +29,7 @@ namespace GUI_327LG
                 form.MaximizeBox = false;
                 form.ShowInTaskbar = false;
 
-                Font font = SystemFonts.MessageBoxFont;
+                Font font = SystemFonts.MessageBoxFont ?? Control.DefaultFont;
 
                 int maxTextWidth = 400;
                 int padding = 20;
@@ -66,7 +66,7 @@ namespace GUI_327LG
                     Size = new Size(90, 30)
                 };
 
-                Button btnCancelar = null;
+                Button? btnCancelar = null;
                 if (textoCancelar != null)
                 {
                     btnCancelar = new Button
@@ -98,7 +98,7 @@ namespace GUI_327LG
                 return form.ShowDialog();
             }
         }
-        private static Image ObtenerIcono(MessageBoxIcon icono)
+        private static Image? ObtenerIcono(MessageBoxIcon icono)
         {
             switch (icono)
             {

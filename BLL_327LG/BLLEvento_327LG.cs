@@ -29,7 +29,7 @@ namespace BLL_327LG
         {
             string id = string.Empty;
             int numero = 1;
-            Evento_327LG ultimoEvento = ObtenerUltimoEvento_327LG();
+            var ultimoEvento = ObtenerUltimoEvento_327LG();
             if (ultimoEvento != null)
             {
                 var partes = ultimoEvento.IdEvento_327LG.ToString().Split('-');
@@ -41,22 +41,29 @@ namespace BLL_327LG
             dalEvento.RegistrarEvento_327LG(evento_327LG);
         }
 
-        public Evento_327LG ObtenerUltimoEvento_327LG()
+        public Evento_327LG? ObtenerUltimoEvento_327LG()
         {
             return dalEvento.ObtenerUltimoEvento_327LG();
         }
 
         public void ImprimirEventos_327LG(List<Evento_327LG> listaEventos, string rutaArchivo)
         {
-            Document doc = new Document(PageSize.A4, 10, 10, 10, 10);
+            File.WriteAllBytes(rutaArchivo, CrearPdf(listaEventos));
+            Process.Start(new ProcessStartInfo(rutaArchivo) { UseShellExecute = true });
+        }
+
+        public byte[] CrearPdf(List<Evento_327LG> listaEventos)
+        {
+            using var salida = new MemoryStream();
+            using var doc = new Document(PageSize.A4, 10, 10, 10, 10);
             try
             {
-                PdfWriter.GetInstance(doc, new FileStream(rutaArchivo, FileMode.Create));
+                PdfWriter.GetInstance(doc, salida);
                 doc.Open();
 
-                var fuenteTitulo = new iTextSharp.text.Font(Font.FontFamily.HELVETICA, 16, iTextSharp.text.Font.BOLD);
-                var fuenteEncabezado = new iTextSharp.text.Font(Font.FontFamily.HELVETICA, 9, iTextSharp.text.Font.BOLD, BaseColor.WHITE);
-                var fuenteTexto = new iTextSharp.text.Font(Font.FontFamily.HELVETICA, 9, iTextSharp.text.Font.NORMAL);
+                var fuenteTitulo = new iTextSharp.text.Font(Font.HELVETICA, 16, iTextSharp.text.Font.BOLD);
+                var fuenteEncabezado = new iTextSharp.text.Font(Font.HELVETICA, 9, iTextSharp.text.Font.BOLD, BaseColor.White);
+                var fuenteTexto = new iTextSharp.text.Font(Font.HELVETICA, 9, iTextSharp.text.Font.NORMAL);
 
                 Paragraph titulo = new Paragraph(LM_327.ObtenerString("label.lblTitulo"), fuenteTitulo);
                 titulo.Alignment = Element.ALIGN_CENTER;
@@ -90,7 +97,7 @@ namespace BLL_327LG
                 bool alternar = false;
                 foreach (var ev in listaEventos)
                 {
-                    BaseColor fondo = alternar ? new BaseColor(240, 240, 240) : BaseColor.WHITE;
+                    BaseColor fondo = alternar ? new BaseColor(240, 240, 240) : BaseColor.White;
 
                     tabla.AddCell(CrearCelda(ev.IdEvento_327LG.ToString(), fuenteTexto, fondo));
                     tabla.AddCell(CrearCelda(ev.Login_327LG, fuenteTexto, fondo));
@@ -110,7 +117,7 @@ namespace BLL_327LG
                 doc.Close();
             }
 
-            Process.Start(new ProcessStartInfo(rutaArchivo) { UseShellExecute = true });
+            return salida.ToArray();
         }
 
         private PdfPCell CrearCelda(string texto, iTextSharp.text.Font fuente, BaseColor fondo)

@@ -68,12 +68,12 @@ namespace GUI_327LG.GUI_RF2
                            Prestados = grupo.Count(e => e.Estado_327LG == Estado_327LG.Prestado)
                        };
             dgvLibros.DataSource = linq.ToList();
-            dgvLibros.Columns["Titulo"].FillWeight = 200;
-            dgvLibros.Columns["Autor"].FillWeight = 150;
-            dgvLibros.Columns["Editorial"].FillWeight = 120;
-            dgvLibros.Columns["Edicion"].FillWeight = 80;
-            dgvLibros.Columns["Disponibles"].FillWeight = 82;
-            dgvLibros.Columns["Prestados"].FillWeight = 75;
+            dgvLibros.Columna("Titulo").FillWeight = 200;
+            dgvLibros.Columna("Autor").FillWeight = 150;
+            dgvLibros.Columna("Editorial").FillWeight = 120;
+            dgvLibros.Columna("Edicion").FillWeight = 80;
+            dgvLibros.Columna("Disponibles").FillWeight = 82;
+            dgvLibros.Columna("Prestados").FillWeight = 75;
 
         }
 
@@ -90,11 +90,11 @@ namespace GUI_327LG.GUI_RF2
                            Correo = x.Correo_327LG
                        };
             dgvDistribuidores.DataSource = linq.ToList();
-            dgvDistribuidores.Columns["CUIT"].FillWeight = 80;
-            dgvDistribuidores.Columns["Empresa"].FillWeight = 150;
-            dgvDistribuidores.Columns["Telefono"].FillWeight = 100;
-            dgvDistribuidores.Columns["Direccion"].FillWeight = 150;
-            dgvDistribuidores.Columns["Correo"].FillWeight = 150;
+            dgvDistribuidores.Columna("CUIT").FillWeight = 80;
+            dgvDistribuidores.Columna("Empresa").FillWeight = 150;
+            dgvDistribuidores.Columna("Telefono").FillWeight = 100;
+            dgvDistribuidores.Columna("Direccion").FillWeight = 150;
+            dgvDistribuidores.Columna("Correo").FillWeight = 150;
 
         }
 
@@ -168,9 +168,9 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
                 if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro"));
-                string isbn = dgvLibros.SelectedRows[0].Cells["ISBN"].Value.ToString();
-                string titulo = dgvLibros.SelectedRows[0].Cells["Titulo"].Value.ToString();
-                string autor = dgvLibros.SelectedRows[0].Cells["Autor"].Value.ToString();
+                string isbn = dgvLibros.SelectedRows[0].Cells["ISBN"].Identificador();
+                string titulo = dgvLibros.SelectedRows[0].Cells["Titulo"].Texto();
+                string autor = dgvLibros.SelectedRows[0].Cells["Autor"].Texto();
 
                 string libro = $"{isbn} - {titulo} - {autor}";
                 if (lstLibros.Items.Contains(libro)) throw new Exception(LM_327LG.ObtenerString("exception.libro_ya_agregado"));
@@ -189,8 +189,7 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
                 if (lstLibros.SelectedItems.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro_lista"));
-                string libro = lstLibros.SelectedItem.ToString();
-                lstLibros.Items.Remove(libro);
+                if (lstLibros.SelectedItem is string libro) lstLibros.Items.Remove(libro);
             }
             catch (Exception ex)
             {
@@ -203,8 +202,8 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
                 if (dgvDistribuidores.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-                string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Value.ToString();
-                string empresa = dgvDistribuidores.SelectedRows[0].Cells["Empresa"].Value.ToString();
+                string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Identificador();
+                string empresa = dgvDistribuidores.SelectedRows[0].Cells["Empresa"].Texto();
                 string distribuidor = $"{cuit} - {empresa}";
                 if (lstDistribuidores.Items.Contains(distribuidor)) throw new Exception(LM_327LG.ObtenerString("exception.distribuidor_ya_agregado"));
                 lstDistribuidores.Items.Add(distribuidor);
@@ -220,8 +219,7 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
                 if (lstDistribuidores.SelectedItems.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_distribuidor_lista"));
-                string distribuidor = lstDistribuidores.SelectedItem.ToString();
-                lstDistribuidores.Items.Remove(distribuidor);
+                if (lstDistribuidores.SelectedItem is string distribuidor) lstDistribuidores.Items.Remove(distribuidor);
             }
             catch (Exception ex)
             {
@@ -258,19 +256,19 @@ namespace GUI_327LG.GUI_RF2
 
 
             //DataGridView
-            dgvLibros.Columns["ISBN"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.isbn");
-            dgvLibros.Columns["Titulo"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo");
-            dgvLibros.Columns["Autor"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.autor");
-            dgvLibros.Columns["Editorial"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.editorial");
-            dgvLibros.Columns["Edicion"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.edicion");
-            dgvLibros.Columns["Disponibles"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.disponibles");
-            dgvLibros.Columns["Prestados"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.prestados");
+            dgvLibros.Columna("ISBN").HeaderText = LM_327LG.ObtenerString("datagridview.columna.isbn");
+            dgvLibros.Columna("Titulo").HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo");
+            dgvLibros.Columna("Autor").HeaderText = LM_327LG.ObtenerString("datagridview.columna.autor");
+            dgvLibros.Columna("Editorial").HeaderText = LM_327LG.ObtenerString("datagridview.columna.editorial");
+            dgvLibros.Columna("Edicion").HeaderText = LM_327LG.ObtenerString("datagridview.columna.edicion");
+            dgvLibros.Columna("Disponibles").HeaderText = LM_327LG.ObtenerString("datagridview.columna.disponibles");
+            dgvLibros.Columna("Prestados").HeaderText = LM_327LG.ObtenerString("datagridview.columna.prestados");
 
-            dgvDistribuidores.Columns["CUIT"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.cuit");
-            dgvDistribuidores.Columns["Empresa"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.empresa");
-            dgvDistribuidores.Columns["Telefono"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
-            dgvDistribuidores.Columns["Direccion"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
-            dgvDistribuidores.Columns["Correo"].HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
+            dgvDistribuidores.Columna("CUIT").HeaderText = LM_327LG.ObtenerString("datagridview.columna.cuit");
+            dgvDistribuidores.Columna("Empresa").HeaderText = LM_327LG.ObtenerString("datagridview.columna.empresa");
+            dgvDistribuidores.Columna("Telefono").HeaderText = LM_327LG.ObtenerString("datagridview.columna.telefono");
+            dgvDistribuidores.Columna("Direccion").HeaderText = LM_327LG.ObtenerString("datagridview.columna.direccion");
+            dgvDistribuidores.Columna("Correo").HeaderText = LM_327LG.ObtenerString("datagridview.columna.correo");
 
         }
 
@@ -291,15 +289,18 @@ namespace GUI_327LG.GUI_RF2
                 foreach (string libro in lstLibros.Items)
                 {
                     string isbn = libro.Split(" - ")[0];
-                    BELibro_327LG libro_327LG = libros.Find(x=> x.ISBN_327LG == isbn);
+                    var libro_327LG = libros.Find(x => x.ISBN_327LG == isbn)
+                        ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
                     librosSolicitados.Add(libro_327LG);
                 }
                 List<BEDistribuidor_327LG> distribuidores = bllDistribuidor_327LG.ObtenerDistribuidores_327LG();
 
+                var destinos = new List<BEDistribuidor_327LG>();
                 foreach (string distribuidor in lstDistribuidores.Items)
                 {
                     string cuit = distribuidor.Split(" - ")[0];
-                    BEDistribuidor_327LG distribuidor_327LG = distribuidores.Find(x => x.CUIT_327LG == cuit);
+                    var distribuidor_327LG = distribuidores.Find(x => x.CUIT_327LG == cuit)
+                        ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
                     var librosrepetidos = bllSolicitudCotizacion_327LG.SolicitudRepetida_327LG(distribuidor_327LG, librosSolicitados);
 
                     if (librosrepetidos.Any())
@@ -307,6 +308,11 @@ namespace GUI_327LG.GUI_RF2
                         string titulos = "\n-" + string.Join("\n-", librosrepetidos.Select(l => l.titulo_327LG));
                         throw new Exception($"{LM_327LG.ObtenerString("exception.solicitud_repetida")} {titulos}");
                     }
+                    destinos.Add(distribuidor_327LG);
+                }
+                // Validar todos los destinos antes de guardar la primera solicitud.
+                foreach (var distribuidor_327LG in destinos)
+                {
                     bllSolicitudCotizacion_327LG.GenerarSolicitudCotizacion_327LG(librosSolicitados, distribuidor_327LG);
                 }
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.solicitud_generada_exito"), LM_327LG.ObtenerString("messagebox.titulo.solicitud_generada_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);

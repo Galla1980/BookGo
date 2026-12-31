@@ -100,7 +100,8 @@ namespace BLL_327LG
 
         public Usuario_327LG ConsultaIndividual_327LG(string dni)
         {
-            Usuario_327LG usuario = dalUsuario_327LG.ConsultaIndividual_327LG(dni);
+            var usuario = dalUsuario_327LG.ConsultaIndividual_327LG(dni)
+                ?? throw new InvalidOperationException("No se encontró el usuario.");
 
                 foreach (var item2 in bllPerfil_327LG.ObtenerPerfiles_327LG())
                 {
@@ -114,7 +115,7 @@ namespace BLL_327LG
 
         public void ActualizarBloqueo_327LG(string dni, bool bloqueo)
         {
-            Usuario_327LG user = dalUsuario_327LG.ObtenerUsuarios_327LG().Find(x => x.dni_327LG == dni);
+            var user = dalUsuario_327LG.ObtenerUsuarios_327LG().Find(x => x.dni_327LG == dni);
             if (user == null) throw new Exception("No se encontró el usuario");
             if (bloqueo == true)
             {

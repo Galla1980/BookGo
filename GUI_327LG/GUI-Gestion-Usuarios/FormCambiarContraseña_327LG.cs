@@ -47,8 +47,7 @@ namespace GUI_327LG
                     MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.contrasena_cambiada.mensaje"), LM_327LG.ObtenerString("messagebox.contrasena_cambiada.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                 }
 
-                FormMDI_327LG mdi = (FormMDI_327LG)this.MdiParent;
-                mdi.ActualizarFormulario_327LG();
+                if (MdiParent is FormMDI_327LG mdi) mdi.ActualizarFormulario_327LG();
             }
             catch (Exception ex)
             {

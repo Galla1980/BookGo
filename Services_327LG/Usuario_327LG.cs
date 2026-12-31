@@ -22,11 +22,6 @@ namespace Services_327LG
         public string  IdiomaPref_327LG { get; set; }
 
 
-        public Usuario_327LG()
-        {
-
-        }
-
         public Usuario_327LG(string dni_327LG, string apellido_327LG, string nombre_327LG, string userName_327LG, string password_327LG, BEPerfil_327LG rol_327LG, string email_327LG, bool bloqueado_327LG, bool activo_327LG, int intento_327LG, string idioma)
         {
             this.dni_327LG = dni_327LG;

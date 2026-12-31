@@ -20,8 +20,8 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
         BLLPermiso_327LG bllPermiso_327LG;
         BLLFamilia_327LG bllFamilia_327LG;
 
-        private TreeNode nodoSeleccionadoBase;
-        private TreeNode nodoSeleccionadoAgregar;
+        private TreeNode? nodoSeleccionadoBase;
+        private TreeNode? nodoSeleccionadoAgregar;
         public FormGestionFamilia_327LG()
         {
             InitializeComponent();
@@ -69,8 +69,10 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
                 if (nodoSeleccionadoBase == null) throw new Exception(LM_327LG.ObtenerString("exception.familiabase_no_seleccionada"));
                 if (!(nodoSeleccionadoBase.Tag is BEFamilia_327LG)) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_familia"));
                 if (nodoSeleccionadoBase.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_familia_simple"));
-                BEFamilia_327LG familiabase = (BEFamilia_327LG)nodoSeleccionadoBase.Tag;
-                BEPermiso_327LG permiso = (BEPermiso_327LG)lstPermisos.SelectedItem;
+                if (nodoSeleccionadoBase.Tag is not BEFamilia_327LG familiabase)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
+                if (lstPermisos.SelectedItem is not BEPermiso_327LG permiso)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
                 bllFamilia_327LG.AsignarPermiso_327LG(permiso, familiabase);
 
                 CargarGrillas_327LG();
@@ -102,8 +104,10 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
                 if (nodoSeleccionadoAgregar == null) throw new Exception(LM_327LG.ObtenerString("exception.familiaagregada_no_seleccionada"));
                 if (!(nodoSeleccionadoBase.Tag is BEFamilia_327LG) || !(nodoSeleccionadoAgregar.Tag is BEFamilia_327LG)) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_familia_base"));
                 if (nodoSeleccionadoBase.Parent != null || nodoSeleccionadoAgregar.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_familia_simple"));
-                BEFamilia_327LG familiaBase = (BEFamilia_327LG)nodoSeleccionadoBase.Tag;
-                BEFamilia_327LG familiaAgregada = (BEFamilia_327LG)nodoSeleccionadoAgregar.Tag;
+                if (nodoSeleccionadoBase.Tag is not BEFamilia_327LG familiaBase)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
+                if (nodoSeleccionadoAgregar.Tag is not BEFamilia_327LG familiaAgregada)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
                 bllFamilia_327LG.AsignarFamilia_327LG(familiaBase, familiaAgregada);
                 CargarGrillas_327LG();
             }
@@ -182,7 +186,8 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
                 if (nodoSeleccionadoBase == null) throw new Exception(LM_327LG.ObtenerString("exception.familiabase_no_seleccionada"));
                 if (!(nodoSeleccionadoBase.Tag is BEFamilia_327LG)) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_familia"));
                 if (nodoSeleccionadoBase.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_familia_simple"));
-                BEFamilia_327LG familia = (BEFamilia_327LG)nodoSeleccionadoBase.Tag;
+                if (nodoSeleccionadoBase.Tag is not BEFamilia_327LG familia)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmar_eliminar_familia"), LM_327LG.ObtenerString("messagebox.titulo.confirmar_eliminar_familia"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Information) == DialogResult.Yes)
                 {
                     bllFamilia_327LG.EliminarFamilia_327LG(familia);
@@ -200,8 +205,10 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionFamilia_327LG");
                 if (nodoSeleccionadoBase == null || nodoSeleccionadoBase.Parent == null || nodoSeleccionadoBase.Parent.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.componentebase_no_seleccionado"));
-                BEFamilia_327LG familia = (BEFamilia_327LG)nodoSeleccionadoBase.Parent.Tag;
-                BEPerfil_327LG componente = (BEPerfil_327LG)nodoSeleccionadoBase.Tag;
+                if (nodoSeleccionadoBase.Parent.Tag is not BEFamilia_327LG familia)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
+                if (nodoSeleccionadoBase.Tag is not BEPerfil_327LG componente)
+                    throw new InvalidOperationException("La selección ya no está disponible.");
                 familia.EliminarHijo_327LG(componente);
                 bllFamilia_327LG.EliminarComponente(familia, componente);
                 CargarGrillas_327LG();
@@ -219,6 +226,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
                 nodoSeleccionadoBase.BackColor = Color.White;
                 nodoSeleccionadoBase.ForeColor = Color.Black;
             }
+            if (e.Node == null) return;
             nodoSeleccionadoBase = e.Node;
             nodoSeleccionadoBase.BackColor = SystemColors.Highlight;
             nodoSeleccionadoBase.ForeColor = SystemColors.HighlightText;
@@ -231,6 +239,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
                 nodoSeleccionadoAgregar.BackColor = Color.White;
                 nodoSeleccionadoAgregar.ForeColor = Color.Black;
             }
+            if (e.Node == null) return;
             nodoSeleccionadoAgregar = e.Node;
             nodoSeleccionadoAgregar.BackColor = SystemColors.Highlight;
             nodoSeleccionadoAgregar.ForeColor = SystemColors.HighlightText;
