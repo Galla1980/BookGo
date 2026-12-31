@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
       - name: Restaurar paquetes
         run: dotnet restore 'Book&Go.sln'
       - name: Compilar en Release
@@ -49,4 +49,4 @@ jobs:
       - name: Probar autenticación, préstamos, devoluciones e integridad
         run: dotnet run --project Demo -c Release --no-build -- --verificar
       - name: Comprobar carga de formularios y cambio de idioma
-        run: dotnet GUI_327LG/bin/Release/net8.0-windows/BookAndGo.dll --verificar-interfaz
+        run: dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
