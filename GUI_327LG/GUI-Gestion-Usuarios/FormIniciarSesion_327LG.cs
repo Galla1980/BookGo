@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using GUI_327LG.GUI_Gestion_Usuarios;
 using Services_327LG.Composite_327LG;
@@ -42,7 +43,7 @@ namespace GUI_327LG
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
-                if (SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new Exception(LM_327LG.ObtenerString("exception.sesion_iniciada"));
+                if (SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_iniciada"));
                 bllUsuario_327LG.IniciarSesion_327LG(txtUsuario.Text, txtContraseña.Text);
                 if (MdiParent is FormMDI_327LG mdi) mdi.ActualizarFormulario_327LG();
                 this.Close();
@@ -71,7 +72,7 @@ namespace GUI_327LG
             catch (Exception ex)
             {
                 LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

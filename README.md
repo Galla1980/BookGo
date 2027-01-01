@@ -53,6 +53,8 @@ El problema central es mantener sincronizados el estado del préstamo y el del e
 | Devolver un libro no desactiva al lector. | El mapeo usa columnas distintas para ambos estados. | Bruno sigue activo después de devolver el libro. |
 | Un préstamo y su seña deben registrarse juntos. | [La BLL coordina la operación](BLL_327LG/BLLPrestamo_327LG.cs) en una [transacción de la DAL](DAL_327LG/Transaccion_327LG.cs). | Una falla al escribir la bitácora revierte la reserva, el alta y la seña. |
 | Una sanción confirmada corresponde a una devolución válida. | Se guardan el cierre, el estado del ejemplar, las sanciones confirmadas y la bitácora en la misma transacción. | Si falla la bitácora, el préstamo continúa abierto y no queda una sanción parcial. |
+| Una solicitud solo puede generar una orden. | La [orden](BLL_327LG/BLLOrdenCompra_327LG.cs) y el cierre de la solicitud se confirman juntos. La base exige una referencia única. | Si falla la bitácora, se puede reintentar sin duplicar la orden. |
+| Las entregas parciales no pueden exceder lo pedido. | La [recepción](DAL_327LG/DALRecepcion_327LG.cs) bloquea la orden mientras se valida el saldo y se actualizan las existencias. | [Dos intentos simultáneos](Demo/PruebasCompras.cs) de completar la misma orden acreditan una sola entrega. |
 
 ## Arquitectura por capas
 
@@ -65,6 +67,8 @@ El problema central es mantener sincronizados el estado del préstamo y el del e
 | Services | Gestiona la sesión, los idiomas y la protección de datos. | [Servicios compartidos](Services_327LG) |
 
 La GUI consulta la situación del lector antes de pedir confirmación. La BLL vuelve a comprobar el límite de sanciones al guardar. La DAL valida la disponibilidad del ejemplar y el estado del lector en SQL. El proyecto [Demo](Demo) prepara el entorno temporal y ejecuta pruebas de integración con datos ficticios.
+
+Al seleccionar una cotización o un evento, la GUI reutiliza los datos de la consulta inicial. Antes de confirmar una compra, la BLL vuelve a validar el estado de la solicitud con la DAL. La [gestión de errores](GUI_327LG/Errores.cs) distingue las reglas de negocio de los fallos técnicos y evita mostrar detalles internos al operador.
 
 ## Calidad y seguridad
 

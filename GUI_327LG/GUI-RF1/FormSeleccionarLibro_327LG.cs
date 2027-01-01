@@ -63,13 +63,13 @@ namespace GUI_327LG.GUIRF1
                 int? edicion = null;
                 if (int.TryParse(txtEdicion.Text, out int edicionParsed)) edicion = edicionParsed;
                 var libros = bllLibro_327LG.FiltrarLibros_327LG(null, titulo, autor, editorial, edicion);
-                if (libros.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
+                if (libros.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
                 dgvLibro.DataSource = libros;
                 Actualizar_327LG();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -130,17 +130,17 @@ namespace GUI_327LG.GUIRF1
         {
             try
             {
-                if (dgvLibro.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
+                if (dgvLibro.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
                 string isbn = dgvLibro.SelectedRows[0].Cells[0].Identificador();
                 var ejemplar = bllEjemplar_327LG.ObtenerEjemplares(isbn).FirstOrDefault(e => e.Estado_327LG == Estado_327LG.Disponible);
-                if (ejemplar == null) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_disponible"));
+                if (ejemplar == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_disponible"));
                 libroSeleccionado_327LG = ejemplar;
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
                 return;
             }
 

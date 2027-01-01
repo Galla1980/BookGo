@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using GUI_327LG.GUI_Gestion_Perfiles;
 using GUI_327LG.GUI_Gestion_Usuarios;
@@ -51,7 +52,7 @@ namespace GUI_327LG
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormMDI_327LG");
-                if (!SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new Exception(LM_327LG.ObtenerString("exception.sesion_no_iniciada"));
+                if (!SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_no_iniciada"));
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cierre_sesion"), LM_327LG.ObtenerString("messagebox.titulo.cierre_sesion"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     bllUsuario_327LG.CerrarSesion_327LG();
@@ -60,7 +61,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -472,7 +473,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"No se pudo abrir la ayuda: {ex.Message}");
+                Errores.Mostrar(ex);
             }
         }
 

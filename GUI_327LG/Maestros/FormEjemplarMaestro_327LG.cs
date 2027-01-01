@@ -30,7 +30,7 @@ namespace GUI_327LG.Maestros
         {
             try
             {
-                if (dgvLibros.SelectedRows.Count == 0) throw new Exception("Debe seleccionar un libro para agregar un ejemplar.");
+                if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada("Debe seleccionar un libro para agregar un ejemplar.", "Select a book before adding a copy.");
                 int cantidad = (int)nudCant.Value;
                 if (dgvLibros.SelectedRows[0].DataBoundItem is not BELibro_327LG libro) return;
                 BEEjemplar_327LG bEEjemplar_327LG = new BEEjemplar_327LG(Estado_327LG.Disponible, libro);
@@ -39,7 +39,7 @@ namespace GUI_327LG.Maestros
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

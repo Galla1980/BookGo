@@ -1,3 +1,4 @@
+using BE_327LG;
 using Services_327LG;
 using Services_327LG.Singleton_327LG;
 using DAL_327LG;
@@ -82,7 +83,7 @@ namespace BLL_327LG
         public void ModificarUsuario_327LG(Usuario_327LG user, string? nuevaClave = null)
         {
             if (user.dni_327LG == SessionManager_327LG.Instancia.Usuario.dni_327LG)
-                throw new InvalidOperationException(LM_327LG.ObtenerString("exception.mismo_usuario"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.mismo_usuario"));
             var hash = nuevaClave is null ? null : Contrasenas_327LG.Crear(nuevaClave);
             dalUsuario_327LG.ActualizarUsuario_327LG(user, hash);
             bllEvento_327LG.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de usuarios", "Modificación de usuario", 1);
@@ -101,7 +102,7 @@ namespace BLL_327LG
         public Usuario_327LG ConsultaIndividual_327LG(string dni)
         {
             var usuario = dalUsuario_327LG.ConsultaIndividual_327LG(dni)
-                ?? throw new InvalidOperationException("No se encontró el usuario.");
+                ?? throw new OperacionRechazada("No se encontró el usuario.", "User not found.");
 
                 foreach (var item2 in bllPerfil_327LG.ObtenerPerfiles_327LG())
                 {
@@ -116,7 +117,7 @@ namespace BLL_327LG
         public void ActualizarBloqueo_327LG(string dni, bool bloqueo)
         {
             var user = dalUsuario_327LG.ObtenerUsuarios_327LG().Find(x => x.dni_327LG == dni);
-            if (user == null) throw new Exception("No se encontró el usuario");
+            if (user == null) throw new OperacionRechazada("No se encontró el usuario", "User not found.");
             if (bloqueo == true)
             {
                 user.bloqueado_327LG = true;
@@ -135,7 +136,7 @@ namespace BLL_327LG
         public void ActualizarActivo_327LG(Usuario_327LG user)
         {
 
-            if (user == null) throw new Exception("No se encontró el usuario");
+            if (user == null) throw new OperacionRechazada("No se encontró el usuario", "User not found.");
             user.activo_327LG = !user.activo_327LG;
             dalUsuario_327LG.ActualizarActivo_327LG(user);
             if(user.activo_327LG)
@@ -172,9 +173,9 @@ namespace BLL_327LG
         {
             var user = SessionManager_327LG.Instancia.Usuario;
             if (user == null || !Contrasenas_327LG.Verificar(actual, user.password_327LG))
-                throw new InvalidOperationException(LM_327LG.ObtenerString("exception.contrasena_actual_incorrecta"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.contrasena_actual_incorrecta"));
             if (actual == nuevaContraseña || nuevaContraseña.Length < 15)
-                throw new ArgumentException(LM_327LG.Idioma_327LG == "english"
+                throw new OperacionRechazada(LM_327LG.Idioma_327LG == "english"
                     ? "Choose a new password of at least 15 characters."
                     : "Elegí una contraseña nueva de al menos 15 caracteres.");
             GuardarClave(user, nuevaContraseña);

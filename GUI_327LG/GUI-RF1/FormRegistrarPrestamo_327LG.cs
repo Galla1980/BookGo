@@ -157,22 +157,22 @@ namespace GUI_327LG.GUIRF1
         {
             try
             {
-                if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
+                if (dgvClientes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 string dniSeleccionado = dgvClientes.SelectedRows[0].Cells["DNI_327LG"].Identificador();
                 switch (bllPrestamo_327LG.ConsultarSituacion(dniSeleccionado))
                 {
                     case SituacionLector.PrestamoActivo:
-                        throw new InvalidOperationException(LM_327LG.ObtenerString("exception.prestamo_activo"));
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamo_activo"));
                     case SituacionLector.LimiteDeSanciones:
-                        throw new InvalidOperationException(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
                 }
                 clienteSeleccionado = dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG
-                    ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
+                    ?? throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cliente_seleccionado") + " " + clienteSeleccionado.Nombre_327LG + " " + clienteSeleccionado.Apellido_327LG, LM_327LG.ObtenerString("messagebox.titulo.cliente_seleccionado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -184,8 +184,8 @@ namespace GUI_327LG.GUIRF1
         {
             try
             {
-                if (clienteSeleccionado == null) throw new Exception(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
-                if (ejemplarPrestamo == null) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
+                if (clienteSeleccionado == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
+                if (ejemplarPrestamo == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
                 bool ingles = LM_327LG.Idioma_327LG == "english";
                 var cultura = System.Globalization.CultureInfo.GetCultureInfo(ingles ? "en-US" : "es-AR");
                 string importe = BLLPrestamo_327LG.ImporteSeña.ToString("N0", cultura);
@@ -202,7 +202,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

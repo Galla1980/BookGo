@@ -107,29 +107,29 @@ namespace GUI_327LG.Maestros
                         string editorial = txtEditorial.Text;
                         string edicion = txtEdicion.Text;
 
-                        if (string.IsNullOrWhiteSpace(isbn) || string.IsNullOrWhiteSpace(titulo) || string.IsNullOrWhiteSpace(autor) || string.IsNullOrWhiteSpace(editorial) || string.IsNullOrWhiteSpace(edicion)) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                        if (!Regex.IsMatch(isbn, @"^\d{13}$")) throw new Exception(LM_327LG.ObtenerString("exception.isbn_caracteres"));
-                        if (bllLibro_327LG.ObtenerTodosLibros_327LG().Any(x => x.ISBN_327LG == isbn)) throw new Exception(LM_327LG.ObtenerString("exception.libro_existe"));
-                        if (!int.TryParse(edicion, out _)) throw new Exception(LM_327LG.ObtenerString("exception.edicion_entero"));
+                        if (string.IsNullOrWhiteSpace(isbn) || string.IsNullOrWhiteSpace(titulo) || string.IsNullOrWhiteSpace(autor) || string.IsNullOrWhiteSpace(editorial) || string.IsNullOrWhiteSpace(edicion)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                        if (!Regex.IsMatch(isbn, @"^\d{13}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.isbn_caracteres"));
+                        if (bllLibro_327LG.ObtenerTodosLibros_327LG().Any(x => x.ISBN_327LG == isbn)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_existe"));
+                        if (!int.TryParse(edicion, out _)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.edicion_entero"));
 
                         BELibro_327LG libro = new BELibro_327LG(isbn, titulo, autor, editorial, Convert.ToInt32(edicion));
                         bllLibro_327LG.CargarLibro_327LG(libro);
                         MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.libro_cargado"), LM_327LG.ObtenerString("messagebox.titulo.libro_cargado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                         break;
                     case "Modificar":
-                        if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
-                        if (string.IsNullOrWhiteSpace(txtISBN.Text) || string.IsNullOrWhiteSpace(txtTitulo.Text) || string.IsNullOrWhiteSpace(txtAutor.Text) || string.IsNullOrWhiteSpace(txtEditorial.Text) || string.IsNullOrWhiteSpace(txtEdicion.Text)) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                        if (!Regex.IsMatch(txtISBN.Text, @"^\d{13}$")) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                        if (!int.TryParse(txtEdicion.Text, out _)) throw new Exception(LM_327LG.ObtenerString("exception.edicion_entero"));
+                        if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                        if (string.IsNullOrWhiteSpace(txtISBN.Text) || string.IsNullOrWhiteSpace(txtTitulo.Text) || string.IsNullOrWhiteSpace(txtAutor.Text) || string.IsNullOrWhiteSpace(txtEditorial.Text) || string.IsNullOrWhiteSpace(txtEdicion.Text)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                        if (!Regex.IsMatch(txtISBN.Text, @"^\d{13}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                        if (!int.TryParse(txtEdicion.Text, out _)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.edicion_entero"));
 
                         BELibro_327LG libroModificado = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Texto())
-                            ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
+                            ?? throw new OperacionRechazada("El registro seleccionado ya no está disponible.", "The selected record is no longer available.");
                         if(libroModificado.titulo_327LG == txtTitulo.Text &&
                            libroModificado.autor_327LG == txtAutor.Text &&
                            libroModificado.editorial_327LG == txtEditorial.Text &&
                            libroModificado.edicion_327LG == Convert.ToInt32(txtEdicion.Text))
                         {
-                            throw new Exception(LM_327LG.ObtenerString("exception.sin_cambios"));
+                            throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sin_cambios"));
                         }
                         libroModificado.titulo_327LG = txtTitulo.Text;
                         libroModificado.autor_327LG = txtAutor.Text;
@@ -141,9 +141,9 @@ namespace GUI_327LG.Maestros
 
                         break;
                     case "Eliminar":
-                        if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                        if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                         BELibro_327LG libroEliminar = bllLibro_327LG.ObtenerLibros_327LG().FirstOrDefault(x => x.ISBN_327LG == dgvLibros.SelectedRows[0].Cells["ISBN"].Texto())
-                            ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
+                            ?? throw new OperacionRechazada("El registro seleccionado ya no está disponible.", "The selected record is no longer available.");
                         libroEliminar.Eliminado_327LG = true;
                         bllLibro_327LG.EliminarLibro_327LG(libroEliminar);
                         break;
@@ -155,7 +155,7 @@ namespace GUI_327LG.Maestros
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

@@ -1,3 +1,4 @@
+using BE_327LG;
 using Microsoft.Data.SqlClient;
 using Services_327LG;
 using Services_327LG.Composite_327LG;
@@ -91,7 +92,7 @@ namespace DAL_327LG
             cmd.Parameters.AddWithValue("@anterior", user.password_327LG);
             con.Open();
             if (cmd.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("La cuenta cambió. Volvé a iniciar sesión.");
+                throw new OperacionRechazada("La cuenta cambió. Volvé a iniciar sesión.", "Account details changed. Please sign in again.");
         }
 
         public void ActualizarUsuario_327LG(Usuario_327LG user, string? nuevoHash)

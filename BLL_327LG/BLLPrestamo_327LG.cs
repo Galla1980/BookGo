@@ -45,7 +45,7 @@ public class BLLPrestamo_327LG
         Transaccion_327LG.Ejecutar(tx =>
         {
             if (sanciones.Contar(tx, cliente.DNI_327LG) >= LimiteSanciones)
-                throw new InvalidOperationException("El cliente alcanzó el límite de sanciones.");
+                throw new OperacionRechazada("El cliente alcanzó el límite de sanciones.", "The customer has reached the penalty limit.");
             prestamos.GuardarPrestamo_327LG(tx, prestamo);
             facturas.GuardarFactura_327LG(tx, factura);
             eventos.RegistrarEvento_327LG(tx, operador, Modulo, "Registro de préstamo", 3);
@@ -57,7 +57,7 @@ public class BLLPrestamo_327LG
         BEPrestamo_327LG prestamo, Estado_327LG estado, DateTime fecha)
     {
         if (!prestamo.Activo_327LG || prestamo.FechaDevolucion_327LG.HasValue)
-            throw new InvalidOperationException("El préstamo ya está cerrado.");
+            throw new OperacionRechazada("El préstamo ya está cerrado.", "The loan is already closed.");
         var motivos = new List<MotivoSancion>();
         if (prestamo.FechaADevolver_327LG.Date < fecha.Date)
             motivos.Add(MotivoSancion.Demora);
@@ -66,7 +66,7 @@ public class BLLPrestamo_327LG
             case Estado_327LG.Disponible: break;
             case Estado_327LG.Dañado: motivos.Add(MotivoSancion.Daño); break;
             case Estado_327LG.Desaparecido: motivos.Add(MotivoSancion.Extravío); break;
-            default: throw new InvalidOperationException("Estado de devolución inválido.");
+            default: throw new OperacionRechazada("Estado de devolución inválido.", "Invalid return status.");
         }
         return motivos;
     }
@@ -91,7 +91,7 @@ public class BLLPrestamo_327LG
             foreach (var (motivo, descripcion) in confirmadas)
             {
                 if (!motivos.Contains(motivo) || string.IsNullOrWhiteSpace(descripcion) || descripcion.Length > 255)
-                    throw new InvalidOperationException("Motivo o descripción de sanción inválidos.");
+                    throw new OperacionRechazada("Motivo o descripción de sanción inválidos.", "Invalid reason or penalty description.");
                 pendientes.Add(new BESancion_327LG(prestamo.Cliente_327LG, prestamo, descripcion, Razon(motivo)));
             }
         }

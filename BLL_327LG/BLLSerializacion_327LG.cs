@@ -15,7 +15,7 @@ namespace BLL_327LG
             var deserializador = new XmlSerializer(typeof(List<BECliente_327LG>));
             using var fs = File.OpenRead(ruta);
             return deserializador.Deserialize(fs) as List<BECliente_327LG>
-                ?? throw new InvalidDataException("El XML no contiene una lista de clientes.");
+                ?? throw new OperacionRechazada("El XML no contiene una lista de clientes.", "The XML file does not contain a customer list.");
         }
 
         public string[] ObtenerArchivo_327LG(string ruta)

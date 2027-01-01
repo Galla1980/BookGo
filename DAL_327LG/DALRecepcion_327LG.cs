@@ -1,90 +1,71 @@
 using BE_327LG;
-using Microsoft.Data.SqlClient;
 
-namespace DAL_327LG
+namespace DAL_327LG;
+
+public class DALRecepcion_327LG : DALAbstracta_327LG
 {
-    public class DALRecepcion_327LG : DALAbstracta_327LG
+    public void ReservarOrden(Transaccion_327LG tx, string numero)
     {
-        public int ObtenerCantidadRecibida_327LG(string nroOrdenSeleccionada, string iSBN_327LG)
+        // Serializar las entregas de una misma orden antes de volver a calcular su saldo.
+        using var cmd = tx.Comando("""
+            SELECT Estado_327LG FROM OrdenCompra_327LG WITH (UPDLOCK, HOLDLOCK)
+            WHERE NroOrden_327LG = @orden
+            """);
+        cmd.Parameters.AddWithValue("@orden", numero);
+        if (cmd.ExecuteScalar() is not string estado || estado == nameof(EstadoOrden_327LG.Entregado))
+            throw new OperacionRechazada("La orden no existe o ya se completó.", "The order is missing or already complete.");
+    }
+
+    public List<SaldoRecepcion> ConsultarSaldos(Transaccion_327LG tx, string numero)
+    {
+        using var cmd = tx.Comando("""
+            SELECT d.ISBN_327LG, l.Titulo_327LG, d.Cantidad_327LG, COALESCE(r.Recibida, 0)
+            FROM OrdenCompraDetalle_327LG d
+            JOIN Libro_327LG l ON l.ISBN_327LG = d.ISBN_327LG
+            LEFT JOIN (
+                SELECT rd.ISBN_327LG, SUM(rd.Cantidad_327LG) AS Recibida
+                FROM Recepcion_327LG c JOIN RecepcionDetalle_327LG rd ON rd.NroRecepcion_327LG = c.NroRecepcion_327LG
+                WHERE c.NroOrden_327LG = @orden
+                GROUP BY rd.ISBN_327LG
+            ) r ON r.ISBN_327LG = d.ISBN_327LG
+            WHERE d.NroOrden_327LG = @orden
+            ORDER BY d.ISBN_327LG
+            """);
+        cmd.Parameters.AddWithValue("@orden", numero);
+        using var filas = cmd.ExecuteReader();
+        var lineas = new List<SaldoRecepcion>();
+        while (filas.Read())
+            lineas.Add(new(filas.GetString(0), filas.GetString(1), filas.GetInt32(2), filas.GetInt32(3)));
+        return lineas;
+    }
+
+    public void RegistrarRecepcion_327LG(Transaccion_327LG tx, BERecepcion_327LG recepcion)
+    {
+        using var alta = tx.Comando("""
+            INSERT Recepcion_327LG (Fecha_327LG, NroOrden_327LG)
+            OUTPUT INSERTED.NroRecepcion_327LG VALUES (@fecha, @orden)
+            """);
+        alta.Parameters.AddWithValue("@fecha", DateTime.Now);
+        alta.Parameters.AddWithValue("@orden", recepcion.NumeroOrden);
+        int id = Convert.ToInt32(alta.ExecuteScalar());
+
+        foreach (var linea in recepcion.Detalles)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                string query = "SELECT SUM(rd.Cantidad_327LG) AS CantidadTotal " +
-                    "FROM Recepcion_327LG r JOIN RecepcionDetalle_327LG rd  ON r.NroRecepcion_327LG = rd.NroRecepcion_327LG " +
-                    "WHERE r.NroOrden_327LG = @NroOrden AND rd.ISBN_327LG = @ISBN";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@NroOrden", nroOrdenSeleccionada);
-                    cmd.Parameters.AddWithValue("@ISBN", iSBN_327LG);
-                    object result = cmd.ExecuteScalar();
-                    if (result == DBNull.Value || result == null)
-                        return 0;
-
-                    return Convert.ToInt32(result);
-                }
-            }
+            using var cmd = tx.Comando("""
+                INSERT RecepcionDetalle_327LG (NroRecepcion_327LG, ISBN_327LG, Cantidad_327LG)
+                VALUES (@id, @isbn, @cantidad);
+                DECLARE @pendientes int = @cantidad;
+                WHILE @pendientes > 0
+                BEGIN
+                    INSERT Ejemplar_327LG (Estado_327LG, ISBN_327LG) VALUES (@estado, @isbn);
+                    SET @pendientes -= 1;
+                END;
+                """);
+            cmd.Parameters.AddWithValue("@id", id);
+            cmd.Parameters.AddWithValue("@isbn", linea.Isbn);
+            cmd.Parameters.AddWithValue("@cantidad", linea.Cantidad);
+            cmd.Parameters.AddWithValue("@estado", Estado_327LG.Disponible.ToString());
+            cmd.ExecuteNonQuery();
         }
-
-        public void RegistrarRecepcion_327LG(BERecepcion_327LG nuevaRecepcion)
-        {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                SqlTransaction transaction = con.BeginTransaction();
-
-                try
-                {
-
-                    int nuevoNroRecepcion;
-                    using (SqlCommand cmd = new SqlCommand(@"
-                INSERT INTO Recepcion_327LG (Fecha_327LG, NroOrden_327LG)
-                VALUES (@Fecha, @NroOrden);
-                SELECT SCOPE_IDENTITY();", con, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@Fecha", nuevaRecepcion.Fecha_327LG);
-                        cmd.Parameters.AddWithValue("@NroOrden", nuevaRecepcion.OrdenDeCompra_327LG.nroOrden_327LG);
-                        nuevoNroRecepcion = Convert.ToInt32(cmd.ExecuteScalar());
-                    }
-
-
-                    foreach (var detalle in nuevaRecepcion.LibrosRecibidos_327LG)
-                    {
-
-                        using (SqlCommand cmdDet = new SqlCommand(@"
-                    INSERT INTO RecepcionDetalle_327LG (NroRecepcion_327LG, ISBN_327LG, Cantidad_327LG)
-                    VALUES (@NroRecepcion, @ISBN, @Cantidad)", con, transaction))
-                        {
-                            cmdDet.Parameters.AddWithValue("@NroRecepcion", nuevoNroRecepcion);
-                            cmdDet.Parameters.AddWithValue("@ISBN", detalle.Libro_327LG.ISBN_327LG);
-                            cmdDet.Parameters.AddWithValue("@Cantidad", detalle.Cantidad_327LG);
-                            cmdDet.ExecuteNonQuery();
-                        }
-
-
-                        using (SqlCommand cmdEj = new SqlCommand(@"
-                    INSERT INTO Ejemplar_327LG (Estado_327LG, ISBN_327LG)
-                    VALUES (@Estado, @ISBN)", con, transaction))
-                        {
-                            cmdEj.Parameters.AddWithValue("@Estado", Estado_327LG.Disponible.ToString());
-                            cmdEj.Parameters.AddWithValue("@ISBN", detalle.Libro_327LG.ISBN_327LG);
-
-                            for (int i = 0; i < detalle.Cantidad_327LG; i++)
-                            {
-                                cmdEj.ExecuteNonQuery();
-                            }
-                        }
-                    }
-
-                    transaction.Commit();
-                }
-                catch (Exception)
-                {
-                    transaction.Rollback();
-                    throw;
-                }
-            }
-        }
-
     }
 }

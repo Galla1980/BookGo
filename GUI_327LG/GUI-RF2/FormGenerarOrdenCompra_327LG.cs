@@ -10,6 +10,7 @@ namespace GUI_327LG.GUI_RF2
         BLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG = new BLLSolicitudCotizacion_327LG();
         BLLOrdenCompra_327LG bllOrdenCompra_327LG = new BLLOrdenCompra_327LG();
         LanguageManager_327LG LM_327LG;
+        private Dictionary<string, BESolicitudCotizacion_327LG> pendientes = new();
         public FormGenerarOrdenCompra_327LG()
         {
             InitializeComponent();
@@ -65,6 +66,7 @@ namespace GUI_327LG.GUI_RF2
         private void CargarGrillaSolicitudes()
         {
             List<BESolicitudCotizacion_327LG> solicitudes = bllSolicitudCotizacion_327LG.ObtenerSolicitudesPendientes_327LG();
+            pendientes = solicitudes.ToDictionary(s => s.NroSolicitud_327LG);
             var linq = from solicitud in solicitudes
                        orderby solicitud.NroSolicitud_327LG descending
                        select new
@@ -124,13 +126,13 @@ namespace GUI_327LG.GUI_RF2
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.eliminar"), LM_327LG.ObtenerString("messagebox.titulo.eliminar"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Warning) == DialogResult.Yes)
                 {
-                    if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro"));
+                    if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_libro"));
                     dgvLibros.Rows.Remove(dgvLibros.SelectedRows[0]);
                 }
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -140,20 +142,20 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
 
-                if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro"));
-                if (string.IsNullOrWhiteSpace(txtCantidad.Text.Trim())) throw new Exception(LM_327LG.ObtenerString("exception.cantidad_vacia"));
-                if ((!int.TryParse(txtCantidad.Text.Trim(), out int cantidad) || cantidad <= 0)) throw new Exception(LM_327LG.ObtenerString("exception.cantidad_invalida"));
-                if (string.IsNullOrWhiteSpace(txtPrecioUnit.Text.Trim())) throw new Exception(LM_327LG.ObtenerString("exception.precio_vacio"));
-                if (!decimal.TryParse(txtPrecioUnit.Text.Trim(), out decimal precio) || precio <= 0) throw new Exception(LM_327LG.ObtenerString("exception.precio_invalido"));
+                if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_libro"));
+                if (string.IsNullOrWhiteSpace(txtCantidad.Text.Trim())) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_vacia"));
+                if ((!int.TryParse(txtCantidad.Text.Trim(), out int cantidad) || cantidad <= 0)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_invalida"));
+                if (string.IsNullOrWhiteSpace(txtPrecioUnit.Text.Trim())) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.precio_vacio"));
+                if (!decimal.TryParse(txtPrecioUnit.Text.Trim(), out decimal precio) || precio <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.precio_invalido"));
                 DataGridViewRow fila = dgvLibros.SelectedRows[0];
                 fila.Cells["Cantidad"].Value = txtCantidad.Text.TrimStart('0');
-                fila.Cells[6].Value = Convert.ToDecimal(txtPrecioUnit.Text.TrimStart('0'));
-                decimal subtotal = Convert.ToDecimal(txtCantidad.Text.Trim()) * Convert.ToDecimal(txtPrecioUnit.Text.Trim());
+                fila.Cells[6].Value = precio;
+                decimal subtotal = cantidad * precio;
                 fila.Cells["Subtotal"].Value = subtotal;
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -164,12 +166,12 @@ namespace GUI_327LG.GUI_RF2
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
 
                 dgvLibros.Rows.Clear();
-                if (dgvSolicitudes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
+                if (dgvSolicitudes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
                 string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Identificador();
-                List<BEOrdenCompraDetalle_327LG> detalles = bllSolicitudCotizacion_327LG.ObtenerDetallesSolicitud_327LG(nroSolicitud);
-                foreach (var detalle in detalles)
+                foreach (var libro in pendientes[nroSolicitud].librosSolicitados)
                 {
-                    dgvLibros.Rows.Add(detalle.libro_327LG.ISBN_327LG, detalle.libro_327LG.titulo_327LG, detalle.libro_327LG.autor_327LG, detalle.libro_327LG.edicion_327LG, detalle.libro_327LG.editorial_327LG, "0", 0, 0);
+                    dgvLibros.Rows.Add(libro.ISBN_327LG, libro.titulo_327LG, libro.autor_327LG,
+                        libro.edicion_327LG, libro.editorial_327LG, "0", 0, 0);
                 }
                 SetEnabled(txtCantidad, true);
                 SetEnabled(txtPrecioUnit, true);
@@ -186,7 +188,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -214,7 +216,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -223,54 +225,28 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
-                if (dgvSolicitudes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
+                if (dgvSolicitudes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_solicitud"));
                 string nroSolicitud = dgvSolicitudes.SelectedRows[0].Cells[0].Identificador();
-                BESolicitudCotizacion_327LG solicitud = bllSolicitudCotizacion_327LG.ObtenerSolicitudesPendientes_327LG().FirstOrDefault(x => x.NroSolicitud_327LG == nroSolicitud)
-                    ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
-                decimal monto = 0;
-                if (dgvLibros.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.sin_libros_orden_compra"));
+                var solicitud = pendientes[nroSolicitud];
+                var detalles = new List<BEOrdenCompraDetalle_327LG>();
                 foreach (DataGridViewRow fila in dgvLibros.Rows)
                 {
-                    if (fila.Cells["Cantidad"].Value == null || fila.Cells[6].Value == null)
-                    {
-                        throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios_libro"));
-                    }
+                    if (fila.IsNewRow) continue;
                     if (!int.TryParse(fila.Cells["Cantidad"].Texto(), out int cantidad) || cantidad <= 0)
-                    {
-                        throw new Exception(LM_327LG.ObtenerString("exception.cantidad_invalida_libro"));
-                    }
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_invalida_libro"));
                     if (!decimal.TryParse(fila.Cells[6].Texto(), out decimal precio) || precio <= 0)
-                    {
-                        throw new Exception(LM_327LG.ObtenerString("exception.precio_invalido_libro"));
-                    }
-                    monto += Convert.ToDecimal(fila.Cells[7].Value);
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.precio_invalido_libro"));
+                    var libro = new BELibro_327LG { ISBN_327LG = fila.Cells["ISBN"].Identificador() };
+                    detalles.Add(new BEOrdenCompraDetalle_327LG(libro, cantidad, precio));
                 }
+                decimal monto = BLLOrdenCompra_327LG.CalcularTotal(detalles);
 
                 var aviso = LM_327LG.Idioma_327LG == "english"
                     ? $"Simulate an order for ARS {monto:N2}? No payment will be made."
                     : $"¿Simular la compra por $ {monto:N2}? No se realizará ningún pago.";
                 if (MessageBox.Show(this, aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
                     return;
-                const string CBU = "DEMO", Banco = "DEMO", NombreTitular = "DEMO", NumeroTarjeta = "DEMO";
-                List<BEOrdenCompraDetalle_327LG> detalles = new List<BEOrdenCompraDetalle_327LG>();
-                decimal total = 0;
-                foreach (DataGridViewRow fila in dgvLibros.Rows)
-                {
-                    string isbn = fila.Cells["ISBN"].Identificador();
-                    int cantidad = Convert.ToInt32(fila.Cells["Cantidad"].Value);
-                    decimal precioUnitario = Convert.ToDecimal(fila.Cells[6].Value);
-                    BEOrdenCompraDetalle_327LG detalle = new BEOrdenCompraDetalle_327LG
-                    {
-                        libro_327LG = new BELibro_327LG { ISBN_327LG = isbn },
-                        Cantidad_327LG = cantidad,
-                        PrecioUnitario_327LG = precioUnitario
-                    };
-                    detalles.Add(detalle);
-                    total += Convert.ToDecimal(fila.Cells[7].Value);
-                }
-                BEOrdenCompra_327LG ordenCompra = new BEOrdenCompra_327LG(DateTime.Now, solicitud.Distribuidor_327LG, total, detalles, Banco, CBU, NombreTitular, NumeroTarjeta, EstadoOrden_327LG.Solicitado);
-                bllOrdenCompra_327LG.GenerarOrdenCompra_327LG(ordenCompra);
-                bllSolicitudCotizacion_327LG.ActualizarEstadoSolicitud_327LG(nroSolicitud);
+                bllOrdenCompra_327LG.GenerarOrdenCompra_327LG(nroSolicitud, solicitud.Distribuidor_327LG, detalles);
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.orden_compra_generada"), LM_327LG.ObtenerString("messagebox.titulo.exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                 SetEnabled(txtCantidad, false);
                 SetEnabled(txtPrecioUnit, false);
@@ -289,7 +265,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

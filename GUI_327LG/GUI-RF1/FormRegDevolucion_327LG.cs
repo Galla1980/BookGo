@@ -36,13 +36,13 @@ namespace GUI_327LG.GUIRF1
                 LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
 
                 var resultados = bllPrestamo_327LG.ObtenerPrestamos_327LG(txtDNICliente.Text);
-                if (resultados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
+                if (resultados.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
                 dniCliente_327LG = txtDNICliente.Text;
                 MostrarPrestamos(resultados);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
         private void btnRegistrarDevolucion_Click(object sender, EventArgs e)
@@ -50,14 +50,14 @@ namespace GUI_327LG.GUIRF1
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
-                if (dgvPrestamos.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
+                if (dgvPrestamos.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
                 if (dgvPrestamos.SelectedRows[0].Cells[0].Value is not int numero)
-                    throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
+                    throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
                 var prestamo = bllPrestamo_327LG.BuscarPrestamo(numero);
                 if (prestamo == null || !prestamo.Activo_327LG || prestamo.FechaDevolucion_327LG.HasValue)
                 {
                     CargarGrillaPrestamos_327LG(dniCliente_327LG);
-                    throw new InvalidOperationException(LM_327LG.ObtenerString(prestamo == null
+                    throw new OperacionRechazada(LM_327LG.ObtenerString(prestamo == null
                         ? "exception.prestamos_no_encontrados" : "exception.prestamo_ya_devuelto"));
                 }
                 var confirmadas = new Dictionary<MotivoSancion, string>();
@@ -83,7 +83,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

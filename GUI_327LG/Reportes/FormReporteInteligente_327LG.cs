@@ -40,7 +40,7 @@ namespace GUI_327LG.Reportes
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error al generar o abrir el PDF: {ex.Message}");
+                Errores.Mostrar(ex);
             }
         }
 

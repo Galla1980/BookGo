@@ -30,7 +30,7 @@ namespace DAL_327LG
             reservar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             reservar.Parameters.AddWithValue("@isbn", prestamo.Ejemplar_327LG.libro_327LG.ISBN_327LG);
             if (reservar.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("El ejemplar ya no está disponible.");
+                throw new OperacionRechazada("El ejemplar ya no está disponible.", "This copy is no longer available.");
 
             using var crear = tx.Comando(@"
                 INSERT Prestamo_327LG (FechaADevolver_327LG, nroEjemplar_327LG, Activo_327LG, DNI_327LG)
@@ -41,7 +41,7 @@ namespace DAL_327LG
             crear.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             crear.Parameters.AddWithValue("@dni", prestamo.Cliente_327LG.DNI_327LG);
             if (crear.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("Cliente inactivo o con un préstamo abierto.");
+                throw new OperacionRechazada("Cliente inactivo o con un préstamo abierto.", "The customer is inactive or already has an open loan.");
         }
 
         public void ActualizarPrestamo_327LG(Transaccion_327LG tx, BEPrestamo_327LG prestamo,
@@ -53,7 +53,7 @@ namespace DAL_327LG
             ejemplar.Parameters.AddWithValue("@estado", estado.ToString());
             ejemplar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             if (ejemplar.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("El ejemplar no figura prestado.");
+                throw new OperacionRechazada("El ejemplar no figura prestado.", "This copy is not on loan.");
 
             using var cerrar = tx.Comando(@"
                 UPDATE Prestamo_327LG SET FechaDevolucion_327LG = @fecha, Activo_327LG = 0
@@ -63,7 +63,7 @@ namespace DAL_327LG
             cerrar.Parameters.AddWithValue("@id", prestamo.nroPrestamo_327LG);
             cerrar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             if (cerrar.ExecuteNonQuery() != 1)
-                throw new InvalidOperationException("El préstamo no coincide o ya se cerró.");
+                throw new OperacionRechazada("El préstamo no coincide o ya se cerró.", "The loan does not match or is already closed.");
         }
 
         public List<BEPrestamo_327LG> ObtenerPrestamos_327LG(string? dni, int? numero = null)

@@ -151,6 +151,7 @@ CREATE TABLE dbo.SolicitudLibro_327LG (
 
 CREATE TABLE dbo.OrdenCompra_327LG (
     NroOrden_327LG nvarchar(64) PRIMARY KEY,
+    NroSolicitud_327LG nvarchar(64) NOT NULL UNIQUE REFERENCES dbo.SolicitudCotizacion_327LG(nroSolicitud_327LG),
     Fecha_327LG datetime2(0) NOT NULL,
     CUIT_327LG nvarchar(64) NOT NULL REFERENCES dbo.Distribuidor_327LG(CUIT_327LG),
     Total_327LG decimal(18,2) NOT NULL,
@@ -166,7 +167,8 @@ CREATE TABLE dbo.OrdenCompraDetalle_327LG (
     ISBN_327LG nvarchar(64) NOT NULL REFERENCES dbo.Libro_327LG(ISBN_327LG),
     Cantidad_327LG int NOT NULL,
     PrecioUnitario_327LG decimal(18,2) NOT NULL,
-    PRIMARY KEY (NroOrden_327LG, ISBN_327LG, Cantidad_327LG, PrecioUnitario_327LG)
+    CHECK (Cantidad_327LG > 0 AND PrecioUnitario_327LG > 0),
+    PRIMARY KEY (NroOrden_327LG, ISBN_327LG)
 );
 
 CREATE TABLE dbo.Recepcion_327LG (
@@ -179,7 +181,8 @@ CREATE TABLE dbo.RecepcionDetalle_327LG (
     NroRecepcion_327LG int NOT NULL REFERENCES dbo.Recepcion_327LG(NroRecepcion_327LG),
     ISBN_327LG nvarchar(64) NOT NULL REFERENCES dbo.Libro_327LG(ISBN_327LG),
     Cantidad_327LG int NOT NULL,
-    PRIMARY KEY (NroRecepcion_327LG, ISBN_327LG, Cantidad_327LG)
+    CHECK (Cantidad_327LG > 0),
+    PRIMARY KEY (NroRecepcion_327LG, ISBN_327LG)
 );
 
 CREATE TABLE dbo.DigitoVerificador_327LG (

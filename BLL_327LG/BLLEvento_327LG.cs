@@ -1,3 +1,4 @@
+using BE_327LG;
 using DAL_327LG;
 using Services_327LG;
 
@@ -7,9 +8,11 @@ namespace BLL_327LG
     {
         private readonly DALEvento_327LG dalEvento = new();
 
+        public List<string> ObtenerLogins() => dalEvento.ObtenerLogins();
+
         public List<Evento_327LG> ObtenerEventos_327LG(string? login, DateTime? fechaInicio, DateTime? fechaFin, string? modulo, string? evento, int? criticidad)
         {
-            if (fechaInicio > fechaFin) throw new ArgumentException("El intervalo de fechas no es válido.");
+            if (fechaInicio > fechaFin) throw new OperacionRechazada("El intervalo de fechas no es válido.", "Invalid date range.");
             return dalEvento.ObtenerEventos_327LG(login, fechaInicio, fechaFin, modulo, evento, criticidad);
         }
 

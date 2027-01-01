@@ -168,14 +168,14 @@ namespace GUI_327LG.GUIRF1
                         string direccion = txtDireccion.Text;
                         string telefono = txtTelefono.Text;
 
-                        if (!Regex.IsMatch(dni, @"^\d{8}$")) throw new Exception(LM_327LG.ObtenerString("exception.dni_no_valido"));
-                        if (dni == string.Empty || apellido == string.Empty || nombre == string.Empty || email == string.Empty || direccion == string.Empty || telefono == string.Empty) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                        if (nombre.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
-                        if (apellido.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
-                        if (!Regex.IsMatch(email, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")) throw new Exception(LM_327LG.ObtenerString("exception.email_no_valido"));
-                        if (!Regex.IsMatch(telefono, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new Exception(LM_327LG.ObtenerString("exception.telefono_no_valido"));
+                        if (!Regex.IsMatch(dni, @"^\d{8}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_no_valido"));
+                        if (dni == string.Empty || apellido == string.Empty || nombre == string.Empty || email == string.Empty || direccion == string.Empty || telefono == string.Empty) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                        if (nombre.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
+                        if (apellido.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
+                        if (!Regex.IsMatch(email, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.email_no_valido"));
+                        if (!Regex.IsMatch(telefono, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.telefono_no_valido"));
 
-                        if (bllCliente_327LG.ObtenerClientes_327LG().Any(x => x.DNI_327LG == dni)) throw new Exception(LM_327LG.ObtenerString("exception.dni_en_uso"));
+                        if (bllCliente_327LG.ObtenerClientes_327LG().Any(x => x.DNI_327LG == dni)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_en_uso"));
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmacion_registrar_cliente"), LM_327LG.ObtenerString("messagebox.titulo.confirmacion"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             bllCliente_327LG.RegistrarCliente_327LG(new BECliente_327LG(dni, nombre, apellido, email, direccion, telefono, true));
@@ -185,7 +185,7 @@ namespace GUI_327LG.GUIRF1
                         }
                         break;
                     case "Eliminar":
-                        if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                        if (dgvClientes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                         string dniEliminar = dgvClientes.SelectedRows[0].Cells["DNI"].Identificador();
                         BECliente_327LG cliente = bllCliente_327LG.ObtenerClientes_327LG().First(x => x.DNI_327LG == dniEliminar);
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmacion_eliminar_cliente"), LM_327LG.ObtenerString("messagebox.titulo.confirmacion_eliminar_cliente"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
@@ -198,13 +198,13 @@ namespace GUI_327LG.GUIRF1
                         }
                         break;
                     case "Modificar":
-                        if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                        if (dgvClientes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                         string dniModificar = dgvClientes.SelectedRows[0].Cells["DNI"].Identificador();
                         BECliente_327LG clienteModificar = bllCliente_327LG.ObtenerClientes_327LG().First(x => x.DNI_327LG == dniModificar);
-                        if (txtNombre.Text == string.Empty || txtApellido.Text == string.Empty || txtEmail.Text == string.Empty || txtDireccion.Text == string.Empty || txtTelefono.Text == string.Empty) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                        if (txtNombre.Text.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
-                        if (txtApellido.Text.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
-                        if (!Regex.IsMatch(txtTelefono.Text, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new Exception(LM_327LG.ObtenerString("exception.telefono_no_valido"));
+                        if (txtNombre.Text == string.Empty || txtApellido.Text == string.Empty || txtEmail.Text == string.Empty || txtDireccion.Text == string.Empty || txtTelefono.Text == string.Empty) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                        if (txtNombre.Text.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
+                        if (txtApellido.Text.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
+                        if (!Regex.IsMatch(txtTelefono.Text, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.telefono_no_valido"));
 
                         clienteModificar.Nombre_327LG = txtNombre.Text;
                         clienteModificar.Apellido_327LG = txtApellido.Text;
@@ -221,7 +221,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -282,9 +282,9 @@ namespace GUI_327LG.GUIRF1
             try
             {
                 if (chkDesencriptar.Checked)
-                    throw new InvalidOperationException(LM_327LG.Idioma_327LG == "english"
+                    throw new OperacionRechazada(LM_327LG.Idioma_327LG == "english"
                         ? "Hide decrypted emails before exporting." : "Ocultá los correos descifrados antes de exportar.");
-                if (dgvClientes.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.grilla_vacia"));
+                if (dgvClientes.Rows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.grilla_vacia"));
                 List<BECliente_327LG> listaCLientes = new List<BECliente_327LG>();
                 foreach (DataGridViewRow row in dgvClientes.Rows)
                 {
@@ -311,7 +311,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -355,7 +355,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

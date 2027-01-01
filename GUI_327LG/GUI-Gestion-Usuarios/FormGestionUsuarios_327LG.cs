@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using Microsoft.Win32;
 using Services_327LG;
@@ -210,12 +211,12 @@ namespace GUI_327LG
                         string username_327LG = dni_327LG + nombre_327LG;
                         string email_327LG = txtEmail.Text;
                         BEPerfil_327LG rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text)
-                            ?? throw new InvalidOperationException("Seleccioná un perfil válido.");
+                            ?? throw new OperacionRechazada("Seleccioná un perfil válido.", "Select a valid profile.");
 
-                        if (!Regex.IsMatch(dni_327LG, @"^\d{8}$")) throw new Exception(LM_327LG.ObtenerString("exception.dni_no_valido"));
-                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.dni_327LG.Equals(dni_327LG))) throw new Exception(LM_327LG.ObtenerString("exception.dni_en_uso"));
+                        if (!Regex.IsMatch(dni_327LG, @"^\d{8}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_no_valido"));
+                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.dni_327LG.Equals(dni_327LG))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_en_uso"));
                         ValidarEntradasUsuario_327LG(dni_327LG, apellido_327LG, nombre_327LG, email_327LG);
-                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.email_327LG.Equals(email_327LG, StringComparison.OrdinalIgnoreCase))) throw new Exception(LM_327LG.ObtenerString("exception.email_en_uso"));
+                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.email_327LG.Equals(email_327LG, StringComparison.OrdinalIgnoreCase))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.email_en_uso"));
                         string? inicial = PrepararClaveInicial();
                         if (inicial is null) return;
                         bllUsuario_327LG.AgregarUsuario_327LG(new Usuario_327LG(dni_327LG, apellido_327LG, nombre_327LG, username_327LG, string.Empty, rol_327LG, email_327LG, false, true, 0, "spanish"), inicial);
@@ -225,11 +226,11 @@ namespace GUI_327LG
                         break;
 
                     case "Modo Desbloquear":
-                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccion_usuario_desbloqueo"));
+                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccion_usuario_desbloqueo"));
                         string dniBloqueado_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Identificador();
                         var respuesta = MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.desbloquear_usuario.mensaje"), LM_327LG.ObtenerString("messagebox.desbloquear_usuario.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question);
                         if (respuesta != DialogResult.Yes) return;
-                        if (bllUsuario_327LG.ConsultaIndividual_327LG(dniBloqueado_327LG).bloqueado_327LG == false) throw new Exception(LM_327LG.ObtenerString("exception.usuario_no_bloqueado"));
+                        if (bllUsuario_327LG.ConsultaIndividual_327LG(dniBloqueado_327LG).bloqueado_327LG == false) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.usuario_no_bloqueado"));
 
                         bllUsuario_327LG.ActualizarBloqueo_327LG(dniBloqueado_327LG, false);
                         MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.usuario_desbloqueado.mensaje"), LM_327LG.ObtenerString("messagebox.usuario_desbloqueado.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
@@ -238,15 +239,15 @@ namespace GUI_327LG
                         break;
 
                     case "Modo Modificar":
-                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccion_usuario_modificar"));
+                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccion_usuario_modificar"));
                         ValidarEntradasUsuario_327LG(txtDNI.Text, txtApellido.Text, txtNombre.Text, txtEmail.Text);
                         Usuario_327LG user = bllUsuario_327LG.ConsultaIndividual_327LG(txtDNI.Text);
-                        if (SessionManager_327LG.Instancia.Usuario.dni_327LG == user.dni_327LG) throw new Exception(LM_327LG.ObtenerString("exception.mismo_usuario"));
+                        if (SessionManager_327LG.Instancia.Usuario.dni_327LG == user.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.mismo_usuario"));
                         user.nombre_327LG = txtNombre.Text;
                         user.apellido_327LG = txtApellido.Text;
                         user.email_327LG = txtEmail.Text;
                         user.rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text)
-                            ?? throw new InvalidOperationException("Seleccioná un perfil válido.");
+                            ?? throw new OperacionRechazada("Seleccioná un perfil válido.", "Select a valid profile.");
                         user.userName_327LG = txtDNI.Text + txtNombre.Text;
                         string? reemplazo = null;
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.cambiar_contrasena.mensaje"), LM_327LG.ObtenerString("messagebox.cambiar_contrasena.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), "No", MessageBoxIcon.Question) == DialogResult.Yes)
@@ -261,10 +262,10 @@ namespace GUI_327LG
                         break;
 
                     case "Modo Activar/Desactivar":
-                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccion_usuario_desactivar"));
+                        if (dgvUsuarios.SelectedRows.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccion_usuario_desactivar"));
                         string dniActDes_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Identificador();
                         //si el usuario es el mismo que el que inicio sesion no se puede desactivar
-                        if (dniActDes_327LG == SessionManager_327LG.Instancia.Usuario.dni_327LG) throw new Exception(LM_327LG.ObtenerString("exception.usuario_desactivar_no_valido"));
+                        if (dniActDes_327LG == SessionManager_327LG.Instancia.Usuario.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.usuario_desactivar_no_valido"));
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.desactivar_activar.mensaje"), LM_327LG.ObtenerString("messagebox.desactivar_activar.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             bllUsuario_327LG.ActualizarActivo_327LG(bllUsuario_327LG.ConsultaIndividual_327LG(dniActDes_327LG));
@@ -277,16 +278,16 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
         private void ValidarEntradasUsuario_327LG(string dni_327LG, string apellido_327LG, string nombre_327LG, string email_327LG)
         {
             if (dni_327LG == string.Empty || apellido_327LG == string.Empty || nombre_327LG == string.Empty || email_327LG == string.Empty || cmbRol.Text == string.Empty)
-                throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-            if (nombre_327LG.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
-            if (apellido_327LG.Any(char.IsDigit)) throw new Exception(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+            if (nombre_327LG.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
+            if (apellido_327LG.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
         }
 
         private void btnCancelar_Click_327LG(object sender, EventArgs e)

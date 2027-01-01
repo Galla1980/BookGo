@@ -35,6 +35,8 @@ jobs:
         run: dotnet build 'Book&Go.sln' -c Release --no-restore -warnaserror
       - name: Probar contraseñas y cifrado
         run: dotnet test Seguridad.Tests -c Release --no-build --nologo
+      - name: Probar reglas de compras y recepciones
+        run: dotnet test Negocio.Tests -c Release --no-build --nologo
       - name: Iniciar SQL Server Express LocalDB
         shell: pwsh
         run: |

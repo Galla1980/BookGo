@@ -1,3 +1,4 @@
+using BE_327LG;
 namespace GUI_327LG;
 
 internal static class Grillas
@@ -14,7 +15,7 @@ internal static class Grillas
     {
         string valor = celda.Texto();
         if (string.IsNullOrWhiteSpace(valor))
-            throw new InvalidOperationException("La fila seleccionada no tiene identificador.");
+            throw new OperacionRechazada("La fila seleccionada no tiene identificador.", "The selected row has no identifier.");
         return valor;
     }
 }

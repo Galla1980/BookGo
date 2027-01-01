@@ -1,3 +1,4 @@
+using BE_327LG;
 using Services_327LG.Observer_327LG;
 using System;
 using System.Collections.Generic;
@@ -41,14 +42,14 @@ namespace GUI_327LG.GUIRF1
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(txtRazon.Text) || string.IsNullOrWhiteSpace(txtDescripcion.Text))throw new Exception("Por favor, proporcione una descripción para la sanción.");
+                if (string.IsNullOrWhiteSpace(txtRazon.Text) || string.IsNullOrWhiteSpace(txtDescripcion.Text))throw new OperacionRechazada("Por favor, proporcione una descripción para la sanción.", "Enter a description for the penalty.");
                 this.DialogResult = DialogResult.OK;
                 descripcion = txtDescripcion.Text;
                 this.Close();
             }
             catch(Exception ex)
             {
-                MessageBox.Show("Error al registrar la sanción: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
     }

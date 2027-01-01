@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using GUI_327LG.Reportes;
 using Services_327LG;
@@ -10,7 +11,20 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
     {
         LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
         BLLEvento_327LG bLLEvento_327LG = new BLLEvento_327LG();
-        BLLUsuario_327LG bllUsuario_327LG = new BLLUsuario_327LG();
+
+        // Solo las propiedades públicas se convierten en columnas visibles.
+        private sealed class FilaEvento(Evento_327LG evento)
+        {
+            internal Evento_327LG Evento { get; } = evento;
+            public string IdEvento_327LG => Evento.IdEvento_327LG;
+            public string Login_327LG => Evento.Login_327LG;
+            public DateTime Fecha_327LG => Evento.Fecha_327LG;
+            public TimeSpan Hora_327LG => Evento.Hora_327LG;
+            public string Modulo_327LG => Evento.Modulo_327LG;
+            public string evento_327LG => Evento.evento_327LG;
+            public int Criticidad_327LG => Evento.Criticidad_327LG;
+        }
+
         public FormBitacoraEventos_327LG()
         {
             InitializeComponent();
@@ -27,6 +41,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                 label.ForeColor = Color.White;
             }
             chkFiltrarFecha.ForeColor = Color.White;
+            dgvEventos.ReadOnly = true;
             dgvEventos.MultiSelect = false;
             dgvEventos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvEventos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -41,10 +56,9 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         private void CargarcmbLogin()
         {
-            foreach (Usuario_327LG usuario in bllUsuario_327LG.ObtenerUsuarios_327LG())
-            {
-                cmbLogin.Items.Add(usuario.userName_327LG);
-            }
+            cmbLogin.Items.Clear();
+            foreach (string login in bLLEvento_327LG.ObtenerLogins())
+                cmbLogin.Items.Add(login);
         }
 
         private void CargarcmbModulo()
@@ -88,7 +102,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             //Modulo gestión de stock
             cmbEvento.Items.Add("Registro de nuevo stock");
             cmbEvento.Items.Add("Registro de distribuidor");
-            cmbEvento.Items.Add("Generación de solicitud de  cotización");
+            cmbEvento.Items.Add("Generación de solicitud de cotización");
             cmbEvento.Items.Add("Registro de recepción");
             cmbEvento.Items.Add("Generación de orden de compra");
 
@@ -144,14 +158,14 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                     fechaInicio = dtpFechaInicio.Value.Date;
                     fechaFin = dtpFechaFin.Value.Date;
                 }
-                if (fechaInicio > fechaFin) throw new ArgumentException(LM_327LG.ObtenerString("exception.fechasInvalidas"));
+                if (fechaInicio > fechaFin) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.fechasInvalidas"));
                 var resultados = bLLEvento_327LG.ObtenerEventos_327LG(login, fechaInicio, fechaFin, modulo, evento, criticidad);
-                if (resultados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.NoHayEventos"));
+                if (resultados.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.NoHayEventos"));
                 CargarGrilla_327LG(resultados);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
 
 
@@ -159,19 +173,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         private void CargarGrilla_327LG(List<Evento_327LG> eventos)
         {
-            var linq = from x in eventos
-                       orderby x.IdEvento_327LG descending
-                       select new
-                       {
-                           x.IdEvento_327LG,
-                           x.Login_327LG,
-                           x.Fecha_327LG,
-                           x.Hora_327LG,
-                           x.Modulo_327LG,
-                           x.evento_327LG,
-                           x.Criticidad_327LG
-                       };
-            dgvEventos.DataSource = linq.ToList();
+            dgvEventos.DataSource = eventos.Select(e => new FilaEvento(e)).ToList();
             dgvEventos.Columna("IdEvento_327LG").FillWeight = 90;
             dgvEventos.Columna("Login_327LG").FillWeight = 80;
             dgvEventos.Columna("Fecha_327LG").FillWeight = 80;
@@ -188,26 +190,12 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormBitacoraEventos_327LG");
-                if (dgvEventos.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.sinDatosParaExportar"));
+                if (dgvEventos.Rows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sinDatosParaExportar"));
                 using var saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "PDF files (*.pdf)|*.pdf";
                 saveFileDialog.FileName = "Eventos.pdf";
-                List<Evento_327LG> listaEventos = new List<Evento_327LG>();
-                foreach (DataGridViewRow row in dgvEventos.Rows)
-                {
-                    string idEvento = row.Cells["IdEvento_327LG"].Identificador();
-                    string login = row.Cells["Login_327LG"].Texto();
-                    DateTime fecha = Convert.ToDateTime(row.Cells["Fecha_327LG"].Value);
-                    if (row.Cells["Hora_327LG"].Value is not TimeSpan hora)
-                        throw new InvalidDataException("La hora del evento no es válida.");
-                    string modulo = row.Cells["Modulo_327LG"].Texto();
-                    string even = row.Cells["evento_327LG"].Texto();
-                    int criticidad = Convert.ToInt32(row.Cells["Criticidad_327LG"].Value);
-
-                    Evento_327LG evento = new Evento_327LG(idEvento, login, fecha.Date, hora, modulo, even, criticidad);
-                    listaEventos.Add(evento);
-
-                }
+                var listaEventos = dgvEventos.Rows.Cast<DataGridViewRow>()
+                    .Select(row => row.DataBoundItem).OfType<FilaEvento>().Select(f => f.Evento).ToList();
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     string ruta = saveFileDialog.FileName;
@@ -218,7 +206,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             catch (Exception ex)
             {
 
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -254,18 +242,11 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         private void dgvEventos_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvEventos.SelectedRows.Count > 0)
-            {
-                string username = dgvEventos.SelectedRows[0].Cells["Login_327LG"].Texto();
-                var usuario = bllUsuario_327LG.ObtenerUsuarios_327LG().FirstOrDefault(x => x.userName_327LG == username);
-                txtNombre.Text = usuario?.nombre_327LG ?? string.Empty;
-                txtApellido.Text = usuario?.apellido_327LG ?? string.Empty;
-            }
-            else
-            {
-                txtNombre.Text = string.Empty;
-                txtApellido.Text = string.Empty;
-            }
+            var fila = dgvEventos.SelectedRows.Count > 0
+                ? dgvEventos.SelectedRows[0].DataBoundItem as FilaEvento
+                : null;
+            txtNombre.Text = fila?.Evento.NombreOperador ?? string.Empty;
+            txtApellido.Text = fila?.Evento.ApellidoOperador ?? string.Empty;
         }
 
         private void cmbModulo_SelectedIndexChanged(object sender, EventArgs e)
@@ -302,7 +283,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                 case 3: //Gestión de stock
                     cmbEvento.Items.Add("Registro de nuevo stock");
                     cmbEvento.Items.Add("Registro de distribuidor");
-                    cmbEvento.Items.Add("Generación de solicitud de  cotización");
+                    cmbEvento.Items.Add("Generación de solicitud de cotización");
                     cmbEvento.Items.Add("Registro de recepción");
                     cmbEvento.Items.Add("Generación de orden de compra");
                     break;

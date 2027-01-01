@@ -7,63 +7,55 @@ namespace DAL_327LG
     {
 
 
-        public void ActualizarEstadoOrden(BEOrdenCompra_327LG orden)
+        public void ActualizarEstadoOrden(Transaccion_327LG tx, string numero, EstadoOrden_327LG estado)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                using (SqlCommand cmd = new SqlCommand("UPDATE OrdenCompra_327LG SET Estado_327LG = @Estado WHERE NroOrden_327LG = @NroOrden_327LG", con))
-                {
-                    cmd.Parameters.AddWithValue("@Estado", orden.Estado_327LG.ToString());
-                    cmd.Parameters.AddWithValue("@NroOrden_327LG", orden.nroOrden_327LG);
-                    cmd.ExecuteNonQuery();
-                }
-            }
+            using var cmd = tx.Comando("""
+                UPDATE OrdenCompra_327LG SET Estado_327LG = @estado
+                WHERE NroOrden_327LG = @numero AND Estado_327LG <> N'Entregado'
+                """);
+            cmd.Parameters.AddWithValue("@estado", estado.ToString());
+            cmd.Parameters.AddWithValue("@numero", numero);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new OperacionRechazada("La orden ya se cerró o no existe.", "The order is closed or missing.");
         }
 
-        public void GenerarOrdenCompra_327LG(BEOrdenCompra_327LG ordenCompra)
+        public string GenerarOrdenCompra_327LG(Transaccion_327LG tx, string solicitud, BEOrdenCompra_327LG orden)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                SqlTransaction transaction = con.BeginTransaction();
-                try
-                {
-                    using (SqlCommand cmd = new SqlCommand("INSERT INTO OrdenCompra_327LG (NroOrden_327lG, Fecha_327LG, CUIT_327LG, Total_327LG, Banco_327LG, CBU_327LG, NombreTitular_327LG, NumeroTarjeta_327LG, Estado_327LG)" +
-                        "VALUES (@NroOrden_327LG, @Fecha_327LG, @CUIT_327LG, @Total_327LG, @Banco_327LG, @CBU_327LG, @NombreTitular_327LG, @NumeroTarjeta_327LG, @Estado)", con, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@NroOrden_327LG", ordenCompra.nroOrden_327LG);
-                        cmd.Parameters.AddWithValue("@Fecha_327LG", ordenCompra.Fecha_327LG);
-                        cmd.Parameters.AddWithValue("@CUIT_327LG", ordenCompra.Distribuidor_327LG.CUIT_327LG);
-                        cmd.Parameters.AddWithValue("@Total_327LG", ordenCompra.Total_327LG);
-                        cmd.Parameters.AddWithValue("@Banco_327LG", ordenCompra.Banco_327LG);
-                        cmd.Parameters.AddWithValue("@CBU_327LG", ordenCompra.CBU_327LG);
-                        cmd.Parameters.AddWithValue("@NombreTitular_327LG", ordenCompra.NombreTitular_327LG);
-                        cmd.Parameters.AddWithValue("@NumeroTarjeta_327LG", ordenCompra.NroTarjeta_327LG);
-                        cmd.Parameters.AddWithValue("@Estado", ordenCompra.Estado_327LG.ToString());
-                        cmd.ExecuteNonQuery();
-                    }
-                    foreach (var detalle in ordenCompra.LibrosSolcitados_327LG)
-                    {
-                        using (SqlCommand cmd = new SqlCommand("INSERT INTO OrdenCompraDetalle_327LG (NroOrden_327LG, ISBN_327LG, Cantidad_327LG, PrecioUnitario_327LG)" +
-                            "VALUES (@NroOrden_327LG, @ISBN_327LG, @Cantidad_327LG, @PrecioUnitario_327LG)", con, transaction))
-                        {
-                            cmd.Parameters.AddWithValue("@NroOrden_327LG", ordenCompra.nroOrden_327LG);
-                            cmd.Parameters.AddWithValue("@ISBN_327LG", detalle.libro_327LG.ISBN_327LG);
-                            cmd.Parameters.AddWithValue("@Cantidad_327LG", detalle.Cantidad_327LG);
-                            cmd.Parameters.AddWithValue("@PrecioUnitario_327LG", detalle.PrecioUnitario_327LG);
-                            cmd.ExecuteNonQuery();
-                        }
-                    }
-                    transaction.Commit();
+            string numero = NumeracionCompras.Siguiente(tx, orden.Fecha_327LG, solicitud: false);
+            using var cabecera = tx.Comando("""
+                INSERT OrdenCompra_327LG
+                    (NroOrden_327LG, NroSolicitud_327LG, Fecha_327LG, CUIT_327LG, Total_327LG,
+                     Banco_327LG, CBU_327LG, NombreTitular_327LG, NumeroTarjeta_327LG, Estado_327LG)
+                VALUES (@numero, @solicitud, @fecha, @cuit, @total, @banco, @cbu, @titular, @tarjeta, @estado)
+                """);
+            cabecera.Parameters.AddWithValue("@numero", numero);
+            cabecera.Parameters.AddWithValue("@solicitud", solicitud);
+            cabecera.Parameters.AddWithValue("@fecha", orden.Fecha_327LG);
+            cabecera.Parameters.AddWithValue("@cuit", orden.Distribuidor_327LG.CUIT_327LG);
+            cabecera.Parameters.AddWithValue("@total", orden.Total_327LG);
+            cabecera.Parameters.AddWithValue("@banco", orden.Banco_327LG);
+            cabecera.Parameters.AddWithValue("@cbu", orden.CBU_327LG);
+            cabecera.Parameters.AddWithValue("@titular", orden.NombreTitular_327LG);
+            cabecera.Parameters.AddWithValue("@tarjeta", orden.NroTarjeta_327LG);
+            cabecera.Parameters.AddWithValue("@estado", orden.Estado_327LG.ToString());
+            cabecera.ExecuteNonQuery();
 
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    throw;
-                }
+            foreach (var linea in orden.LibrosSolcitados_327LG)
+            {
+                using var cmd = tx.Comando("""
+                    INSERT OrdenCompraDetalle_327LG (NroOrden_327LG, ISBN_327LG, Cantidad_327LG, PrecioUnitario_327LG)
+                    SELECT @numero, ISBN_327LG, @cantidad, @precio FROM SolicitudLibro_327LG
+                    WHERE nroSolicitud_327LG = @solicitud AND ISBN_327LG = @isbn
+                    """);
+                cmd.Parameters.AddWithValue("@numero", numero);
+                cmd.Parameters.AddWithValue("@solicitud", solicitud);
+                cmd.Parameters.AddWithValue("@isbn", linea.libro_327LG.ISBN_327LG);
+                cmd.Parameters.AddWithValue("@cantidad", linea.Cantidad_327LG);
+                cmd.Parameters.AddWithValue("@precio", linea.PrecioUnitario_327LG);
+                if (cmd.ExecuteNonQuery() != 1)
+                    throw new OperacionRechazada("El libro no pertenece a la solicitud.", "The book is not part of the request.");
             }
+            return numero;
         }
 
         public List<BEOrdenCompraDetalle_327LG> ObtenerDetalles_327LG(string nroOrden)
@@ -154,15 +146,6 @@ namespace DAL_327LG
 
                 return listaOrdenes;
             }
-        }
-
-        public string? ObtenerNumeroUltimaOrden_327LG()
-        {
-            using var con = new SqlConnection(connectionString_327LG);
-            using var cmd = con.CreateCommand();
-            cmd.CommandText = "SELECT TOP 1 NroOrden_327LG FROM OrdenCompra_327LG ORDER BY NroOrden_327LG DESC";
-            con.Open();
-            return cmd.ExecuteScalar() as string;
         }
     }
 }

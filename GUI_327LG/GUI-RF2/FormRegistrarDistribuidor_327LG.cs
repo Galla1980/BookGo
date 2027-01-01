@@ -157,7 +157,7 @@ namespace GUI_327LG.GUI_RF2
                             string direccion = txtDireccion.Text.Trim();
                             string correo = txtCorreo.Text.Trim();
                             ValidarCampos(cuit, empresa, telefono, direccion, correo);
-                            if (BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().Any(x => x.CUIT_327LG == cuit)) throw new Exception(LM_327LG.ObtenerString("exception.cuit_ya_registrado"));
+                            if (BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().Any(x => x.CUIT_327LG == cuit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cuit_ya_registrado"));
                             BEDistribuidor_327LG distribuidor = new BEDistribuidor_327LG(cuit, empresa, telefono, direccion, correo, true);
                             BLLDistribuidor_327LG.RegistrarDistribuidor_327LG(distribuidor);
                             MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.registro_exito"), LM_327LG.ObtenerString("messagebox.titulo.registro_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
@@ -173,7 +173,7 @@ namespace GUI_327LG.GUI_RF2
                                txtDireccion.Text.Trim() == distribuidor.Direccion_327LG &&
                                txtCorreo.Text.Trim() == distribuidor.Correo_327LG)
                             {
-                                throw new Exception(LM_327LG.ObtenerString("exception.sin_cambios"));
+                                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sin_cambios"));
                             }
                             distribuidor.Empresa_327LG = txtEmpresa.Text.Trim();
                             distribuidor.Telefono_327LG = txtTelefono.Text.Trim();
@@ -201,16 +201,16 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
         private BEDistribuidor_327LG ObtenerDistribuidorSeleccionado_327LG()
         {
-            if (dgvDistribuidores.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+            if (dgvDistribuidores.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
             string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Identificador();
             var distribuidor = BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().FirstOrDefault(x => x.CUIT_327LG == cuit);
-            if (distribuidor == null) throw new Exception(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
+            if (distribuidor == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
             return distribuidor;
         }
 
@@ -218,14 +218,14 @@ namespace GUI_327LG.GUI_RF2
         {
             if (cuit == string.Empty || empresa == string.Empty || telefono == string.Empty || direccion == string.Empty || correo == string.Empty)
             {
-                throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
             }
             if (!Regex.IsMatch(cuit, @"^\d{2}-\d{8}-\d$"))
             {
-                throw new Exception(LM_327LG.ObtenerString("exception.cuit_invalido"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cuit_invalido"));
             }
-            if (!Regex.IsMatch(correo, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")) throw new Exception(LM_327LG.ObtenerString("exception.email_no_valido"));
-            if (!Regex.IsMatch(telefono, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new Exception(LM_327LG.ObtenerString("exception.telefono_no_valido"));
+            if (!Regex.IsMatch(correo, @"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.email_no_valido"));
+            if (!Regex.IsMatch(telefono, @"^\d{2,4}\s\d{4}-\d{4}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.telefono_no_valido"));
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)

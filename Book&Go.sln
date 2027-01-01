@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Seguridad.Tests", "Segurida
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Demo", "Demo\Demo.csproj", "{90B640D9-94ED-4F1D-ABCE-B7A0055ABAE2}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Negocio.Tests", "Negocio.Tests\Negocio.Tests.csproj", "{69700363-0D42-4DAD-8325-06F5FC7C2015}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,6 +68,12 @@ Global
 		{90B640D9-94ED-4F1D-ABCE-B7A0055ABAE2}.DefaultBuild|Any CPU.Build.0 = Debug|Any CPU
 		{90B640D9-94ED-4F1D-ABCE-B7A0055ABAE2}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{90B640D9-94ED-4F1D-ABCE-B7A0055ABAE2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.DefaultBuild|Any CPU.ActiveCfg = Debug|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.DefaultBuild|Any CPU.Build.0 = Debug|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69700363-0D42-4DAD-8325-06F5FC7C2015}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

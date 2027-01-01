@@ -8,6 +8,7 @@ Usá la raíz de la solución. La integración y la interfaz necesitan la instan
 
 ```powershell
 dotnet build 'Book&Go.sln' -c Release -warnaserror
+dotnet test Negocio.Tests -c Release --no-build
 dotnet test Seguridad.Tests -c Release --no-build
 dotnet run --project Demo -c Release --no-build -- --verificar
 dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
@@ -15,7 +16,10 @@ dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 
 | Control | Qué se valida |
 |---|---|
-| [Pruebas unitarias](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
+| [Reglas de Compras](../Negocio.Tests/ComprasTests.cs) | Totales, precisión de importes, duplicados, cantidades pendientes y cierre de la orden. |
+| [Compras con SQL Server](../Demo/PruebasCompras.cs) | Cotización con varios destinos, orden única, errores de bitácora, entregas parciales y dos intentos simultáneos de completar el saldo. |
+| [Bitácora y mensajes](../GUI_327LG/VerificacionInterfaz.cs) | Selección de dos operadores, limpieza de la selección y mensajes en español e inglés sin detalles técnicos. |
+| [Seguridad](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
 | [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
 | [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. También prueba los cuatro tipos de [reporte PDF](../GUI_327LG/VerificacionReportes.cs) sin abrir un visor. El éxito se indica con código de salida 0. |
 
@@ -45,5 +49,7 @@ El modelo incluye 24 tablas, dos perfiles, tres lectores, cuatro títulos, seis 
 Si se interrumpe el proceso de forma abrupta, puede quedar una base temporal con prefijo `BookGoDemo_`. Las ejecuciones nuevas solo retiran la base creada por su propia sesión.
 
 En el alta, la reserva, el préstamo y la factura de la seña comparten una transacción. En la devolución, la transacción incluye el estado del ejemplar, el cierre y las sanciones confirmadas. Ambas operaciones incluyen la bitácora y los controles de integridad. Las pruebas simulan un operador inexistente en la base temporal para provocar un fallo de la bitácora y verificar la reversión de los cambios. La emisión del PDF ocurre por separado.
+
+En Compras, cada operación tiene su propia transacción. Una solicitud con varios distribuidores se guarda completa o se revierte. La orden consume una única solicitud. Cada recepción vuelve a comprobar el saldo bajo bloqueo y confirma los ejemplares, el detalle, el estado, la bitácora y la integridad juntos. La prueba de dos entregas simultáneas cubre el último saldo de una orden y deja fuera las pruebas de carga sostenida.
 
 Los reportes utilizan iTextSharp.LGPLv2.Core. La verificación de interfaz genera en memoria la factura, la orden de compra, la bitácora en dos idiomas y las estadísticas con gráficos. Comprueba que cada PDF se pueda leer y que la primera página tenga contenido. Esta edición está pensada para una demostración local con datos sintéticos.

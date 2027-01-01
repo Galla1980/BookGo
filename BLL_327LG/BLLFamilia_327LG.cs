@@ -1,3 +1,4 @@
+using BE_327LG;
 using DAL_327LG;
 using Services_327LG.Composite_327LG;
 using Services_327LG.Observer_327LG;
@@ -27,7 +28,7 @@ namespace BLL_327LG
 
         public void CrearFamilia_327LG(string nombre)
         {
-            if ((dalFamilia_327LG.ObtenerFamilias_327LG().Any(x => x.Nombre_327LG == nombre))) throw new Exception(LM_327LG.ObtenerString("exception.nombre_repetido"));
+            if ((dalFamilia_327LG.ObtenerFamilias_327LG().Any(x => x.Nombre_327LG == nombre))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_repetido"));
             dalFamilia_327LG.CrearFamilia_327LG(nombre);
             bllEvento_327LG.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de perfiles", "Creación de familia", 2);
 
@@ -35,17 +36,17 @@ namespace BLL_327LG
 
         public void AsignarPermiso_327LG(BEPermiso_327LG permiso, BEFamilia_327LG familia)
         {
-            if (FamiliaContienePermiso_327LG(familia, permiso)) throw new Exception(LM_327LG.ObtenerString("exception.permiso_ya_asignado"));
+            if (FamiliaContienePermiso_327LG(familia, permiso)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.permiso_ya_asignado"));
             foreach (BEFamilia_327LG comp in dalFamilia_327LG.ObtenerFamilias_327LG())
             {
                 if (FamiliaContieneFamilia_327LG(comp, familia))
                 {
-                    if (FamiliaContienePermiso_327LG(comp, permiso)) throw new Exception(LM_327LG.ObtenerString("exception.permiso_ya_asignado_en_familia"));
+                    if (FamiliaContienePermiso_327LG(comp, permiso)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.permiso_ya_asignado_en_familia"));
                 }
             }
             foreach (BEPerfil_327LG perfil in bllPerfil_327LG.ObtenerPerfiles_327LG())
             {
-                if (FamiliaContieneFamilia_327LG(perfil, familia)) throw new Exception(LM_327LG.ObtenerString("exception.familia_asignada_perfil"));
+                if (FamiliaContieneFamilia_327LG(perfil, familia)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_asignada_perfil"));
             }
             dalFamilia_327LG.AsignarPermiso_327LG(permiso, familia);
             bllEvento_327LG.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de perfiles", "Modificación de familia", 1);
@@ -77,20 +78,20 @@ namespace BLL_327LG
 
         public void AsignarFamilia_327LG(BEFamilia_327LG familiaBase, BEFamilia_327LG familiaAgregada)
         {
-            if (familiaBase == familiaAgregada) throw new Exception(LM_327LG.ObtenerString("exception.familia_base_misma_familia_agregada"));
-            if (FamiliaContieneFamilia_327LG(familiaBase, familiaAgregada)) throw new Exception(LM_327LG.ObtenerString("exception.familia_ya_asignada"));
-            if (FamiliaContieneFamilia_327LG(familiaAgregada, familiaBase)) throw new Exception(LM_327LG.ObtenerString("exception.familiaagregada_tiene_familiabase"));
-            if (HayPermisosRepetidos_327LG(familiaBase, familiaAgregada)) throw new Exception(LM_327LG.ObtenerString("exception.familia_tiene_permiso"));
+            if (familiaBase == familiaAgregada) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_base_misma_familia_agregada"));
+            if (FamiliaContieneFamilia_327LG(familiaBase, familiaAgregada)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_ya_asignada"));
+            if (FamiliaContieneFamilia_327LG(familiaAgregada, familiaBase)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familiaagregada_tiene_familiabase"));
+            if (HayPermisosRepetidos_327LG(familiaBase, familiaAgregada)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_tiene_permiso"));
             List<BEFamilia_327LG> familiasConRepetidos = ComponentesRepetidos_327LG(familiaBase, familiaAgregada);
             foreach (BEPerfil_327LG perfil in bllPerfil_327LG.ObtenerPerfiles_327LG())
             {
-                if (FamiliaContieneFamilia_327LG(perfil, familiaBase)) throw new Exception(LM_327LG.ObtenerString("exception.familia_asignada_perfil"));
+                if (FamiliaContieneFamilia_327LG(perfil, familiaBase)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_asignada_perfil"));
             }
             if (familiaAgregada.ObtenerHijos_327LG().Count() <= 0)
             {
-                throw new Exception(LM_327LG.ObtenerString("exception.familia_vacia"));
+                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_vacia"));
             }
-            if (familiasConRepetidos.Count > 0) throw new Exception(LM_327LG.ObtenerString("exception.permiso_repetido_entre_familias") + string.Join(",", familiasConRepetidos.Select(f => f.Nombre_327LG)));
+            if (familiasConRepetidos.Count > 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.permiso_repetido_entre_familias") + string.Join(",", familiasConRepetidos.Select(f => f.Nombre_327LG)));
             dalFamilia_327LG.AsignarFamilia_327LG(familiaBase, familiaAgregada);
             bllEvento_327LG.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de perfiles", "Modificación de familia", 1);
         }

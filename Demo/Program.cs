@@ -46,9 +46,6 @@ using (var demo = new SesionDemo())
     Exigir(new DALDistribuidor_327LG().ObtenerDistribuidores_327LG().Count == 1 &&
            new DALOrdenCompra_327LG().ObtenerOrdenesCompra_327LG().Count == 0 &&
            new DALSolicitudCotizacion_327LG().ObtenerTodasSolicitudesActivas_327LG().Count == 0, "Reposición");
-    Exigir(new DALOrdenCompra_327LG().ObtenerNumeroUltimaOrden_327LG() is null &&
-           new DALSolicitudCotizacion_327LG().ObtenerNumeroUltimaSolicitud_327LG() is null,
-           "Primera orden y primera solicitud sin antecedentes");
     Exigir(new DALUsuario_327LG().ConsultaIndividual_327LG("inexistente") is null &&
            new DALDistribuidor_327LG().ObtenerDistribuidorPorCUIT("inexistente") is null,
            "Consultas sin usuario ni distribuidor");
@@ -137,6 +134,15 @@ using (var demo = new SesionDemo())
         Rechaza(() => prestamos.RegistrarPrestamo_327LG(lector, disponible)) &&
         ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 2).Estado_327LG == Estado_327LG.Disponible,
         "La capa de negocio rechaza el alta al alcanzar tres sanciones");
+    PruebasCompras.Ejecutar(Exigir, FallaAuditoria);
+    var bitacora = new BLLEvento_327LG();
+    var entregas = bitacora.ObtenerEventos_327LG("demo", DateTime.Today.AddDays(-1), DateTime.Today,
+        "Gestión de stock", "Registro de recepción", 5);
+    Exigir(entregas.Count == 2 && entregas.All(e => e.NombreOperador == "Administración" && e.ApellidoOperador == "Demo"),
+        "La bitácora muestra las dos entregas confirmadas y los datos del operador");
+    Exigir(bitacora.ObtenerLogins().SequenceEqual(new[] { "consulta", "demo" }) &&
+        bitacora.ObtenerEventos_327LG("consulta", null, null, "Gestión de stock", null, null).Count == 0,
+        "El filtro de operadores incluye cuentas sin eventos");
     Exigir(control.CompararDigito_327LG().Count == 0, "Integridad final");
     var reemplazo = Contrasenas_327LG.GenerarInicial();
     usuarios.CambiarContraseña_327LG(SesionDemo.Clave, reemplazo);

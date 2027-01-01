@@ -6,146 +6,87 @@ namespace DAL_327LG
     public class DALSolicitudCotizacion_327LG : DALAbstracta_327LG
     {
 
-        DALDistribuidor_327LG dalDistribuidor_327LG = new DALDistribuidor_327LG();
-
-        public void GuardarSolicitudCotizacion_327LG(BESolicitudCotizacion_327LG nuevaSolicitud)
+        public void GuardarSolicitudCotizacion_327LG(Transaccion_327LG tx, string cuit,
+            IReadOnlyList<BELibro_327LG> libros, DateTime fecha)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                using (SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"
-                    INSERT INTO SolicitudCotizacion_327LG (nroSolicitud_327LG, Fecha_327LG, CUIT_327LG, Activo_327LG)
-                    VALUES (@NroSolicitud_327LG, @Fecha_327LG, @cuit, 1);";
-                    cmd.Parameters.AddWithValue("@NroSolicitud_327LG", nuevaSolicitud.NroSolicitud_327LG);
-                    cmd.Parameters.AddWithValue("@Fecha_327LG", nuevaSolicitud.Fecha_327LG);
-                    cmd.Parameters.AddWithValue("@cuit", nuevaSolicitud.Distribuidor_327LG.CUIT_327LG);
-                    cmd.ExecuteNonQuery();
-                    ;
-                }
+            string numero = NumeracionCompras.Siguiente(tx, fecha, solicitud: true);
+            using var cabecera = tx.Comando("""
+                INSERT SolicitudCotizacion_327LG (nroSolicitud_327LG, Fecha_327LG, CUIT_327LG, Activo_327LG)
+                SELECT @numero, @fecha, CUIT_327LG, 1 FROM Distribuidor_327LG
+                WHERE CUIT_327LG = @cuit AND Activo_327LG = 1
+                """);
+            cabecera.Parameters.AddWithValue("@numero", numero);
+            cabecera.Parameters.AddWithValue("@fecha", fecha);
+            cabecera.Parameters.AddWithValue("@cuit", cuit);
+            if (cabecera.ExecuteNonQuery() != 1)
+                throw new OperacionRechazada("El distribuidor no está disponible.", "The distributor is unavailable.");
 
-                foreach (var libro in nuevaSolicitud.librosSolicitados)
-                {
-                    using (SqlCommand cmd = new SqlCommand())
-                    {
-                        cmd.Connection = con;
-                        cmd.CommandText = @"
-                        INSERT INTO SolicitudLibro_327LG (nroSolicitud_327LG, ISBN_327LG)
-                        VALUES (@NroSolicitud_327LG, @ISBN_327LG);";
-                        cmd.Parameters.AddWithValue("@NroSolicitud_327LG", nuevaSolicitud.NroSolicitud_327LG);
-                        cmd.Parameters.AddWithValue("@ISBN_327LG", libro.ISBN_327LG);
-                        cmd.ExecuteNonQuery();
-                    }
-                }
-                con.Close();
+            foreach (var libro in libros)
+            {
+                using var detalle = tx.Comando("""
+                    INSERT SolicitudLibro_327LG (nroSolicitud_327LG, ISBN_327LG)
+                    SELECT @numero, ISBN_327LG FROM Libro_327LG
+                    WHERE ISBN_327LG = @isbn AND Eliminado_327LG = 0 AND NOT EXISTS (
+                        SELECT 1 FROM SolicitudCotizacion_327LG s
+                        JOIN SolicitudLibro_327LG l ON l.nroSolicitud_327LG = s.nroSolicitud_327LG
+                        WHERE s.CUIT_327LG = @cuit AND s.Activo_327LG = 1 AND l.ISBN_327LG = @isbn
+                          AND s.Fecha_327LG >= @dia AND s.Fecha_327LG < DATEADD(day, 1, @dia))
+                    """);
+                detalle.Parameters.AddWithValue("@numero", numero);
+                detalle.Parameters.AddWithValue("@isbn", libro.ISBN_327LG);
+                detalle.Parameters.AddWithValue("@cuit", cuit);
+                detalle.Parameters.AddWithValue("@dia", fecha.Date);
+                if (detalle.ExecuteNonQuery() != 1)
+                    throw new OperacionRechazada($"Libro no disponible o ya solicitado hoy: {libro.titulo_327LG}",
+                        $"Unavailable book or already requested today: {libro.titulo_327LG}");
             }
+        }
+
+        public void Cerrar(Transaccion_327LG tx, string numero, string cuit)
+        {
+            using var cmd = tx.Comando("""
+                UPDATE SolicitudCotizacion_327LG SET Activo_327LG = 0
+                WHERE nroSolicitud_327LG = @numero AND CUIT_327LG = @cuit AND Activo_327LG = 1
+                """);
+            cmd.Parameters.AddWithValue("@numero", numero);
+            cmd.Parameters.AddWithValue("@cuit", cuit);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new OperacionRechazada("La solicitud ya no está disponible para este distribuidor.",
+                    "The request is no longer available for this distributor.");
         }
 
         public List<BESolicitudCotizacion_327LG> ObtenerTodasSolicitudesActivas_327LG()
         {
-            List<BESolicitudCotizacion_327LG> listaSolicitudes = new List<BESolicitudCotizacion_327LG>();
-
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            using (SqlCommand cmd = new SqlCommand(@"
-            SELECT NroSolicitud_327LG, Fecha_327LG, CUIT_327LG
-            FROM SolicitudCotizacion_327LG
-            WHERE Activo_327LG = 1;", con))
-            {
-                con.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    string nroSolicitud = reader.GetString(reader.GetOrdinal("NroSolicitud_327LG"));
-                    string cuit = reader.GetString(reader.GetOrdinal("CUIT_327LG"));
-                    DateTime fecha = reader.GetDateTime(reader.GetOrdinal("Fecha_327LG"));
-
-                    BESolicitudCotizacion_327LG solicitud = new BESolicitudCotizacion_327LG(nroSolicitud, fecha)
-                    {
-                        Distribuidor_327LG = dalDistribuidor_327LG.ObtenerDistribuidorPorCUIT(cuit)
-                            ?? throw new InvalidDataException("La solicitud no tiene un distribuidor válido."),
-                        librosSolicitados = ObtenerLibrosPorSolicitud(nroSolicitud)
-                    };
-
-                    listaSolicitudes.Add(solicitud);
-                }
-            }
-
-            return listaSolicitudes;
-        }
-
-        public List<BELibro_327LG> ObtenerLibrosPorSolicitud(string nroSolicitud)
-        {
-            List<BELibro_327LG> listaLibros = new List<BELibro_327LG>();
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = @"
-                    SELECT
-                        L.ISBN_327LG,
-                        L.Titulo_327LG,
-                        L.Autor_327LG,
-                        L.Edicion_327LG,
-                        L.Editorial_327LG
-                    FROM SolicitudLibro_327LG SL
-                    INNER JOIN Libro_327LG L ON SL.ISBN_327LG = L.ISBN_327LG
-                    WHERE SL.NroSolicitud_327LG = @nroSolicitud;";
-
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@nroSolicitud", nroSolicitud);
-                    con.Open();
-
-                    using (SqlDataReader dr = cmd.ExecuteReader())
-                    {
-                        while (dr.Read())
-                        {
-                            BELibro_327LG libro = new BELibro_327LG
-                            {
-                                ISBN_327LG = dr.GetString(dr.GetOrdinal("ISBN_327LG")),
-                                titulo_327LG = dr.GetString(dr.GetOrdinal("Titulo_327LG")),
-                                autor_327LG = dr.GetString(dr.GetOrdinal("Autor_327LG")),
-                                edicion_327LG = Convert.ToInt32(dr["Edicion_327LG"]),
-                                editorial_327LG = dr.GetString(dr.GetOrdinal("Editorial_327LG"))
-                            };
-
-                            listaLibros.Add(libro);
-                        }
-                    }
-                }
-            }
-
-            return listaLibros;
-        }
-
-
-        public string? ObtenerNumeroUltimaSolicitud_327LG()
-        {
             using var con = new SqlConnection(connectionString_327LG);
-            using var cmd = con.CreateCommand();
-            cmd.CommandText = "SELECT TOP 1 NroSolicitud_327LG FROM SolicitudCotizacion_327LG ORDER BY NroSolicitud_327LG DESC";
+            using var cmd = new SqlCommand("""
+                SELECT s.NroSolicitud_327LG, s.Fecha_327LG, d.CUIT_327LG, d.Empresa_327LG,
+                       d.Telefono_327LG, d.Direccion_327LG, d.Correo_327LG, d.Activo_327LG,
+                       l.ISBN_327LG, l.Titulo_327LG, l.Autor_327LG, l.Editorial_327LG, l.Edicion_327LG
+                FROM SolicitudCotizacion_327LG s
+                JOIN Distribuidor_327LG d ON d.CUIT_327LG = s.CUIT_327LG
+                JOIN SolicitudLibro_327LG sl ON sl.NroSolicitud_327LG = s.NroSolicitud_327LG
+                JOIN Libro_327LG l ON l.ISBN_327LG = sl.ISBN_327LG
+                WHERE s.Activo_327LG = 1
+                ORDER BY s.NroSolicitud_327LG DESC, l.ISBN_327LG
+                """, con);
             con.Open();
-            return cmd.ExecuteScalar() as string;
-        }
-
-        public void ActualizarEstadoSolicitud_327LG(string nroSolicitud)
-        {
-            using(SqlConnection con = new SqlConnection(connectionString_327LG))
+            using var fila = cmd.ExecuteReader();
+            var solicitudes = new List<BESolicitudCotizacion_327LG>();
+            BESolicitudCotizacion_327LG? actual = null;
+            while (fila.Read())
             {
-                using(SqlCommand cmd = new SqlCommand())
+                string numero = fila.GetString(0);
+                if (actual?.NroSolicitud_327LG != numero)
                 {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"
-                    UPDATE SolicitudCotizacion_327LG
-                    SET Activo_327LG = 0
-                    WHERE NroSolicitud_327LG = @nroSolicitud;";
-                    cmd.Parameters.AddWithValue("@nroSolicitud", nroSolicitud);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
+                    var distribuidor = new BEDistribuidor_327LG(fila.GetString(2), fila.GetString(3),
+                        fila.GetString(4), fila.GetString(5), fila.GetString(6), fila.GetBoolean(7));
+                    actual = new BESolicitudCotizacion_327LG(numero, [], distribuidor, fila.GetDateTime(1));
+                    solicitudes.Add(actual);
                 }
+                actual.librosSolicitados.Add(new BELibro_327LG(fila.GetString(8), fila.GetString(9),
+                    fila.GetString(10), fila.GetString(11), fila.GetInt32(12)));
             }
+            return solicitudes;
         }
     }
 }

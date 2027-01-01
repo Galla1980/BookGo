@@ -85,7 +85,7 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormRegistrarRecepcion_327LG");
-                if (dgvOrdenesCompra.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_orden"));
+                if (dgvOrdenesCompra.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_orden"));
 
                 SetEnabled(btnCancelar, true);
                 SetEnabled(btnActualizar, true);
@@ -97,12 +97,8 @@ namespace GUI_327LG.GUI_RF2
                 rdoPendientes.Enabled = false;
                 dgvLibros.Rows.Clear();
                 string nroOrdenSeleccionada = dgvOrdenesCompra.SelectedRows[0].Cells["NroOrden"].Identificador();
-                List<BEOrdenCompraDetalle_327LG> detallesOrden = bllOrdenCompra_327LG.ObtenerDetalles_327LG(nroOrdenSeleccionada);
-                foreach (var detalle in detallesOrden)
-                {
-                    int cantidadRecibida = bllRecepcion_327LG.ObtenerCantidadRecibida_327LG(nroOrdenSeleccionada, detalle.libro_327LG.ISBN_327LG);
-                    dgvLibros.Rows.Add(detalle.libro_327LG.ISBN_327LG, detalle.libro_327LG.titulo_327LG, detalle.Cantidad_327LG, cantidadRecibida, 0);
-                }
+                foreach (var linea in bllRecepcion_327LG.ConsultarSaldos(nroOrdenSeleccionada))
+                    dgvLibros.Rows.Add(linea.Isbn, linea.Titulo, linea.Pedida, linea.Recibida, 0);
                 dgvLibros.Columna("ISBN").FillWeight = 80;
                 dgvLibros.Columna("Titulo").FillWeight = 220;
                 dgvLibros.Columna("CantPedida").FillWeight = 90;
@@ -111,7 +107,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
 
             }
 
@@ -126,18 +122,18 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormRegistrarRecepcion_327LG");
-                if (dgvLibros.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro"));
-                if (txtCantRecibida.Text.Trim() == string.Empty) throw new Exception(LM_327LG.ObtenerString("exception.cantidad_vacia"));
-                if (!int.TryParse(txtCantRecibida.Text, out int cantRecibida) || cantRecibida < 0) throw new Exception(LM_327LG.ObtenerString("exception.cantidad_invalida"));
+                if (dgvLibros.Rows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_libro"));
+                if (txtCantRecibida.Text.Trim() == string.Empty) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_vacia"));
+                if (!int.TryParse(txtCantRecibida.Text, out int cantRecibida) || cantRecibida < 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_invalida"));
                 int cantPedida = Convert.ToInt32(dgvLibros.SelectedRows[0].Cells["CantPedida"].Value);
                 int cantYaRecibida = Convert.ToInt32(dgvLibros.SelectedRows[0].Cells["CantRecibida"].Value);
-                if (cantRecibida + cantYaRecibida > cantPedida) throw new Exception(LM_327LG.ObtenerString("exception.cantidad_excede_pedida"));
+                if (cantRecibida > cantPedida - cantYaRecibida) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cantidad_excede_pedida"));
 
                 dgvLibros.SelectedRows[0].Cells["CantIngresar"].Value = cantRecibida;
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -147,68 +143,19 @@ namespace GUI_327LG.GUI_RF2
             {
                 LM_327LG.CargarFormulario_327LG("FormRegistrarRecepcion_327LG");
                 if (dgvOrdenesCompra.SelectedRows.Count == 0)
-                    throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccionar_orden"));
-                bool hayIngresos = false;
+                    throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_orden"));
+                var detalles = new List<BERecepcionDetalle_327LG>();
                 foreach (DataGridViewRow row in dgvLibros.Rows)
                 {
-                    int cantIngresar = Convert.ToInt32(row.Cells["CantIngresar"].Value);
-                    if (cantIngresar > 0)
-                    {
-                        hayIngresos = true;
-                        break;
-                    }
+                    if (row.IsNewRow) continue;
+                    int cantidad = Convert.ToInt32(row.Cells["CantIngresar"].Value);
+                    if (cantidad != 0) detalles.Add(new(row.Cells["ISBN"].Identificador(), cantidad));
                 }
-                if (!hayIngresos) throw new Exception(LM_327LG.ObtenerString("exception.sin_cantidades_a_ingresar"));
+                if (detalles.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sin_cantidades_a_ingresar"));
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmar_recepcion"), LM_327LG.ObtenerString("messagebox.titulo.confirmar_recepcion"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     string nroOrdenSeleccionada = dgvOrdenesCompra.SelectedRows[0].Cells["NroOrden"].Identificador();
-                    var orden = bllOrdenCompra_327LG.ObtenerOrdenesCompra_327LG().Find(x => x.nroOrden_327LG == nroOrdenSeleccionada)
-                        ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccionar_orden"));
-                    if (orden.Estado_327LG == EstadoOrden_327LG.Entregado)
-                        throw new InvalidOperationException(LM_327LG.ObtenerString("exception.orden_ya_entregada"));
-                    var detalles = bllOrdenCompra_327LG.ObtenerDetalles_327LG(orden.nroOrden_327LG);
-                    BERecepcion_327LG nuevaRecepcion = new BERecepcion_327LG(DateTime.Now, orden);
-
-                    foreach (DataGridViewRow row in dgvLibros.Rows)
-                    {
-                        int cantIngresar = Convert.ToInt32(row.Cells["CantIngresar"].Value);
-                        if (cantIngresar > 0)
-                        {
-                            string isbn = row.Cells["ISBN"].Identificador();
-                            var detalleOrden = detalles.Find(x => x.libro_327LG.ISBN_327LG == isbn)
-                                ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccionar_orden"));
-                            int recibida = bllRecepcion_327LG.ObtenerCantidadRecibida_327LG(orden.nroOrden_327LG, isbn);
-                            if (cantIngresar > detalleOrden.Cantidad_327LG - recibida)
-                                throw new InvalidOperationException(LM_327LG.ObtenerString("exception.cantidad_excede_pedida"));
-                            nuevaRecepcion.LibrosRecibidos_327LG.Add(new BERepcecionDetalle_327LG
-                            {
-                                Libro_327LG = detalleOrden.libro_327LG,
-                                Cantidad_327LG = cantIngresar
-                            });
-                        }
-                    }
-                    bllRecepcion_327LG.RegistrarRecepcion_327LG(nuevaRecepcion);
-                    //cambiar estado de la orden
-
-                    bool completa = true;
-                    foreach (var detalle in detalles)
-                    {
-                        int cantRecibida = bllRecepcion_327LG.ObtenerCantidadRecibida_327LG(nroOrdenSeleccionada, detalle.libro_327LG.ISBN_327LG);
-                        if (cantRecibida < detalle.Cantidad_327LG)
-                        {
-                            completa = false;
-                            break;
-                        }
-                    }
-                    if (completa)
-                    {
-                        orden.Estado_327LG = EstadoOrden_327LG.Entregado;
-                    }
-                    else
-                    {
-                        orden.Estado_327LG = EstadoOrden_327LG.Incompleto;
-                    }
-                    bllOrdenCompra_327LG.ActualizarEstadoOrden(orden);
+                    bllRecepcion_327LG.RegistrarRecepcion_327LG(new BERecepcion_327LG(nroOrdenSeleccionada, detalles));
                     MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.recepcion_registrada"), LM_327LG.ObtenerString("messagebox.titulo.exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                     CargarGrillaOrdenesDeCompra();
                     ModoDeseleccionado();
@@ -216,7 +163,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
         public void Actualizar_327LG()

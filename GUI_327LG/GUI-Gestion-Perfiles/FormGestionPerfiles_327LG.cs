@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using Services_327LG.Composite_327LG;
 using Services_327LG.Observer_327LG;
@@ -98,21 +99,21 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionPerfiles_327LG");
-                if (lstPermisos.SelectedItems.Count <= 0) throw new Exception(LM_327LG.ObtenerString("exception.permiso_no_seleccionado"));
-                if (nodoSeleccionadoPerfil_327LG == null) throw new Exception(LM_327LG.ObtenerString("exception.perfil_no_seleccionado"));
-                if ((nodoSeleccionadoPerfil_327LG.Tag is BEFamilia_327LG) || nodoSeleccionadoPerfil_327LG.Tag is BEPermiso_327LG) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
-                if (nodoSeleccionadoPerfil_327LG.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
+                if (lstPermisos.SelectedItems.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.permiso_no_seleccionado"));
+                if (nodoSeleccionadoPerfil_327LG == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_no_seleccionado"));
+                if ((nodoSeleccionadoPerfil_327LG.Tag is BEFamilia_327LG) || nodoSeleccionadoPerfil_327LG.Tag is BEPermiso_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
+                if (nodoSeleccionadoPerfil_327LG.Parent != null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
                 if (nodoSeleccionadoPerfil_327LG.Tag is not BEPerfil_327LG perfil)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
                 if (lstPermisos.SelectedItem is not BEPermiso_327LG permiso)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
-                //if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.perfil_actual"));
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
+                //if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_actual"));
                 bllPerfil_327LG.AsignarPermiso_327LG(perfil, permiso);
                 CargarGrillas_327LG();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
         private void btnAsignarFam_Click(object sender, EventArgs e)
@@ -120,23 +121,23 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionPerfiles_327LG");
-                if (nodoSeleccionadoPerfil_327LG == null) throw new Exception(LM_327LG.ObtenerString("exception.perfil_no_seleccionado"));
-                if (nodoSeleccionadoFamilia_327LG == null) throw new Exception(LM_327LG.ObtenerString("exception.familiaagregada_no_seleccionada"));
-                if (!(nodoSeleccionadoPerfil_327LG.Tag is BEPerfil_327LG)) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
-                if(!(nodoSeleccionadoFamilia_327LG.Tag is BEFamilia_327LG)) throw new Exception(LM_327LG.ObtenerString("exception."));
-                if(nodoSeleccionadoPerfil_327LG.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_perfil_simple"));
-                if (nodoSeleccionadoFamilia_327LG.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_familia_simple"));
+                if (nodoSeleccionadoPerfil_327LG == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_no_seleccionado"));
+                if (nodoSeleccionadoFamilia_327LG == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familiaagregada_no_seleccionada"));
+                if (!(nodoSeleccionadoPerfil_327LG.Tag is BEPerfil_327LG)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
+                if(!(nodoSeleccionadoFamilia_327LG.Tag is BEFamilia_327LG)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception."));
+                if(nodoSeleccionadoPerfil_327LG.Parent != null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_perfil_simple"));
+                if (nodoSeleccionadoFamilia_327LG.Parent != null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_familia_simple"));
                 if (nodoSeleccionadoPerfil_327LG.Tag is not BEPerfil_327LG perfil)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
                 if (nodoSeleccionadoFamilia_327LG.Tag is not BEFamilia_327LG familia)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
-                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.perfil_actual"));
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
+                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_actual"));
                 bllPerfil_327LG.AsignarFamilia_327LG(perfil, familia);
                 CargarGrillas_327LG();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -145,11 +146,11 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionPerfiles_327LG");
-                if (nodoSeleccionadoPerfil_327LG == null) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
-                if (nodoSeleccionadoPerfil_327LG.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
+                if (nodoSeleccionadoPerfil_327LG == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
+                if (nodoSeleccionadoPerfil_327LG.Parent != null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_perfil"));
                 if (nodoSeleccionadoPerfil_327LG.Tag is not BEPerfil_327LG perfil)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
-                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.perfil_actual"));
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
+                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_actual"));
 
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.confirmar_eliminar_perfil"), LM_327LG.ObtenerString("messagebox.titulo.confirmar_eliminar_perfil"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Information) == DialogResult.Yes)
                 {
@@ -159,7 +160,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -168,20 +169,20 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionPerfiles_327LG");
-                if (nodoSeleccionadoPerfil_327LG == null || nodoSeleccionadoPerfil_327LG.Parent == null || nodoSeleccionadoPerfil_327LG.Parent.Parent != null) throw new Exception(LM_327LG.ObtenerString("exception.debe_seleccionar_componente"));
+                if (nodoSeleccionadoPerfil_327LG == null || nodoSeleccionadoPerfil_327LG.Parent == null || nodoSeleccionadoPerfil_327LG.Parent.Parent != null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.debe_seleccionar_componente"));
                 if (nodoSeleccionadoPerfil_327LG.Parent.Tag is not BEPerfil_327LG perfil)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
-                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.perfil_actual"));
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
+                if (perfil.Codigo_327LG == SessionManager_327LG.Instancia.Usuario.rol_327LG.Codigo_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.perfil_actual"));
 
                 if (nodoSeleccionadoPerfil_327LG.Tag is not BEPerfil_327LG componente)
-                    throw new InvalidOperationException("La selección ya no está disponible.");
+                    throw new OperacionRechazada("La selección ya no está disponible.", "The selection is no longer available.");
                 perfil.EliminarHijo_327LG(componente);
                 bllPerfil_327LG.EliminarComponente_327LG(perfil, componente);
                 CargarGrillas_327LG();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -191,13 +192,13 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             {
                 LM_327LG.CargarFormulario_327LG("FormGestionPerfiles_327LG");
                 string nombre = txtNombrePerfil.Text.Trim();
-                if (nombre == string.Empty) throw new Exception(LM_327LG.ObtenerString("exception.nombre_vacio"));
+                if (nombre == string.Empty) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_vacio"));
                 bllPerfil_327LG.CrearPerfil_327LG(nombre);
                 CargarGrillas_327LG();
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

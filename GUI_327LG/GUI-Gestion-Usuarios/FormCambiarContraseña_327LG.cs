@@ -1,3 +1,4 @@
+using BE_327LG;
 using BLL_327LG;
 using Services_327LG;
 using Services_327LG.Observer_327LG;
@@ -36,9 +37,9 @@ namespace GUI_327LG
                 string confirmarContraseña = txtConfContraseña.Text;
 
                 LM_327LG.CargarFormulario_327LG("FormCambiarContraseña_327LG");
-                if (string.IsNullOrWhiteSpace(contraseña) || string.IsNullOrWhiteSpace(nuevaContraseña) || string.IsNullOrWhiteSpace(confirmarContraseña)) throw new Exception(LM_327LG.ObtenerString("exception.campos_vacios"));
-                if (nuevaContraseña != confirmarContraseña) throw new Exception(LM_327LG.ObtenerString("exception.contrasena_no_coincide"));
-                if (contraseña == nuevaContraseña) throw new Exception(LM_327LG.ObtenerString("exception.contrasena_nueva_identica"));
+                if (string.IsNullOrWhiteSpace(contraseña) || string.IsNullOrWhiteSpace(nuevaContraseña) || string.IsNullOrWhiteSpace(confirmarContraseña)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
+                if (nuevaContraseña != confirmarContraseña) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.contrasena_no_coincide"));
+                if (contraseña == nuevaContraseña) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.contrasena_nueva_identica"));
 
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.confirmar_cambio_contrasena.mensaje"), LM_327LG.ObtenerString("messagebox.confirmar_cambio_contrasena.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"),LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                 {
@@ -51,7 +52,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, "Error", LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 

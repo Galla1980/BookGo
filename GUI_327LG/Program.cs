@@ -13,7 +13,8 @@ internal static class Program
         bool capturar = args is ["--capturas"];
         bool verificar = capturar || args is ["--verificar-interfaz"];
         ApplicationConfiguration.Initialize();
-        if (verificar) Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+        Errores.Verificando = verificar;
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         try
         {
             using var entorno = new SesionDemo();
@@ -54,6 +55,7 @@ internal static class Program
                     using var usuarios = new FormGestionUsuarios_327LG();
                     using var familias = new GUI_Gestion_Perfiles.FormGestionFamilia_327LG();
                     using var perfiles = new GUI_Gestion_Perfiles.FormGestionPerfiles_327LG();
+                    new BLLEvento_327LG().RegistrarEvento_327LG("00000002", "Prueba", "Cambio de selección", 1);
                     using var eventos = new GUI_Gestion_Usuarios.FormBitacoraEventos_327LG();
                     using var catalogo = new Maestros.FormLibroMaestro_327LG();
                     using var ejemplares = new Maestros.FormEjemplarMaestro_327LG();
@@ -65,6 +67,7 @@ internal static class Program
                     foreach (var ventana in new Form[] { clientes, seleccion, usuarios, familias, perfiles,
                         eventos, catalogo, ejemplares, historial, distribuidores, cotizaciones, ordenes, recepciones })
                         Cargar(ventana);
+                    VerificacionInterfaz.Comprobar(eventos);
                     LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("english");
                     LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
                 }
@@ -107,9 +110,7 @@ internal static class Program
         catch (Exception ex)
         {
             if (verificar) Console.Error.WriteLine(ex);
-            else MessageBox.Show("Revisá la instalación de SQL Server LocalDB y la guía de la demo. " +
-                "No ingreses información real.\n" + ex.GetType().Name, "Book&Go · Demo",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            else Errores.Mostrar(ex);
             return 1;
         }
     }

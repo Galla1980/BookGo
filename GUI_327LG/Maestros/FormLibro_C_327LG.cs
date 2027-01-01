@@ -115,13 +115,13 @@ namespace GUI_327LG
                     {
                         dtpFechaFin.Value = DateTime.Now;
                         dtpFechaInicio.Value = DateTime.Now;
-                        throw new Exception(LM_327LG.ObtenerString("exception.fecha_inicio_menor_fin"));
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.fecha_inicio_menor_fin"));
                     }
                     if (dtpFechaFin.Value.Date > DateTime.Now.Date || dtpFechaInicio.Value.Date > DateTime.Now.Date)
                     {
                         dtpFechaFin.Value = DateTime.Now;
                         dtpFechaInicio.Value = DateTime.Now;
-                        throw new Exception(LM_327LG.ObtenerString("exception.fechas_futuras"));
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.fechas_futuras"));
                     }
                     fechaInicio = dtpFechaInicio.Value.Date;
                     fechaFin = dtpFechaFin.Value.Date;
@@ -134,13 +134,13 @@ namespace GUI_327LG
                     {
                         int valor = int.Parse(edicionTexto);
                         if (valor <= 0)
-                            throw new Exception(LM_327LG.ObtenerString("exception.edicion_numerica"));
+                            throw new OperacionRechazada(LM_327LG.ObtenerString("exception.edicion_numerica"));
 
                         edicion = valor;
                     }
                     else
                     {
-                        throw new Exception(LM_327LG.ObtenerString("exception.edicion_numerica"));
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.edicion_numerica"));
                     }
                 }
                 string? isbnTexto = string.IsNullOrEmpty(txtISBN.Text) ? null : txtISBN.Text;
@@ -156,12 +156,12 @@ namespace GUI_327LG
                     edicion,
                     fechaInicio,
                     fechaFin);
-                if (listaFiltrada.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.sin_resultados"));
+                if (listaFiltrada.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sin_resultados"));
                 CargarGrilla(listaFiltrada);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
 
         }
@@ -190,18 +190,18 @@ namespace GUI_327LG
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormLibro_C_327LG");
-                if (dgvLibro_C.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                if (dgvLibro_C.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                 int idCambio = Convert.ToInt32(dgvLibro_C.SelectedRows[0].Cells["IdCambio"].Value);
                 var cambio = bllLibro_C_327LG.ObtenerTodosCambios_327LG().FirstOrDefault(x => x.IDCambio_327LG == idCambio);
-                if (cambio == null) throw new Exception(LM_327LG.ObtenerString("exception.cambio_no_encontrado"));
-                if (cambio.Activo_327LG) throw new Exception(LM_327LG.ObtenerString("exception.cambio_activo"));
+                if (cambio == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cambio_no_encontrado"));
+                if (cambio.Activo_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cambio_activo"));
                 bllLibro_C_327LG.ActivarCambio_327LG(cambio);
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cambio_activado"), LM_327LG.ObtenerString("messagebox.titulo.cambio_activado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                 CargarGrilla(bllLibro_C_327LG.ObtenerTodosCambios_327LG());
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
     }

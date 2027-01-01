@@ -130,17 +130,17 @@ namespace GUI_327LG.GUI_RF2
                     if (edicionTexto.All(char.IsDigit))
                         edicion = int.Parse(edicionTexto);
                     else
-                        throw new Exception("La edición debe contener solo números.");
+                        throw new OperacionRechazada("La edición debe contener solo números.", "The edition must contain only digits.");
                 }
                 List<BELibro_327LG> librosFiltrados = bllLibro_327LG.FiltrarLibros_327LG(isbn, titulo, autor, editorial, edicion);
-                if (librosFiltrados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
+                if (librosFiltrados.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
                 CargarGrillaLibros(librosFiltrados);
 
 
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -152,13 +152,13 @@ namespace GUI_327LG.GUI_RF2
                 string? cuit = string.IsNullOrWhiteSpace(txtCUIT.Text) ? null : txtCUIT.Text.Trim();
                 string? empresa = string.IsNullOrWhiteSpace(txtEmpresa.Text) ? null : txtEmpresa.Text.Trim();
                 List<BEDistribuidor_327LG> distribuidoresFiltrados = bllDistribuidor_327LG.FiltrarDistribuidores_327LG(cuit, empresa);
-                if (distribuidoresFiltrados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
+                if (distribuidoresFiltrados.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
                 CargarGrillaDistribuidores(distribuidoresFiltrados);
 
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -167,19 +167,19 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
-                if (dgvLibros.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro"));
+                if (dgvLibros.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_libro"));
                 string isbn = dgvLibros.SelectedRows[0].Cells["ISBN"].Identificador();
                 string titulo = dgvLibros.SelectedRows[0].Cells["Titulo"].Texto();
                 string autor = dgvLibros.SelectedRows[0].Cells["Autor"].Texto();
 
                 string libro = $"{isbn} - {titulo} - {autor}";
-                if (lstLibros.Items.Contains(libro)) throw new Exception(LM_327LG.ObtenerString("exception.libro_ya_agregado"));
+                if (lstLibros.Items.Contains(libro)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_ya_agregado"));
                 lstLibros.Items.Add(libro);
             }
             catch (Exception ex)
             {
 
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
 
             }
         }
@@ -188,12 +188,12 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
-                if (lstLibros.SelectedItems.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_libro_lista"));
+                if (lstLibros.SelectedItems.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_libro_lista"));
                 if (lstLibros.SelectedItem is string libro) lstLibros.Items.Remove(libro);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
         private void btnAgregarDistribuidor_Click(object sender, EventArgs e)
@@ -201,16 +201,16 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
-                if (dgvDistribuidores.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_fila"));
+                if (dgvDistribuidores.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
                 string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Identificador();
                 string empresa = dgvDistribuidores.SelectedRows[0].Cells["Empresa"].Texto();
                 string distribuidor = $"{cuit} - {empresa}";
-                if (lstDistribuidores.Items.Contains(distribuidor)) throw new Exception(LM_327LG.ObtenerString("exception.distribuidor_ya_agregado"));
+                if (lstDistribuidores.Items.Contains(distribuidor)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.distribuidor_ya_agregado"));
                 lstDistribuidores.Items.Add(distribuidor);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
         private void btnQuitarDistribuidor_Click(object sender, EventArgs e)
@@ -218,12 +218,12 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
-                if (lstDistribuidores.SelectedItems.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccionar_distribuidor_lista"));
+                if (lstDistribuidores.SelectedItems.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_distribuidor_lista"));
                 if (lstDistribuidores.SelectedItem is string distribuidor) lstDistribuidores.Items.Remove(distribuidor);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
 
@@ -282,15 +282,15 @@ namespace GUI_327LG.GUI_RF2
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormSolicitarCotizacion_327LG");
-                if (lstLibros.Items.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.lista_libros_vacia"));
-                if(lstDistribuidores.Items.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.lista_distribuidores_vacia"));
+                if (lstLibros.Items.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.lista_libros_vacia"));
+                if(lstDistribuidores.Items.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.lista_distribuidores_vacia"));
                 List<BELibro_327LG> libros = bllLibro_327LG.ObtenerLibros_327LG();
                 List<BELibro_327LG> librosSolicitados = new List<BELibro_327LG>();
                 foreach (string libro in lstLibros.Items)
                 {
                     string isbn = libro.Split(" - ")[0];
                     var libro_327LG = libros.Find(x => x.ISBN_327LG == isbn)
-                        ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
+                        ?? throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_encontrado"));
                     librosSolicitados.Add(libro_327LG);
                 }
                 List<BEDistribuidor_327LG> distribuidores = bllDistribuidor_327LG.ObtenerDistribuidores_327LG();
@@ -300,26 +300,15 @@ namespace GUI_327LG.GUI_RF2
                 {
                     string cuit = distribuidor.Split(" - ")[0];
                     var distribuidor_327LG = distribuidores.Find(x => x.CUIT_327LG == cuit)
-                        ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
-                    var librosrepetidos = bllSolicitudCotizacion_327LG.SolicitudRepetida_327LG(distribuidor_327LG, librosSolicitados);
-
-                    if (librosrepetidos.Any())
-                    {
-                        string titulos = "\n-" + string.Join("\n-", librosrepetidos.Select(l => l.titulo_327LG));
-                        throw new Exception($"{LM_327LG.ObtenerString("exception.solicitud_repetida")} {titulos}");
-                    }
+                        ?? throw new OperacionRechazada(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
                     destinos.Add(distribuidor_327LG);
                 }
-                // Validar todos los destinos antes de guardar la primera solicitud.
-                foreach (var distribuidor_327LG in destinos)
-                {
-                    bllSolicitudCotizacion_327LG.GenerarSolicitudCotizacion_327LG(librosSolicitados, distribuidor_327LG);
-                }
+                bllSolicitudCotizacion_327LG.GenerarSolicitudes(librosSolicitados, destinos);
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.solicitud_generada_exito"), LM_327LG.ObtenerString("messagebox.titulo.solicitud_generada_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
+                Errores.Mostrar(ex);
             }
         }
     }

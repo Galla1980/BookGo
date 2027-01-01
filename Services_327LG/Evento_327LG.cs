@@ -9,6 +9,8 @@ namespace Services_327LG
     public class Evento_327LG
     {
         public string IdEvento_327LG { get; set; } = string.Empty;
+        public string NombreOperador { get; init; } = string.Empty;
+        public string ApellidoOperador { get; init; } = string.Empty;
         public string Login_327LG { get; set; } = string.Empty;
         public string DNI_327LG { get; set; } = string.Empty;
         public DateTime Fecha_327LG { get; set; }
