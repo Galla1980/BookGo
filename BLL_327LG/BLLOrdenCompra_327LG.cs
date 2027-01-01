@@ -4,13 +4,15 @@ using Services_327LG.Singleton_327LG;
 
 namespace BLL_327LG;
 
-public class BLLOrdenCompra_327LG
+public class BLLOrdenCompra_327LG(
+    IDALOrdenCompra_327LG ordenes,
+    IDALSolicitudCotizacion_327LG solicitudes,
+    BLLEvento_327LG eventos,
+    BLLDigitoVerificador_327LG integridad,
+    ISesion sesion,
+    ITransacciones transacciones,
+    TimeProvider reloj) : IBLLOrdenCompra_327LG
 {
-    private readonly DALOrdenCompra_327LG ordenes = new();
-    private readonly DALSolicitudCotizacion_327LG solicitudes = new();
-    private readonly BLLEvento_327LG eventos = new();
-    private readonly BLLDigitoVerificador_327LG integridad = new();
-
     public static decimal CalcularTotal(IReadOnlyList<BEOrdenCompraDetalle_327LG> detalles)
     {
         if (detalles.Count == 0)
@@ -35,10 +37,10 @@ public class BLLOrdenCompra_327LG
     public string GenerarOrdenCompra_327LG(string solicitud, BEDistribuidor_327LG distribuidor,
         List<BEOrdenCompraDetalle_327LG> detalles)
     {
-        var operador = SessionManager_327LG.Instancia.Usuario.dni_327LG;
-        var orden = new BEOrdenCompra_327LG(DateTime.Now, distribuidor, CalcularTotal(detalles), detalles,
+        var operador = sesion.Usuario.dni_327LG;
+        var orden = new BEOrdenCompra_327LG(reloj.GetLocalNow().LocalDateTime, distribuidor, CalcularTotal(detalles), detalles,
             "DEMO", "DEMO", "DEMO", "DEMO", EstadoOrden_327LG.Solicitado);
-        Transaccion_327LG.Ejecutar(tx =>
+        transacciones.Ejecutar(tx =>
         {
             solicitudes.Cerrar(tx, solicitud, distribuidor.CUIT_327LG);
             orden.nroOrden_327LG = ordenes.GenerarOrdenCompra_327LG(tx, solicitud, orden);

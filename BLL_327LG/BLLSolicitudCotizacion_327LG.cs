@@ -8,13 +8,14 @@ using System.Linq;
 
 namespace BLL_327LG
 {
-    public class BLLSolicitudCotizacion_327LG
+    public class BLLSolicitudCotizacion_327LG(
+        IDALSolicitudCotizacion_327LG dalSolicitudCotizacion_327LG,
+        BLLEvento_327LG bllEvento_327LG,
+        BLLDigitoVerificador_327LG bllDigitoVerificador_327LG,
+        ISesion sesion,
+        ITransacciones transacciones,
+        TimeProvider reloj) : IBLLSolicitudCotizacion_327LG
     {
-        private readonly DALSolicitudCotizacion_327LG dalSolicitudCotizacion_327LG = new();
-        private readonly BLLEvento_327LG bllEvento_327LG = new BLLEvento_327LG();
-        private readonly BLLDigitoVerificador_327LG bllDigitoVerificador_327LG = new BLLDigitoVerificador_327LG();
-
-
         public void GenerarSolicitudes(IReadOnlyList<BELibro_327LG> libros, IReadOnlyList<BEDistribuidor_327LG> destinos)
         {
             if (libros.Count == 0 || destinos.Count == 0 ||
@@ -22,9 +23,9 @@ namespace BLL_327LG
                 destinos.Any(d => string.IsNullOrWhiteSpace(d?.CUIT_327LG)))
                 throw new OperacionRechazada("Seleccioná libros y distribuidores válidos.", "Select valid books and distributors.");
 
-            var operador = SessionManager_327LG.Instancia.Usuario.dni_327LG;
-            var fecha = DateTime.Now;
-            Transaccion_327LG.Ejecutar(tx =>
+            var operador = sesion.Usuario.dni_327LG;
+            var fecha = reloj.GetLocalNow().LocalDateTime;
+            transacciones.Ejecutar(tx =>
             {
                 foreach (var destino in destinos)
                 {

@@ -7,19 +7,19 @@ namespace GUI_327LG.Maestros
 {
     public partial class FormLibroMaestro_327LG : Form, IObserverIdioma_327LG
     {
-        BLLLibro_327LG bllLibro_327LG;
-        LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
         string modo = "consulta";
-        public FormLibroMaestro_327LG()
+        private readonly BLLLibro_327LG bllLibro_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormLibroMaestro_327LG(
+            BLLLibro_327LG bllLibro_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllLibro_327LG = bllLibro_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            bllLibro_327LG = new BLLLibro_327LG();
             LM_327LG.AgregarObservador_327LG(this);
-            dgvLibros.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvLibros.MultiSelect = false;
-            dgvLibros.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvLibros.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvLibros.RowHeadersVisible = false;
+            dgvLibros.ConfigurarSeleccion();
             Actualizar_327LG();
         }
 
@@ -155,7 +155,7 @@ namespace GUI_327LG.Maestros
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

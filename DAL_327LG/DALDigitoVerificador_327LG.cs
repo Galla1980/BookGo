@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace DAL_327LG
 {
-    public class DALDigitoVerificador_327LG : DALAbstracta_327LG
+    public class DALDigitoVerificador_327LG : DALAbstracta_327LG, IDALDigitoVerificador_327LG
     {
 
 
@@ -24,7 +24,7 @@ namespace DAL_327LG
             return $"SELECT * FROM dbo.[{tabla}]";
         }
 
-        public BEDigitoVerificador_327LG Calcular(Transaccion_327LG tx, string tabla)
+        public BEDigitoVerificador_327LG Calcular(ITransaccion_327LG tx, string tabla)
         {
             // Acumular ambos controles sobre las mismas filas, sin copiar la tabla en memoria.
             using var cmd = tx.Comando(Consulta(tabla));
@@ -56,7 +56,7 @@ namespace DAL_327LG
         private static BigInteger Valor(string texto) =>
             BigInteger.Parse("00" + Encriptador_327LG.HashIntegridad(texto), NumberStyles.HexNumber);
 
-        public void GuardarDigitoVerificador_327LG(Transaccion_327LG tx, BEDigitoVerificador_327LG dv)
+        public void GuardarDigitoVerificador_327LG(ITransaccion_327LG tx, BEDigitoVerificador_327LG dv)
         {
             using var cmd = tx.Comando("""
                 UPDATE DigitoVerificador_327LG
@@ -70,7 +70,7 @@ namespace DAL_327LG
                 throw new InvalidOperationException($"Falta el control de integridad de {dv.NombreTabla_327LG}.");
         }
 
-        public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG(Transaccion_327LG tx)
+        public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG(ITransaccion_327LG tx)
         {
             using var cmd = tx.Comando("""
                 SELECT NombreTabla_327LG, DigitoHorizontal_327LG, DigitoVertical_327LG

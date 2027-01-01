@@ -4,17 +4,18 @@ using Services_327LG.Singleton_327LG;
 
 namespace BLL_327LG;
 
-public class BLLRecepcion_327LG
+public class BLLRecepcion_327LG(
+    IDALRecepcion_327LG recepciones,
+    IDALOrdenCompra_327LG ordenes,
+    BLLEvento_327LG eventos,
+    BLLDigitoVerificador_327LG integridad,
+    ISesion sesion,
+    ITransacciones transacciones) : IBLLRecepcion_327LG
 {
-    private readonly DALRecepcion_327LG recepciones = new();
-    private readonly DALOrdenCompra_327LG ordenes = new();
-    private readonly BLLEvento_327LG eventos = new();
-    private readonly BLLDigitoVerificador_327LG integridad = new();
-
     public List<SaldoRecepcion> ConsultarSaldos(string numero)
     {
         var saldos = new List<SaldoRecepcion>();
-        Transaccion_327LG.Ejecutar(tx => saldos.AddRange(recepciones.ConsultarSaldos(tx, numero)));
+        transacciones.Ejecutar(tx => saldos.AddRange(recepciones.ConsultarSaldos(tx, numero)));
         return saldos;
     }
 
@@ -41,8 +42,8 @@ public class BLLRecepcion_327LG
 
     public void RegistrarRecepcion_327LG(BERecepcion_327LG recepcion)
     {
-        var operador = SessionManager_327LG.Instancia.Usuario.dni_327LG;
-        Transaccion_327LG.Ejecutar(tx =>
+        var operador = sesion.Usuario.dni_327LG;
+        transacciones.Ejecutar(tx =>
         {
             recepciones.ReservarOrden(tx, recepcion.NumeroOrden);
             var saldos = recepciones.ConsultarSaldos(tx, recepcion.NumeroOrden);

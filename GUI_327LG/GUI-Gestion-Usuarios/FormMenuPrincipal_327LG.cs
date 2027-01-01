@@ -10,7 +10,6 @@ namespace GUI_327LG;
 
 public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
 {
-    private readonly LanguageManager_327LG idiomas = LanguageManager_327LG.Instance_327LG;
     private List<BEPrestamo_327LG> prestamos = [];
     private List<BELibro_327LG> libros = [];
     private List<BEEjemplar_327LG> ejemplares = [];
@@ -18,8 +17,27 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
     private bool english => idiomas.Idioma_327LG == "english";
     private string T(string es, string en) => english ? en : es;
 
-    public FormMenuPrincipal_327LG()
+    private readonly LanguageManager_327LG idiomas;
+    private readonly ISesion sesion;
+    private readonly BLLPerfil_327LG perfiles;
+    private readonly IBLLPrestamo_327LG servicioPrestamos;
+    private readonly BLLLibro_327LG catalogo;
+    private readonly BLLEjemplar_327LG inventario;
+
+    public FormMenuPrincipal_327LG(
+        LanguageManager_327LG idiomas,
+        ISesion sesion,
+        BLLPerfil_327LG perfiles,
+        IBLLPrestamo_327LG servicioPrestamos,
+        BLLLibro_327LG catalogo,
+        BLLEjemplar_327LG inventario)
     {
+        this.idiomas = idiomas;
+        this.sesion = sesion;
+        this.perfiles = perfiles;
+        this.servicioPrestamos = servicioPrestamos;
+        this.catalogo = catalogo;
+        this.inventario = inventario;
         InitializeComponent();
         pic.Visible = lblBienvenido.Visible = false;
         FormBorderStyle = FormBorderStyle.None;
@@ -34,14 +52,14 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
 
     public void Actualizar_327LG()
     {
-        var usuario = SessionManager_327LG.Instancia.UsuarioActual;
-        mostrarDatos = usuario != null && new BLLPerfil_327LG().FamiliaContienePermiso_327LG(
+        var usuario = sesion.UsuarioActual;
+        mostrarDatos = usuario != null && perfiles.FamiliaContienePermiso_327LG(
             usuario.rol_327LG, new BEPermiso_327LG(4, "Prestamos"));
         if (mostrarDatos)
         {
-            prestamos = new BLLPrestamo_327LG().ObtenerPrestamos_327LG(null);
-            libros = new BLLLibro_327LG().ObtenerLibros_327LG();
-            ejemplares = new BLLEjemplar_327LG().ObtenerTodosEjemplares();
+            prestamos = servicioPrestamos.ObtenerPrestamos_327LG(null);
+            libros = catalogo.ObtenerLibros_327LG();
+            ejemplares = inventario.ObtenerTodosEjemplares();
         }
         else
         {
@@ -108,7 +126,7 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
 
         if (!mostrarDatos)
         {
-            bool accedio = SessionManager_327LG.Instancia.IsLoggedIn_327LG();
+            bool accedio = sesion.IsLoggedIn_327LG();
             Texto(accedio ? T("Sesión iniciada", "Signed in") : T("Bienvenido a Book&Go", "Welcome to Book&Go"),
                 48, 215, 1080, 32, tinta, true);
             Texto(accedio ? T("Usá el menú para acceder a tus funciones.", "Use the menu to access your features.") :

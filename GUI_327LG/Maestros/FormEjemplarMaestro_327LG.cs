@@ -1,3 +1,4 @@
+using Services_327LG.Observer_327LG;
 using BE_327LG;
 using BLL_327LG;
 using System;
@@ -14,13 +15,19 @@ namespace GUI_327LG.Maestros
 {
     public partial class FormEjemplarMaestro_327LG : Form
     {
-        BLLLibro_327LG bllLibro_327LG;
-        BLLEjemplar_327LG bllEjemplar_327;
-        public FormEjemplarMaestro_327LG()
+        private readonly BLLLibro_327LG bllLibro_327LG;
+        private readonly BLLEjemplar_327LG bllEjemplar_327;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormEjemplarMaestro_327LG(
+            BLLLibro_327LG bllLibro_327LG,
+            BLLEjemplar_327LG bllEjemplar_327,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllLibro_327LG = bllLibro_327LG;
+            this.bllEjemplar_327 = bllEjemplar_327;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            bllLibro_327LG = new BLLLibro_327LG();
-            bllEjemplar_327 = new BLLEjemplar_327LG();
             dgvLibros.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvLibros.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvLibros.MultiSelect = false;
@@ -39,7 +46,7 @@ namespace GUI_327LG.Maestros
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace DAL_327LG
 {
-    public class DALEvento_327LG : DALAbstracta_327LG
+    public class DALEvento_327LG : DALAbstracta_327LG, IDALEvento_327LG
     {
 
         public List<string> ObtenerLogins()
@@ -62,7 +62,7 @@ namespace DAL_327LG
             return eventos;
         }
 
-        public void RegistrarEvento_327LG(Transaccion_327LG tx, Evento_327LG evento)
+        public void RegistrarEvento_327LG(ITransaccion_327LG tx, Evento_327LG evento)
         {
             // Reservar la numeración diaria hasta que termine la operación que se audita.
             using var ultimo = tx.Comando("""

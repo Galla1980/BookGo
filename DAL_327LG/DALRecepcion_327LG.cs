@@ -2,9 +2,9 @@ using BE_327LG;
 
 namespace DAL_327LG;
 
-public class DALRecepcion_327LG : DALAbstracta_327LG
+public class DALRecepcion_327LG : DALAbstracta_327LG, IDALRecepcion_327LG
 {
-    public void ReservarOrden(Transaccion_327LG tx, string numero)
+    public void ReservarOrden(ITransaccion_327LG tx, string numero)
     {
         // Serializar las entregas de una misma orden antes de volver a calcular su saldo.
         using var cmd = tx.Comando("""
@@ -16,7 +16,7 @@ public class DALRecepcion_327LG : DALAbstracta_327LG
             throw new OperacionRechazada("La orden no existe o ya se completó.", "The order is missing or already complete.");
     }
 
-    public List<SaldoRecepcion> ConsultarSaldos(Transaccion_327LG tx, string numero)
+    public List<SaldoRecepcion> ConsultarSaldos(ITransaccion_327LG tx, string numero)
     {
         using var cmd = tx.Comando("""
             SELECT d.ISBN_327LG, l.Titulo_327LG, d.Cantidad_327LG, COALESCE(r.Recibida, 0)
@@ -39,7 +39,7 @@ public class DALRecepcion_327LG : DALAbstracta_327LG
         return lineas;
     }
 
-    public void RegistrarRecepcion_327LG(Transaccion_327LG tx, BERecepcion_327LG recepcion)
+    public void RegistrarRecepcion_327LG(ITransaccion_327LG tx, BERecepcion_327LG recepcion)
     {
         using var alta = tx.Comando("""
             INSERT Recepcion_327LG (Fecha_327LG, NroOrden_327LG)

@@ -3,10 +3,10 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL_327LG
 {
-    public class DALSolicitudCotizacion_327LG : DALAbstracta_327LG
+    public class DALSolicitudCotizacion_327LG : DALAbstracta_327LG, IDALSolicitudCotizacion_327LG
     {
 
-        public void GuardarSolicitudCotizacion_327LG(Transaccion_327LG tx, string cuit,
+        public void GuardarSolicitudCotizacion_327LG(ITransaccion_327LG tx, string cuit,
             IReadOnlyList<BELibro_327LG> libros, DateTime fecha)
         {
             string numero = NumeracionCompras.Siguiente(tx, fecha, solicitud: true);
@@ -42,7 +42,7 @@ namespace DAL_327LG
             }
         }
 
-        public void Cerrar(Transaccion_327LG tx, string numero, string cuit)
+        public void Cerrar(ITransaccion_327LG tx, string numero, string cuit)
         {
             using var cmd = tx.Comando("""
                 UPDATE SolicitudCotizacion_327LG SET Activo_327LG = 0

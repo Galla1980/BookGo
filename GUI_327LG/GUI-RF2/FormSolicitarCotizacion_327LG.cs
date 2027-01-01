@@ -15,25 +15,27 @@ namespace GUI_327LG.GUI_RF2
 {
     public partial class FormSolicitarCotizacion_327LG : Form, IObserverIdioma_327LG
     {
-        BLLDistribuidor_327LG bllDistribuidor_327LG = new BLLDistribuidor_327LG();
-        BLLLibro_327LG bllLibro_327LG = new BLLLibro_327LG();
-        BLLEjemplar_327LG bllEjemplar_327LG = new BLLEjemplar_327LG();
-        BLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG = new BLLSolicitudCotizacion_327LG();
-        LanguageManager_327LG LM_327LG;
-        public FormSolicitarCotizacion_327LG()
+        private readonly BLLDistribuidor_327LG bllDistribuidor_327LG;
+        private readonly BLLLibro_327LG bllLibro_327LG;
+        private readonly BLLEjemplar_327LG bllEjemplar_327LG;
+        private readonly IBLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormSolicitarCotizacion_327LG(
+            BLLDistribuidor_327LG bllDistribuidor_327LG,
+            BLLLibro_327LG bllLibro_327LG,
+            BLLEjemplar_327LG bllEjemplar_327LG,
+            IBLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllDistribuidor_327LG = bllDistribuidor_327LG;
+            this.bllLibro_327LG = bllLibro_327LG;
+            this.bllEjemplar_327LG = bllEjemplar_327LG;
+            this.bllSolicitudCotizacion_327LG = bllSolicitudCotizacion_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            dgvDistribuidores.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvDistribuidores.MultiSelect = false;
-            dgvLibros.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvLibros.MultiSelect = false;
-            dgvDistribuidores.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvDistribuidores.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvDistribuidores.RowHeadersVisible = false;
-            dgvLibros.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvLibros.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvLibros.RowHeadersVisible = false;
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
+            dgvDistribuidores.ConfigurarSeleccion();
+            dgvLibros.ConfigurarSeleccion();
             LM_327LG.AgregarObservador_327LG(this);
         }
 
@@ -140,7 +142,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -158,7 +160,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -179,7 +181,7 @@ namespace GUI_327LG.GUI_RF2
             catch (Exception ex)
             {
 
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
 
             }
         }
@@ -193,7 +195,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         private void btnAgregarDistribuidor_Click(object sender, EventArgs e)
@@ -210,7 +212,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         private void btnQuitarDistribuidor_Click(object sender, EventArgs e)
@@ -223,7 +225,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -308,7 +310,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
     }

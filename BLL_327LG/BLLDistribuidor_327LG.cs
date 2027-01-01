@@ -4,21 +4,16 @@ using Services_327LG.Singleton_327LG;
 
 namespace BLL_327LG
 {
-    public class BLLDistribuidor_327LG
+    public class BLLDistribuidor_327LG(
+        DALDistribuidor_327LG dalDistribuidor,
+        BLLDigitoVerificador_327LG bllDigitoVerificador_327LG,
+        BLLEvento_327LG bllEvento,
+        ISesion sesion)
     {
-        private readonly DALDistribuidor_327LG dalDistribuidor;
-        private readonly BLLDigitoVerificador_327LG bllDigitoVerificador_327LG = new BLLDigitoVerificador_327LG();
-        private readonly BLLEvento_327LG bllEvento;
-        public BLLDistribuidor_327LG()
-        {
-            dalDistribuidor = new DALDistribuidor_327LG();
-            bllEvento = new BLLEvento_327LG();
-        }
-
         public void RegistrarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
         {
             dalDistribuidor.RegistrarDistribuidor_327LG(distribuidor);
-            bllEvento.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de stock", "Registro de distribuidor", 5);
+            bllEvento.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de stock", "Registro de distribuidor", 5);
             bllDigitoVerificador_327LG.GuardarDigitoVerificador_327LG(new BEDigitoVerificador_327LG("Distribuidor_327LG"));
 
         }
@@ -31,7 +26,7 @@ namespace BLL_327LG
         public void ModificarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
         {
             dalDistribuidor.ModificarDistribuidor_327LG(distribuidor);
-            bllEvento.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de stock", "Modificación de distribuidor", 4);
+            bllEvento.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de stock", "Modificación de distribuidor", 4);
             bllDigitoVerificador_327LG.GuardarDigitoVerificador_327LG(new BEDigitoVerificador_327LG("Distribuidor_327LG"));
 
         }
@@ -39,7 +34,7 @@ namespace BLL_327LG
         public void EliminarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
         {
             dalDistribuidor.EliminarDistribuidor_327LG(distribuidor);
-            bllEvento.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de stock", "Eliminacion de distribuidor", 3);
+            bllEvento.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de stock", "Eliminacion de distribuidor", 3);
             bllDigitoVerificador_327LG.GuardarDigitoVerificador_327LG(new BEDigitoVerificador_327LG("Distribuidor_327LG"));
 
         }

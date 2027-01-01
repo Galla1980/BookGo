@@ -7,26 +7,24 @@ namespace GUI_327LG.GUI_RF2
 {
     public partial class FormGenerarOrdenCompra_327LG : Form, IObserverIdioma_327LG
     {
-        BLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG = new BLLSolicitudCotizacion_327LG();
-        BLLOrdenCompra_327LG bllOrdenCompra_327LG = new BLLOrdenCompra_327LG();
-        LanguageManager_327LG LM_327LG;
         private Dictionary<string, BESolicitudCotizacion_327LG> pendientes = new();
-        public FormGenerarOrdenCompra_327LG()
+        private readonly IBLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG;
+        private readonly IBLLOrdenCompra_327LG bllOrdenCompra_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormGenerarOrdenCompra_327LG(
+            IBLLSolicitudCotizacion_327LG bllSolicitudCotizacion_327LG,
+            IBLLOrdenCompra_327LG bllOrdenCompra_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllSolicitudCotizacion_327LG = bllSolicitudCotizacion_327LG;
+            this.bllOrdenCompra_327LG = bllOrdenCompra_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            dgvSolicitudes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvSolicitudes.MultiSelect = false;
-            dgvLibros.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvLibros.MultiSelect = false;
-            dgvSolicitudes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvSolicitudes.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvSolicitudes.RowHeadersVisible = false;
-            dgvLibros.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvLibros.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvLibros.RowHeadersVisible = false;
+            dgvSolicitudes.ConfigurarSeleccion();
+            dgvLibros.ConfigurarSeleccion();
             dgvLibros.Columns[6].DefaultCellStyle.Format = "C2";
             dgvLibros.Columns[7].DefaultCellStyle.Format = "C2";
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
         }
 
@@ -132,7 +130,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -155,7 +153,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -188,7 +186,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -216,7 +214,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -265,7 +263,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

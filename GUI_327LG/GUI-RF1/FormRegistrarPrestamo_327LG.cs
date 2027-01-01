@@ -18,23 +18,30 @@ namespace GUI_327LG.GUIRF1
 {
     public partial class FormRegistrarPrestamo_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG;
 
-        BLLCliente_327LG bllCliente_327LG;
-        BLLPrestamo_327LG bllPrestamo_327LG;
 
         BECliente_327LG? clienteSeleccionado;
         BEEjemplar_327LG? ejemplarPrestamo;
-        public FormRegistrarPrestamo_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLCliente_327LG bllCliente_327LG;
+        private readonly IBLLPrestamo_327LG bllPrestamo_327LG;
+        private readonly FabricaFormularios ventanas;
+
+        public FormRegistrarPrestamo_327LG(
+            LanguageManager_327LG LM_327LG,
+            BLLCliente_327LG bllCliente_327LG,
+            IBLLPrestamo_327LG bllPrestamo_327LG,
+            FabricaFormularios ventanas)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllCliente_327LG = bllCliente_327LG;
+            this.bllPrestamo_327LG = bllPrestamo_327LG;
+            this.ventanas = ventanas;
             InitializeComponent();
-            bllCliente_327LG = new BLLCliente_327LG();
-            bllPrestamo_327LG = new BLLPrestamo_327LG();
 
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvClientes.MultiSelect = false;
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             HabilitarLibroSeleccionado_327LG(false);
 
@@ -62,7 +69,7 @@ namespace GUI_327LG.GUIRF1
         }
         private void btnSeleccionarLibro_Click(object sender, EventArgs e)
         {
-            using (FormSeleccionarLibro_327LG formSeleccionarLibro_327LG = new FormSeleccionarLibro_327LG())
+            using (FormSeleccionarLibro_327LG formSeleccionarLibro_327LG = ventanas.Crear<FormSeleccionarLibro_327LG>())
             {
                 if (formSeleccionarLibro_327LG.ShowDialog() == DialogResult.OK &&
                     formSeleccionarLibro_327LG.libroSeleccionado_327LG != null)
@@ -114,7 +121,7 @@ namespace GUI_327LG.GUIRF1
 
         private void btnRegistrarCliente_Click(object sender, EventArgs e)
         {
-            using (FormRegistrarCliente_327LG formRegistrarCliente_327LG = new FormRegistrarCliente_327LG())
+            using (FormRegistrarCliente_327LG formRegistrarCliente_327LG = ventanas.Crear<FormRegistrarCliente_327LG>())
             {
                 formRegistrarCliente_327LG.ShowDialog();
                 CargarGrillaClientes_327LG();
@@ -172,7 +179,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -202,7 +209,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

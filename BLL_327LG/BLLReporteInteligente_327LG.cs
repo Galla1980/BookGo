@@ -8,15 +8,10 @@ using System.Threading.Tasks;
 
 namespace BLL_327LG
 {
-    public class BLLReporteInteligente_327LG
+    public class BLLReporteInteligente_327LG(
+        DALReporteInteligente dalReporteInteligente,
+        TimeProvider reloj)
     {
-        private readonly DALReporteInteligente dalReporteInteligente;
-
-        public BLLReporteInteligente_327LG()
-        {
-            dalReporteInteligente = new DALReporteInteligente();
-        }
-
         public List<(string Titulo, int Cantidad)> ObtenerRankingLibros_327LG()
         {
             return dalReporteInteligente.ObtenerRankingLibros_327LG();
@@ -37,7 +32,7 @@ namespace BLL_327LG
         {
             var serieCompleta = new List<(string Periodo, int TotalPrestamos)>();
 
-            DateTime hoy = DateTime.Now;
+            DateTime hoy = reloj.GetLocalNow().LocalDateTime;
             int añoActual = hoy.Year;
 
 

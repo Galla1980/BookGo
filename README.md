@@ -70,6 +70,12 @@ La GUI consulta la situación del lector antes de pedir confirmación. La BLL vu
 
 Al seleccionar una cotización o un evento, la GUI reutiliza los datos de la consulta inicial. Antes de confirmar una compra, la BLL vuelve a validar el estado de la solicitud con la DAL. La [gestión de errores](GUI_327LG/Errores.cs) distingue las reglas de negocio de los fallos técnicos y evita mostrar detalles internos al operador.
 
+### Inyección de dependencias
+
+[Program.cs](GUI_327LG/Program.cs) configura el contenedor de .NET. La [BLL](BLL_327LG/DependenciasBLL.cs) incorpora los [registros de la DAL](DAL_327LG/DependenciasDAL.cs), de modo que la GUI sigue sin referenciar la capa de datos. Cada aplicación comparte una sesión y un idioma. La [fábrica de formularios](GUI_327LG/FabricaFormularios.cs) crea las ventanas cuando se necesitan.
+
+Por ejemplo, [la orden de compra](BLL_327LG/BLLOrdenCompra_327LG.cs) recibe por constructor los servicios para cerrar una solicitud y guardar la orden. Una [prueba aislada](Negocio.Tests/DependenciasTests.cs) sustituye la base por objetos de prueba para comprobar qué sucede si la solicitud ya está cerrada. Otra [prueba con SQL Server](Demo/PruebasCompras.cs) comprueba la reversión real ante un fallo de la bitácora.
+
 ## Calidad y seguridad
 
 - [Integración continua](.github/workflows/ci.yml) con compilación en Windows, pruebas unitarias, recorridos contra LocalDB y carga de formularios en español e inglés.

@@ -7,17 +7,20 @@ namespace BLL_327LG;
 public enum SituacionLector { Habilitado, PrestamoActivo, LimiteDeSanciones }
 public enum MotivoSancion { Demora, Daño, Extravío }
 
-public class BLLPrestamo_327LG
+public class BLLPrestamo_327LG(
+    IDALPrestamo_327LG prestamos,
+    IDALFactura_327LG facturas,
+    IDALSancion_327LG sanciones,
+    BLLEvento_327LG eventos,
+    BLLDigitoVerificador_327LG integridad,
+    ISesion sesion,
+    ITransacciones transacciones,
+    TimeProvider reloj) : IBLLPrestamo_327LG
 {
     public const decimal ImporteSeña = 1500m;
     private const int LimiteSanciones = 3;
     private const int PlazoDias = 30;
     private const string Modulo = "Préstamos y devoluciones";
-    private readonly DALPrestamo_327LG prestamos = new();
-    private readonly DALFactura_327LG facturas = new();
-    private readonly DALSancion_327LG sanciones = new();
-    private readonly BLLEvento_327LG eventos = new();
-    private readonly BLLDigitoVerificador_327LG integridad = new();
 
     public List<BEPrestamo_327LG> ObtenerPrestamos_327LG(string? dni) =>
         prestamos.ObtenerPrestamos_327LG(dni);
@@ -37,12 +40,12 @@ public class BLLPrestamo_327LG
 
     public void RegistrarPrestamo_327LG(BECliente_327LG cliente, BEEjemplar_327LG ejemplar)
     {
-        var operador = SessionManager_327LG.Instancia.Usuario.dni_327LG;
-        var ahora = DateTime.Now;
+        var operador = sesion.Usuario.dni_327LG;
+        var ahora = reloj.GetLocalNow().LocalDateTime;
         var prestamo = new BEPrestamo_327LG(ejemplar, cliente, ahora.AddDays(PlazoDias), null, true);
         var factura = new BEFactura_327LG(ahora, cliente, ImporteSeña, ejemplar.libro_327LG);
 
-        Transaccion_327LG.Ejecutar(tx =>
+        transacciones.Ejecutar(tx =>
         {
             if (sanciones.Contar(tx, cliente.DNI_327LG) >= LimiteSanciones)
                 throw new OperacionRechazada("El cliente alcanzó el límite de sanciones.", "The customer has reached the penalty limit.");
@@ -82,8 +85,8 @@ public class BLLPrestamo_327LG
     public void RegistrarDevolucion_327LG(BEPrestamo_327LG prestamo, Estado_327LG estado,
         IReadOnlyDictionary<MotivoSancion, string>? confirmadas = null)
     {
-        var operador = SessionManager_327LG.Instancia.Usuario.dni_327LG;
-        var fecha = DateTime.Today;
+        var operador = sesion.Usuario.dni_327LG;
+        var fecha = reloj.GetLocalNow().Date;
         var motivos = EvaluarDevolucion(prestamo, estado, fecha);
         var pendientes = new List<BESancion_327LG>();
         if (confirmadas != null)
@@ -96,7 +99,7 @@ public class BLLPrestamo_327LG
             }
         }
 
-        Transaccion_327LG.Ejecutar(tx =>
+        transacciones.Ejecutar(tx =>
         {
             prestamos.ActualizarPrestamo_327LG(tx, prestamo, estado, fecha);
             foreach (var sancion in pendientes)

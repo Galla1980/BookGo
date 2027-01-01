@@ -1,31 +1,38 @@
 using BE_327LG;
 using BLL_327LG;
-using Microsoft.Win32;
 using Services_327LG;
 using Services_327LG.Composite_327LG;
 using Services_327LG.Observer_327LG;
 using Services_327LG.Singleton_327LG;
 using System.Data;
-using System.Text.RegularExpressions;
 
 namespace GUI_327LG
 {
     public partial class FormGestionUsuarios_327LG : Form, IObserverIdioma_327LG
     {
-        BLLUsuario_327LG bllUsuario_327LG;
-        BLLPerfil_327LG bllPerfil_327LG;
-        LanguageManager_327LG LM_327LG;
         string modo = "Modo Consulta";
-        public FormGestionUsuarios_327LG()
+        private readonly BLLUsuario_327LG bllUsuario_327LG;
+        private readonly BLLPerfil_327LG bllPerfil_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly ISesion sesion;
+
+        public FormGestionUsuarios_327LG(
+            BLLUsuario_327LG bllUsuario_327LG,
+            BLLPerfil_327LG bllPerfil_327LG,
+            LanguageManager_327LG LM_327LG,
+            ISesion sesion)
         {
+            this.bllUsuario_327LG = bllUsuario_327LG;
+            this.bllPerfil_327LG = bllPerfil_327LG;
+            this.LM_327LG = LM_327LG;
+            this.sesion = sesion;
             InitializeComponent();
 
-            bllUsuario_327LG = new BLLUsuario_327LG();
-            bllPerfil_327LG = new BLLPerfil_327LG();
 
+            dgvUsuarios.ReadOnly = true;
+            dgvUsuarios.AllowUserToAddRows = false;
             dgvUsuarios.MultiSelect = false;
             dgvUsuarios.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             LM_327LG.CargarFormulario_327LG("FormGestionUsuarios_327LG");
             Actualizar_327LG();
@@ -39,48 +46,34 @@ namespace GUI_327LG
         {
             CargarGrillaUsuarios_327LG();
         }
+        private Dictionary<string, Usuario_327LG> usuariosPorDni = new();
+
         private void CargarGrillaUsuarios_327LG()
         {
             LM_327LG.CargarFormulario_327LG("FormGestionUsuarios_327LG");
-            List<Usuario_327LG> listaUsuarios = bllUsuario_327LG.ObtenerUsuarios_327LG();
+            var (listaUsuarios, perfiles) = bllUsuario_327LG.ConsultarAdministracion();
+            usuariosPorDni = listaUsuarios.ToDictionary(u => u.dni_327LG);
             dgvUsuarios.DataSource = null;
-            if (rdoActivos.Checked)
-            {
-                var linq = from x in listaUsuarios
-                           where x.activo_327LG == true
-                           select new
-                           {
-                               DNI = x.dni_327LG,
-                               Apellido = x.apellido_327LG,
-                               Nombre = x.nombre_327LG,
-                               Username = x.userName_327LG,
-                               Rol = x.rol_327LG,
-                               Email = x.email_327LG
-                           };
-                dgvUsuarios.DataSource = linq.ToList();
-            }
-            else
-            {
-                var linq = from x in listaUsuarios
-                           select new
-                           {
-                               DNI = x.dni_327LG,
-                               Apellido = x.apellido_327LG,
-                               Nombre = x.nombre_327LG,
-                               Username = x.userName_327LG,
-                               Rol = x.rol_327LG,
-                               Email = x.email_327LG
-                           };
-                dgvUsuarios.DataSource = linq.ToList();
-            }
+            dgvUsuarios.DataSource = listaUsuarios
+                .Where(u => !rdoActivos.Checked || u.activo_327LG)
+                .Select(u => new
+                {
+                    DNI = u.dni_327LG,
+                    Apellido = u.apellido_327LG,
+                    Nombre = u.nombre_327LG,
+                    Username = u.userName_327LG,
+                    Rol = u.rol_327LG,
+                    Email = u.email_327LG
+                }).ToList();
+
             //Pinta los registros desactivados y bloqueados
             foreach (DataGridViewRow row in dgvUsuarios.Rows)
             {
                 string dni = row.Cells[0].Identificador();
-                var usuario = listaUsuarios.FirstOrDefault(x => x.dni_327LG == dni);
-                if (usuario != null && usuario.bloqueado_327LG)
+                var usuario = usuariosPorDni[dni];
+                if (usuario.bloqueado_327LG)
                     row.DefaultCellStyle.BackColor = Color.Red;
-                else if (usuario?.activo_327LG == false)
+                else if (!usuario.activo_327LG)
                     row.DefaultCellStyle.BackColor = Color.Gray;
             }
 
@@ -93,7 +86,7 @@ namespace GUI_327LG
                 dgvUsuarios.ClearSelection();
 
             cmbRol.Items.Clear();
-            foreach (var item in bllPerfil_327LG.ObtenerPerfiles_327LG())
+            foreach (var item in perfiles)
             {
                 cmbRol.Items.Add(item.Nombre_327LG);
             }
@@ -163,7 +156,8 @@ namespace GUI_327LG
         private void LlenarCamposTlp_327LG()
         {
             txtDNI.Text = dgvUsuarios.SelectedRows[0].Cells[0].Texto();
-            Usuario_327LG user = bllUsuario_327LG.ConsultaIndividual_327LG(txtDNI.Text);
+            var user = usuariosPorDni[txtDNI.Text];
+            cmbRol.SelectedItem = user.rol_327LG.Nombre_327LG;
             txtApellido.Text = user.apellido_327LG;
             txtNombre.Text = user.nombre_327LG;
             txtEmail.Text = user.email_327LG;
@@ -213,10 +207,7 @@ namespace GUI_327LG
                         BEPerfil_327LG rol_327LG = bllPerfil_327LG.ObtenerPerfiles_327LG().FirstOrDefault(x => x.Nombre_327LG == cmbRol.Text)
                             ?? throw new OperacionRechazada("Seleccioná un perfil válido.", "Select a valid profile.");
 
-                        if (!Regex.IsMatch(dni_327LG, @"^\d{8}$")) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_no_valido"));
-                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.dni_327LG.Equals(dni_327LG))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.dni_en_uso"));
-                        ValidarEntradasUsuario_327LG(dni_327LG, apellido_327LG, nombre_327LG, email_327LG);
-                        if (bllUsuario_327LG.ObtenerUsuarios_327LG().Any(x => x.email_327LG.Equals(email_327LG, StringComparison.OrdinalIgnoreCase))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.email_en_uso"));
+                        BLLUsuario_327LG.ValidarDatos(dni_327LG, apellido_327LG, nombre_327LG, email_327LG);
                         string? inicial = PrepararClaveInicial();
                         if (inicial is null) return;
                         bllUsuario_327LG.AgregarUsuario_327LG(new Usuario_327LG(dni_327LG, apellido_327LG, nombre_327LG, username_327LG, string.Empty, rol_327LG, email_327LG, false, true, 0, "spanish"), inicial);
@@ -240,9 +231,9 @@ namespace GUI_327LG
 
                     case "Modo Modificar":
                         if (dgvUsuarios.SelectedRows.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccion_usuario_modificar"));
-                        ValidarEntradasUsuario_327LG(txtDNI.Text, txtApellido.Text, txtNombre.Text, txtEmail.Text);
+                        BLLUsuario_327LG.ValidarDatos(txtDNI.Text, txtApellido.Text, txtNombre.Text, txtEmail.Text);
                         Usuario_327LG user = bllUsuario_327LG.ConsultaIndividual_327LG(txtDNI.Text);
-                        if (SessionManager_327LG.Instancia.Usuario.dni_327LG == user.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.mismo_usuario"));
+                        if (sesion.Usuario.dni_327LG == user.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.mismo_usuario"));
                         user.nombre_327LG = txtNombre.Text;
                         user.apellido_327LG = txtApellido.Text;
                         user.email_327LG = txtEmail.Text;
@@ -265,7 +256,7 @@ namespace GUI_327LG
                         if (dgvUsuarios.SelectedRows.Count <= 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccion_usuario_desactivar"));
                         string dniActDes_327LG = dgvUsuarios.SelectedRows[0].Cells[0].Identificador();
                         //si el usuario es el mismo que el que inicio sesion no se puede desactivar
-                        if (dniActDes_327LG == SessionManager_327LG.Instancia.Usuario.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.usuario_desactivar_no_valido"));
+                        if (dniActDes_327LG == sesion.Usuario.dni_327LG) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.usuario_desactivar_no_valido"));
                         if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.desactivar_activar.mensaje"), LM_327LG.ObtenerString("messagebox.desactivar_activar.titulo"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                         {
                             bllUsuario_327LG.ActualizarActivo_327LG(bllUsuario_327LG.ConsultaIndividual_327LG(dniActDes_327LG));
@@ -278,16 +269,8 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
-        }
-
-        private void ValidarEntradasUsuario_327LG(string dni_327LG, string apellido_327LG, string nombre_327LG, string email_327LG)
-        {
-            if (dni_327LG == string.Empty || apellido_327LG == string.Empty || nombre_327LG == string.Empty || email_327LG == string.Empty || cmbRol.Text == string.Empty)
-                throw new OperacionRechazada(LM_327LG.ObtenerString("exception.campos_vacios"));
-            if (nombre_327LG.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_con_numeros"));
-            if (apellido_327LG.Any(char.IsDigit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.apellido_con_numeros"));
         }
 
         private void btnCancelar_Click_327LG(object sender, EventArgs e)
@@ -328,7 +311,7 @@ namespace GUI_327LG
 
         private void dgvUsuarios_SelectionChanged_327LG(object sender, EventArgs e)
         {
-            if (dgvUsuarios.SelectedRows.Count > 0 && (txtMensaje.Text == "Modo Modificar"))
+            if (dgvUsuarios.SelectedRows.Count > 0 && (modo == "Modo Modificar"))
             {
                 LlenarCamposTlp_327LG();
             }

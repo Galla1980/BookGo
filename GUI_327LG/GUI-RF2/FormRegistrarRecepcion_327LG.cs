@@ -7,23 +7,21 @@ namespace GUI_327LG.GUI_RF2
 {
     public partial class FormRegistrarRecepcion_327LG : Form, IObserverIdioma_327LG
     {
-        BLLOrdenCompra_327LG bllOrdenCompra_327LG = new BLLOrdenCompra_327LG();
-        BLLRecepcion_327LG bllRecepcion_327LG = new BLLRecepcion_327LG();
-        BLLEjemplar_327LG bllEjemplar_327LG = new BLLEjemplar_327LG();
-        LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
-        public FormRegistrarRecepcion_327LG()
+        private readonly IBLLOrdenCompra_327LG bllOrdenCompra_327LG;
+        private readonly IBLLRecepcion_327LG bllRecepcion_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormRegistrarRecepcion_327LG(
+            IBLLOrdenCompra_327LG bllOrdenCompra_327LG,
+            IBLLRecepcion_327LG bllRecepcion_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllOrdenCompra_327LG = bllOrdenCompra_327LG;
+            this.bllRecepcion_327LG = bllRecepcion_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            dgvOrdenesCompra.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrdenesCompra.MultiSelect = false;
-            dgvOrdenesCompra.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvOrdenesCompra.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvOrdenesCompra.RowHeadersVisible = false;
-            dgvLibros.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvLibros.MultiSelect = false;
-            dgvLibros.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvLibros.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvLibros.RowHeadersVisible = false;
+            dgvOrdenesCompra.ConfigurarSeleccion();
+            dgvLibros.ConfigurarSeleccion();
             LM_327LG.AgregarObservador_327LG(this);
 
         }
@@ -107,7 +105,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
 
             }
 
@@ -133,7 +131,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -163,7 +161,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         public void Actualizar_327LG()

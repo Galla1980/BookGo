@@ -12,48 +12,65 @@ namespace DAL_327LG
 {
     public class DALUsuario_327LG : DALAbstracta_327LG
     {
+        private const string Columnas = """
+            SELECT DNI_327LG, Apellido_327LG, Nombre_327LG, Username_327LG, Rol_327LG, Email_327LG,
+                   Bloqueado_327LG, Activo_327LG, Intento_327LG, IdiomaPref_327LG
+            """;
 
+        private static Usuario_327LG Leer(SqlDataReader fila, string hash = "") =>
+            new(fila.GetString(0), fila.GetString(1), fila.GetString(2), fila.GetString(3), hash,
+                new BEPerfil_327LG(fila.GetInt32(4)), fila.GetString(5), fila.GetBoolean(6),
+                fila.GetBoolean(7), fila.GetInt32(8), fila.GetString(9));
+
+        public Usuario_327LG? BuscarParaIngreso(string usuario)
+        {
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = new SqlCommand(Columnas +
+                ", Password_327LG FROM Usuario_327LG WHERE Username_327LG = @usuario", con);
+            cmd.Parameters.AddWithValue("@usuario", usuario);
+            con.Open();
+            using var fila = cmd.ExecuteReader();
+            // La intercalación de la demo ignora mayúsculas. El ingreso requiere coincidencia exacta.
+            return fila.Read() && fila.GetString(3).Equals(usuario, StringComparison.Ordinal)
+                ? Leer(fila, fila.GetString(10)) : null;
+        }
 
         public Usuario_327LG? ConsultaIndividual_327LG(string dni)
         {
-            Usuario_327LG? user = null;
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("SELECT * FROM Usuario_327LG WHERE DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", dni);
-                con_327LG.Open();
-                using (SqlDataReader dr_327LG = cmd_327LG.ExecuteReader())
-                {
-                    if (dr_327LG.Read())
-                    {
-                        user = new Usuario_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("dni_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("apellido_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("nombre_327LG")),
-                            dr_327LG.GetString(dr_327LG.GetOrdinal("userName_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("password_327LG")),new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG.GetString(dr_327LG.GetOrdinal("email_327LG")),
-                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG.GetString(dr_327LG.GetOrdinal("IdiomaPref_327LG")));
-                    }
-                }
-            }
-            return user;
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = new SqlCommand(Columnas + " FROM Usuario_327LG WHERE DNI_327LG = @dni", con);
+            cmd.Parameters.AddWithValue("@dni", dni);
+            con.Open();
+            using var fila = cmd.ExecuteReader();
+            return fila.Read() ? Leer(fila) : null;
         }
+
         public List<Usuario_327LG> ObtenerUsuarios_327LG()
         {
-            List<Usuario_327LG> listaUsuarios_327LG = new List<Usuario_327LG>();
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("SELECT * FROM Usuario_327LG",con_327LG);
-                con_327LG.Open();
-                using (SqlDataReader dr_327LG = cmd_327LG.ExecuteReader())
-                {
-                    while (dr_327LG.Read())
-                    {
-                        Usuario_327LG user = new Usuario_327LG(dr_327LG.GetString(dr_327LG.GetOrdinal("dni_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("apellido_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("nombre_327LG")),
-                            dr_327LG.GetString(dr_327LG.GetOrdinal("userName_327LG")), dr_327LG.GetString(dr_327LG.GetOrdinal("password_327LG")), new BEPerfil_327LG(Convert.ToInt32(dr_327LG["rol_327LG"])), dr_327LG.GetString(dr_327LG.GetOrdinal("email_327LG")),
-                            Convert.ToBoolean(dr_327LG["bloqueado_327LG"]), Convert.ToBoolean(dr_327LG["activo_327LG"]), Convert.ToInt32(dr_327LG["intento_327LG"]), dr_327LG.GetString(dr_327LG.GetOrdinal("IdiomaPref_327LG")));
-                        listaUsuarios_327LG.Add(user);
-                    }
-                }
-            }
-            return listaUsuarios_327LG;
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = new SqlCommand(Columnas + " FROM Usuario_327LG ORDER BY DNI_327LG", con);
+            con.Open();
+            using var filas = cmd.ExecuteReader();
+            var usuarios = new List<Usuario_327LG>();
+            while (filas.Read()) usuarios.Add(Leer(filas));
+            return usuarios;
         }
+
+        public (bool Dni, bool Email) ConsultarDuplicados(string dni, string email)
+        {
+            using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = new SqlCommand("""
+                SELECT CASE WHEN EXISTS (SELECT 1 FROM Usuario_327LG WHERE DNI_327LG = @dni) THEN 1 ELSE 0 END,
+                       CASE WHEN EXISTS (SELECT 1 FROM Usuario_327LG WHERE Email_327LG = @email) THEN 1 ELSE 0 END
+                """, con);
+            cmd.Parameters.AddWithValue("@dni", dni);
+            cmd.Parameters.AddWithValue("@email", email);
+            con.Open();
+            using var fila = cmd.ExecuteReader();
+            fila.Read();
+            return (fila.GetInt32(0) == 1, fila.GetInt32(1) == 1);
+        }
+
         public void ActualizarBloqueo_327LG(Usuario_327LG user)
         {
             using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))

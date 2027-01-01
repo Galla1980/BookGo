@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL_327LG
 {
-    public class DALPrestamo_327LG : DALAbstracta_327LG
+    public class DALPrestamo_327LG : DALAbstracta_327LG, IDALPrestamo_327LG
     {
 
         public (bool PrestamoActivo, int Sanciones) ConsultarSituacion(string dni)
@@ -21,7 +21,7 @@ namespace DAL_327LG
             return (fila.GetInt32(0) > 0, fila.GetInt32(1));
         }
 
-        public void GuardarPrestamo_327LG(Transaccion_327LG tx, BEPrestamo_327LG prestamo)
+        public void GuardarPrestamo_327LG(ITransaccion_327LG tx, BEPrestamo_327LG prestamo)
         {
             // Reservar el ejemplar dentro de la misma transacción que crea el préstamo.
             using var reservar = tx.Comando(@"
@@ -44,7 +44,7 @@ namespace DAL_327LG
                 throw new OperacionRechazada("Cliente inactivo o con un préstamo abierto.", "The customer is inactive or already has an open loan.");
         }
 
-        public void ActualizarPrestamo_327LG(Transaccion_327LG tx, BEPrestamo_327LG prestamo,
+        public void ActualizarPrestamo_327LG(ITransaccion_327LG tx, BEPrestamo_327LG prestamo,
             Estado_327LG estado, DateTime fecha)
         {
             using var ejemplar = tx.Comando(@"

@@ -16,23 +16,34 @@ namespace GUI_327LG
     public partial class FormMDI_327LG : Form, IObserverIdioma_327LG
     {
         private FormMenuPrincipal_327LG? menuPrincipal_327LG;
-        BLLDigitoVerificador_327LG bllDigitoVerificador_327LG;
-        BLLUsuario_327LG bllUsuario_327LG;
-        private LanguageManager_327LG LM_327LG;
-        BLLPerfil_327LG bllPerfil_327LG;
 
-        public FormMDI_327LG()
+        private readonly BLLDigitoVerificador_327LG bllDigitoVerificador_327LG;
+        private readonly BLLUsuario_327LG bllUsuario_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLPerfil_327LG bllPerfil_327LG;
+        private readonly ISesion sesion;
+        private readonly FabricaFormularios ventanas;
+
+        public FormMDI_327LG(
+            BLLDigitoVerificador_327LG bllDigitoVerificador_327LG,
+            BLLUsuario_327LG bllUsuario_327LG,
+            LanguageManager_327LG LM_327LG,
+            BLLPerfil_327LG bllPerfil_327LG,
+            ISesion sesion,
+            FabricaFormularios ventanas)
         {
+            this.bllDigitoVerificador_327LG = bllDigitoVerificador_327LG;
+            this.bllUsuario_327LG = bllUsuario_327LG;
+            this.LM_327LG = LM_327LG;
+            this.bllPerfil_327LG = bllPerfil_327LG;
+            this.sesion = sesion;
+            this.ventanas = ventanas;
             InitializeComponent();
             backUpRestoreToolStripMenuItem.Visible = false;
             ayudaItem.Visible = false;
             Text = "Book&Go | DEMO · Solo datos ficticios";
             mnsPestañas.BackColor = ColorTranslator.FromHtml("#EAEAEA");
             mnsPestañas.ForeColor = ColorTranslator.FromHtml("#055b6b");
-            bllUsuario_327LG = new BLLUsuario_327LG();
-            bllDigitoVerificador_327LG = new BLLDigitoVerificador_327LG();
-            bllPerfil_327LG = new BLLPerfil_327LG();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             LM_327LG.CambiarIdioma_327LG("spanish");
             Actualizar_327LG();
@@ -40,7 +51,7 @@ namespace GUI_327LG
 
         private void FormMDI_Load(object sender, EventArgs e)
         {
-            menuPrincipal_327LG = new FormMenuPrincipal_327LG();
+            menuPrincipal_327LG = ventanas.Crear<FormMenuPrincipal_327LG>();
             menuPrincipal_327LG.MdiParent = this;
             menuPrincipal_327LG.Dock = DockStyle.Fill;
             menuPrincipal_327LG.Show();
@@ -52,7 +63,7 @@ namespace GUI_327LG
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormMDI_327LG");
-                if (!SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_no_iniciada"));
+                if (!sesion.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_no_iniciada"));
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cierre_sesion"), LM_327LG.ObtenerString("messagebox.titulo.cierre_sesion"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Question) == DialogResult.Yes)
                 {
                     bllUsuario_327LG.CerrarSesion_327LG();
@@ -61,7 +72,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -145,7 +156,7 @@ namespace GUI_327LG
         public void ActualizarFormulario_327LG()
         {
 
-            if (SessionManager_327LG.Instancia.UsuarioActual is { } usuario)
+            if (sesion.UsuarioActual is { } usuario)
             {
                 CargarIdioma_327LG();
 
@@ -153,7 +164,7 @@ namespace GUI_327LG
                 {
                     if (bllPerfil_327LG.FamiliaContienePermiso_327LG(usuario.rol_327LG, new BEPermiso_327LG(2, "Admin")))
                     {
-                        using (FormRepararDigito_327LG form = new FormRepararDigito_327LG(this))
+                        using (FormRepararDigito_327LG form = ventanas.Crear<FormRepararDigito_327LG>(this))
                         {
                             form.ShowDialog();
                         }
@@ -238,7 +249,7 @@ namespace GUI_327LG
             AbrirFormulario_327LG<FormGestionUsuarios_327LG>();
         }
 
-        private void AbrirFormulario_327LG<T>() where T : Form, new()
+        private void AbrirFormulario_327LG<T>() where T : Form
         {
             var form = Application.OpenForms.OfType<T>().FirstOrDefault();
             if (form != null)
@@ -247,7 +258,7 @@ namespace GUI_327LG
             }
             else
             {
-                form = new T();
+                form = ventanas.Crear<T>();
                 form.MdiParent = this;
                 form.FormClosed += (_, _) =>
                 {
@@ -275,18 +286,18 @@ namespace GUI_327LG
         {
             if (tscmbIdioma.Text == "Español")
             {
-                LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
-                if (SessionManager_327LG.Instancia.IsLoggedIn_327LG())
+                LM_327LG.CambiarIdioma_327LG("spanish");
+                if (sesion.IsLoggedIn_327LG())
                 {
-                    SessionManager_327LG.Instancia.Usuario.IdiomaPref_327LG = "spanish";
+                    sesion.Usuario.IdiomaPref_327LG = "spanish";
                 }
             }
             else if (tscmbIdioma.Text == "English")
             {
-                LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("english");
-                if (SessionManager_327LG.Instancia.IsLoggedIn_327LG())
+                LM_327LG.CambiarIdioma_327LG("english");
+                if (sesion.IsLoggedIn_327LG())
                 {
-                    SessionManager_327LG.Instancia.Usuario.IdiomaPref_327LG = "english";
+                    sesion.Usuario.IdiomaPref_327LG = "english";
                 }
             }
             else
@@ -297,19 +308,19 @@ namespace GUI_327LG
         }
         public void CargarIdioma_327LG()
         {
-            if (!SessionManager_327LG.Instancia.IsLoggedIn_327LG())
+            if (!sesion.IsLoggedIn_327LG())
             {
                 tscmbIdioma.Text = "Español";
-                LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
+                LM_327LG.CambiarIdioma_327LG("spanish");
             }
-            else if (SessionManager_327LG.Instancia.Usuario.IdiomaPref_327LG == "spanish")
+            else if (sesion.Usuario.IdiomaPref_327LG == "spanish")
             {
-                LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("spanish");
+                LM_327LG.CambiarIdioma_327LG("spanish");
                 tscmbIdioma.Text = "Español";
             }
-            else if (SessionManager_327LG.Instancia.Usuario.IdiomaPref_327LG == "english")
+            else if (sesion.Usuario.IdiomaPref_327LG == "english")
             {
-                LanguageManager_327LG.Instance_327LG.CambiarIdioma_327LG("english");
+                LM_327LG.CambiarIdioma_327LG("english");
                 tscmbIdioma.Text = "English";
             }
         }
@@ -366,7 +377,7 @@ namespace GUI_327LG
 
         private void FormMDI_327LG_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (SessionManager_327LG.Instancia.IsLoggedIn_327LG()) bllUsuario_327LG.CerrarSesion_327LG();
+            if (sesion.IsLoggedIn_327LG()) bllUsuario_327LG.CerrarSesion_327LG();
         }
 
         private void registrarDistribuidorToolStripMenuItem_Click(object sender, EventArgs e)
@@ -457,9 +468,9 @@ namespace GUI_327LG
             AbrirAyudaPDF("Libros");
         }
 
-        private static void AbrirAyudaPDF(string pantalla)
+        private void AbrirAyudaPDF(string pantalla)
         {
-            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Manuales", $"{LanguageManager_327LG.Instance_327LG.Idioma_327LG}", $"{pantalla}.pdf");
+            string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Manuales", $"{LM_327LG.Idioma_327LG}", $"{pantalla}.pdf");
             try
             {
                 if (File.Exists(path))
@@ -473,7 +484,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

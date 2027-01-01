@@ -9,22 +9,16 @@ using System.Threading.Tasks;
 
 namespace BLL_327LG
 {
-    public class BLLEjemplar_327LG
+    public class BLLEjemplar_327LG(
+        DALEjemplar_327LG dalEjemplar_327LG,
+        BLLEvento_327LG bllEvento_327LG,
+        BLLDigitoVerificador_327LG bllDigitoVerificador_327LG,
+        ISesion sesion)
     {
-        DALEjemplar_327LG dalEjemplar_327LG;
-        BLLEvento_327LG bllEvento_327LG = new BLLEvento_327LG();
-        private readonly BLLDigitoVerificador_327LG bllDigitoVerificador_327LG = new BLLDigitoVerificador_327LG();
-
-        public BLLEjemplar_327LG()
-        {
-            dalEjemplar_327LG = new DALEjemplar_327LG();
-            bllEvento_327LG = new BLLEvento_327LG();
-        }
-
         public void AgregarEjemplar_327LG(BEEjemplar_327LG bEEjemplar_327LG, int cantidad)
         {
             dalEjemplar_327LG.RegistrarEjemplar_327LG(bEEjemplar_327LG, cantidad);
-            bllEvento_327LG.RegistrarEvento_327LG(SessionManager_327LG.Instancia.Usuario.dni_327LG, "Gestión de stock", "Registro de nuevo stock", 5);
+            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de stock", "Registro de nuevo stock", 5);
             bllDigitoVerificador_327LG.GuardarDigitoVerificador_327LG(new BEDigitoVerificador_327LG("Ejemplar_327LG"));
 
         }

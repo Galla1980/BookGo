@@ -9,19 +9,21 @@ namespace GUI_327LG
 {
     public partial class FormIniciarSesion_327LG : Form, IObserverIdioma_327LG
     {
-        BLLUsuario_327LG bllUsuario_327LG;
-        BLLPerfil_327LG bllPerfil_327;
-        BLLDigitoVerificador_327LG bllDigitoVerificador;
-        LanguageManager_327LG LM_327LG;
-        public FormIniciarSesion_327LG()
+        private readonly BLLUsuario_327LG bllUsuario_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly ISesion sesion;
+
+        public FormIniciarSesion_327LG(
+            BLLUsuario_327LG bllUsuario_327LG,
+            LanguageManager_327LG LM_327LG,
+            ISesion sesion)
         {
+            this.bllUsuario_327LG = bllUsuario_327LG;
+            this.LM_327LG = LM_327LG;
+            this.sesion = sesion;
             InitializeComponent();
             txtUsuario.Text = "demo";
             txtContraseña.Text = BookGo.Demo.SesionDemo.Clave;
-            bllUsuario_327LG = new BLLUsuario_327LG();
-            bllDigitoVerificador = new BLLDigitoVerificador_327LG();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
-            bllPerfil_327 = new BLLPerfil_327LG();
             LM_327LG.AgregarObservador_327LG(this);
             Actualizar_327LG();
         }
@@ -43,7 +45,7 @@ namespace GUI_327LG
             try
             {
                 LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
-                if (SessionManager_327LG.Instancia.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_iniciada"));
+                if (sesion.IsLoggedIn_327LG()) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sesion_iniciada"));
                 bllUsuario_327LG.IniciarSesion_327LG(txtUsuario.Text, txtContraseña.Text);
                 if (MdiParent is FormMDI_327LG mdi) mdi.ActualizarFormulario_327LG();
                 this.Close();
@@ -72,7 +74,7 @@ namespace GUI_327LG
             catch (Exception ex)
             {
                 LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

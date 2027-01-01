@@ -16,11 +16,12 @@ namespace GUI_327LG.GUIRF1
     {
         public string razon = string.Empty;
         public string descripcion = string.Empty;
-        LanguageManager_327LG LM_327LG;
-        public FormRegSancion_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormRegSancion_327LG(LanguageManager_327LG LM_327LG)
         {
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
         }
 
         public void Actualizar_327LG()
@@ -49,7 +50,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch(Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
     }

@@ -2,27 +2,31 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL_327LG;
 
-/// <summary>La BLL delimita la operación. Solo la DAL administra la conexión y los comandos.</summary>
-public sealed class Transaccion_327LG : DALAbstracta_327LG
+public interface ITransacciones
 {
-    private readonly SqlConnection conexion;
-    private readonly SqlTransaction transaccion;
+    void Ejecutar(Action<ITransaccion_327LG> operacion);
+}
 
-    private Transaccion_327LG(SqlConnection conexion, SqlTransaction transaccion)
+public interface ITransaccion_327LG
+{
+    SqlCommand Comando(string sql);
+}
+
+/// <summary>La BLL delimita cada operación. Solo la DAL abre y confirma la transacción.</summary>
+internal sealed class TransaccionesSql : DALAbstracta_327LG, ITransacciones
+{
+    private sealed class Transaccion(SqlConnection conexion, SqlTransaction transaccion) : ITransaccion_327LG
     {
-        this.conexion = conexion;
-        this.transaccion = transaccion;
+        public SqlCommand Comando(string sql) => new(sql, conexion, transaccion);
     }
 
-    internal SqlCommand Comando(string sql) => new(sql, conexion, transaccion);
-
-    public static void Ejecutar(Action<Transaccion_327LG> operacion)
+    public void Ejecutar(Action<ITransaccion_327LG> operacion)
     {
         using var conexion = new SqlConnection(connectionString_327LG);
         conexion.Open();
         using var transaccion = conexion.BeginTransaction();
-        // Si la operación lanza una excepción, Dispose revierte los cambios sin confirmar.
-        operacion(new Transaccion_327LG(conexion, transaccion));
+        // Dispose revierte la operación si alguna escritura falla antes del commit.
+        operacion(new Transaccion(conexion, transaccion));
         transaccion.Commit();
     }
 }

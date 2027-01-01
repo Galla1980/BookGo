@@ -15,20 +15,25 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 {
     public partial class FormRepararDigito_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG;
-        BLLDigitoVerificador_327LG bllDigitoVerificador;
-        BLLUsuario_327LG bllUsuario;
         private readonly FormMDI_327LG formPadre;
-        public FormRepararDigito_327LG(FormMDI_327LG formPadre)
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLDigitoVerificador_327LG bllDigitoVerificador;
+        private readonly BLLUsuario_327LG bllUsuario;
+
+        public FormRepararDigito_327LG(
+            FormMDI_327LG formPadre,
+            LanguageManager_327LG LM_327LG,
+            BLLDigitoVerificador_327LG bllDigitoVerificador,
+            BLLUsuario_327LG bllUsuario)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllDigitoVerificador = bllDigitoVerificador;
+            this.bllUsuario = bllUsuario;
             this.formPadre = formPadre;
             InitializeComponent();
             btnRestaurar.Visible = false;
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             LM_327LG.CargarFormulario_327LG("FormRepararDigito_327LG");
-            bllDigitoVerificador = new BLLDigitoVerificador_327LG();
-            bllUsuario = new BLLUsuario_327LG();
         }
 
         public void Actualizar_327LG()

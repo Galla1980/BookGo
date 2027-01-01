@@ -8,10 +8,6 @@ namespace Services_327LG.Observer_327LG
         private List<IObserverIdioma_327LG> listaFormularios_327LG = new List<IObserverIdioma_327LG>();
         private Dictionary<string, object> traduccion_327LG = new Dictionary<string, object>();
         public string Idioma_327LG { get; set; } = "spanish";
-        public static LanguageManager_327LG Instance_327LG { get; } = new LanguageManager_327LG();
-        public LanguageManager_327LG()
-        {
-        }
         public void CambiarIdioma_327LG(string idioma)
         {
             Idioma_327LG = idioma;

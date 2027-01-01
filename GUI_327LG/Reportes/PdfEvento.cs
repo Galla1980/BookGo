@@ -8,9 +8,8 @@ namespace GUI_327LG.Reportes;
 
 internal static class PdfEvento
 {
-    public static byte[] CrearPdf(List<Evento_327LG> listaEventos)
+    public static byte[] CrearPdf(LanguageManager_327LG LM_327, List<Evento_327LG> listaEventos)
     {
-        var LM_327 = LanguageManager_327LG.Instance_327LG;
         LM_327.CargarFormulario_327LG("FormBitacoraEventos_327LG");
         using var salida = new MemoryStream();
         using var doc = new Document(PageSize.A4, 10, 10, 10, 10);

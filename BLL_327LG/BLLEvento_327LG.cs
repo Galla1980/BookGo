@@ -4,10 +4,11 @@ using Services_327LG;
 
 namespace BLL_327LG
 {
-    public class BLLEvento_327LG
+    public class BLLEvento_327LG(
+        IDALEvento_327LG dalEvento,
+        ITransacciones transacciones,
+        TimeProvider reloj)
     {
-        private readonly DALEvento_327LG dalEvento = new();
-
         public List<string> ObtenerLogins() => dalEvento.ObtenerLogins();
 
         public List<Evento_327LG> ObtenerEventos_327LG(string? login, DateTime? fechaInicio, DateTime? fechaFin, string? modulo, string? evento, int? criticidad)
@@ -17,10 +18,10 @@ namespace BLL_327LG
         }
 
         public void RegistrarEvento_327LG(string dni, string modulo, string evento, int criticidad) =>
-            Transaccion_327LG.Ejecutar(tx => RegistrarEvento_327LG(tx, dni, modulo, evento, criticidad));
+            transacciones.Ejecutar(tx => RegistrarEvento_327LG(tx, dni, modulo, evento, criticidad));
 
-        internal void RegistrarEvento_327LG(Transaccion_327LG tx, string dni, string modulo, string evento, int criticidad) =>
-            dalEvento.RegistrarEvento_327LG(tx, new Evento_327LG(string.Empty, dni, DateTime.Now, modulo, evento, criticidad));
+        internal void RegistrarEvento_327LG(ITransaccion_327LG tx, string dni, string modulo, string evento, int criticidad) =>
+            dalEvento.RegistrarEvento_327LG(tx, new Evento_327LG(string.Empty, dni, reloj.GetLocalNow().LocalDateTime, modulo, evento, criticidad));
 
 
     }

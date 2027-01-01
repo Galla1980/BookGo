@@ -5,7 +5,7 @@ namespace DAL_327LG;
 internal static class NumeracionCompras
 {
     // Reservar el siguiente número dentro de la misma transacción que inserta el documento.
-    internal static string Siguiente(Transaccion_327LG tx, DateTime fecha, bool solicitud)
+    internal static string Siguiente(ITransaccion_327LG tx, DateTime fecha, bool solicitud)
     {
         using var cmd = tx.Comando(solicitud ? """
             SELECT ISNULL(MAX(CONVERT(int, SUBSTRING(nroSolicitud_327LG, 10, 55))), 0) + 1

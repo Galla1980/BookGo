@@ -33,7 +33,7 @@ public sealed class SesionDemo : IDisposable
         return texto.ReadToEnd();
     }
 
-    public void Inicializar()
+    public void Inicializar(BLLDigitoVerificador_327LG integridad)
     {
         if (creada || Clave.Length != 0)
             throw new InvalidOperationException("Solo se admite una sesión por proceso.");
@@ -63,7 +63,6 @@ public sealed class SesionDemo : IDisposable
             datos.ExecuteNonQuery();
             tx.Commit();
         }
-        var integridad = new BLLDigitoVerificador_327LG();
         foreach (var fila in integridad.ObtenerTodos_327LG())
             integridad.GuardarDigitoVerificador_327LG(fila);
     }

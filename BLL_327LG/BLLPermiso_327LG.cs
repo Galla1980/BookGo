@@ -8,14 +8,8 @@ using System.Threading.Tasks;
 
 namespace BLL_327LG
 {
-    public class BLLPermiso_327LG
+    public class BLLPermiso_327LG(DALPermiso_327LG dalPermiso_327LG)
     {
-        private DALPermiso_327LG dalPermiso_327LG;
-        public BLLPermiso_327LG()
-        {
-            dalPermiso_327LG = new DALPermiso_327LG();
-        }
-
         public List<BEPermiso_327LG> ObtenerPermisos_327LG()
         {
             return dalPermiso_327LG.ObtenerPermisos_327LG();

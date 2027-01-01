@@ -8,10 +8,10 @@ using System.Threading.Tasks;
 
 namespace DAL_327LG
 {
-    public class DALFactura_327LG : DALAbstracta_327LG
+    public class DALFactura_327LG : DALAbstracta_327LG, IDALFactura_327LG
     {
 
-        public void GuardarFactura_327LG(Transaccion_327LG tx, BEFactura_327LG factura)
+        public void GuardarFactura_327LG(ITransaccion_327LG tx, BEFactura_327LG factura)
         {
             string query = "INSERT INTO Factura_327LG (Fecha_327LG, DNI_327LG, Monto_327LG, ISBN_327LG) VALUES (@Fecha, @DNI, @Monto, @ISBN)";
             using var cmd = tx.Comando(query);

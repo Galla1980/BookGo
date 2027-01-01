@@ -1,33 +1,17 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Services_327LG.Singleton_327LG
 {
-    public class SessionManager_327LG
+    public interface ISesion
     {
-        private static SessionManager_327LG? instancia;
-        private static object Lock = new object();
+        Usuario_327LG? UsuarioActual { get; }
+        Usuario_327LG Usuario { get; }
+        void LogIn_327LG(Usuario_327LG usuario);
+        void LogOut_327LG();
+        bool IsLoggedIn_327LG();
+    }
 
+    public sealed class SessionManager_327LG : ISesion
+    {
         private Usuario_327LG? user;
-        private SessionManager_327LG() { }
-
-        public static SessionManager_327LG Instancia
-        {
-            get
-            {
-                lock (Lock)
-                {
-                    if (instancia == null)
-                    {
-                        instancia = new SessionManager_327LG();
-                    }
-                    return instancia;
-                }
-            }
-        }
 
         public Usuario_327LG? UsuarioActual => user;
 

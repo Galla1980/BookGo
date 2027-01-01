@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using BookGo.Demo;
 using BLL_327LG;
 using DAL_327LG;
@@ -19,39 +20,43 @@ if (args is not ["--verificar"])
 }
 using (var demo = new SesionDemo())
 {
-    demo.Inicializar();
-    var control = new BLLDigitoVerificador_327LG();
+    using var servicios = new ServiceCollection()
+        .AgregarBLL()
+        .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+    var control = servicios.GetRequiredService<BLLDigitoVerificador_327LG>();
+    demo.Inicializar(control);
     Exigir(control.ObtenerTodos_327LG().Count == 13 && control.CompararDigito_327LG().Count == 0, "Integridad inicial");
-    var usuarios = new BLLUsuario_327LG();
+    var usuarios = servicios.GetRequiredService<BLLUsuario_327LG>();
+    ActivatorUtilities.CreateInstance<PruebasPerfiles>(servicios).Ejecutar(Exigir);
     Exigir(usuarios.IniciarSesion_327LG("demo", SesionDemo.Clave) == LoginResult_327LG.ValidUser, "Inicio de sesión");
-    var sesion = SessionManager_327LG.Instancia.Usuario;
-    Exigir(new BLLPerfil_327LG().FamiliaContienePermiso_327LG(sesion.rol_327LG, new BEPermiso_327LG(2, "Admin")), "Perfil administrativo");
-    var clientes = new BLLCliente_327LG().ObtenerClientes_327LG();
+    var sesion = servicios.GetRequiredService<ISesion>().Usuario;
+    Exigir(servicios.GetRequiredService<BLLPerfil_327LG>().FamiliaContienePermiso_327LG(sesion.rol_327LG, new BEPermiso_327LG(2, "Admin")), "Perfil administrativo");
+    var clientes = servicios.GetRequiredService<BLLCliente_327LG>().ObtenerClientes_327LG();
     Exigir(clientes.Count == 3 && clientes.All(c => Encriptador_327LG.DesencriptarReversible_327LG(c.Email_327LG).EndsWith("@example.invalid")), "Clientes sintéticos y correos cifrados");
-    var ejemplares = new BLLEjemplar_327LG().ObtenerTodosEjemplares();
-    var libros = new BLLLibro_327LG();
+    var ejemplares = servicios.GetRequiredService<BLLEjemplar_327LG>().ObtenerTodosEjemplares();
+    var libros = servicios.GetRequiredService<BLLLibro_327LG>();
     Exigir(libros.FiltrarLibros_327LG(null, "mareas", null, null, null).Count == 1 &&
         libros.FiltrarLibros_327LG(null, "titulo inexistente", null, null, null).Count == 0,
         "Filtro de libros con y sin coincidencias");
-    Exigir(ejemplares.Count == 6 && new DALLibro_C_327LG().ObtenerTodosCambios_327LG().Count == 4, "Catálogo e historial");
-    var prestamos = new BLLPrestamo_327LG();
+    Exigir(ejemplares.Count == 6 && servicios.GetRequiredService<DALLibro_C_327LG>().ObtenerTodosCambios_327LG().Count == 4, "Catálogo e historial");
+    var prestamos = servicios.GetRequiredService<IBLLPrestamo_327LG>();
     var filas = prestamos.ObtenerPrestamos_327LG(null);
     Exigir(filas.Count == 2 && filas.Single(x => x.Activo_327LG).FechaDevolucion_327LG is null, "Préstamo abierto sin fecha ficticia");
     Exigir(filas.Single(x => !x.Activo_327LG).Cliente_327LG.Activo_327LG, "Cliente activo con préstamo cerrado");
-    Exigir(new DALSancion_327LG().ObtenerSanciones_327LG("00000012").Count == 1, "Sanción");
-    Exigir(new DALFactura_327LG().ObtenerFacturas_327LG().Count == 1, "Factura");
-    var reportes = new DALReporteInteligente();
+    Exigir(servicios.GetRequiredService<IDALSancion_327LG>().ObtenerSanciones_327LG("00000012").Count == 1, "Sanción");
+    Exigir(servicios.GetRequiredService<IDALFactura_327LG>().ObtenerFacturas_327LG().Count == 1, "Factura");
+    var reportes = servicios.GetRequiredService<DALReporteInteligente>();
     Exigir(reportes.ObtenerRankingLibros_327LG().Count == 2 && reportes.ObtenerRankingClientesSancionados_327LG().Count == 1 &&
            reportes.ObtenerSeriePrestamosMensual_327LG().Count == 1, "Reportes");
-    Exigir(new DALDistribuidor_327LG().ObtenerDistribuidores_327LG().Count == 1 &&
-           new DALOrdenCompra_327LG().ObtenerOrdenesCompra_327LG().Count == 0 &&
-           new DALSolicitudCotizacion_327LG().ObtenerTodasSolicitudesActivas_327LG().Count == 0, "Reposición");
-    Exigir(new DALUsuario_327LG().ConsultaIndividual_327LG("inexistente") is null &&
-           new DALDistribuidor_327LG().ObtenerDistribuidorPorCUIT("inexistente") is null,
+    Exigir(servicios.GetRequiredService<DALDistribuidor_327LG>().ObtenerDistribuidores_327LG().Count == 1 &&
+           servicios.GetRequiredService<IDALOrdenCompra_327LG>().ObtenerOrdenesCompra_327LG().Count == 0 &&
+           servicios.GetRequiredService<IDALSolicitudCotizacion_327LG>().ObtenerTodasSolicitudesActivas_327LG().Count == 0, "Reposición");
+    Exigir(servicios.GetRequiredService<DALUsuario_327LG>().ConsultaIndividual_327LG("inexistente") is null &&
+           servicios.GetRequiredService<DALDistribuidor_327LG>().ObtenerDistribuidorPorCUIT("inexistente") is null,
            "Consultas sin usuario ni distribuidor");
     var lector = clientes.Single(c => c.DNI_327LG == "00000013");
     var libro = ejemplares.Single(e => e.nroEjemplar_327LG == 4);
-    var ejemplarBLL = new BLLEjemplar_327LG();
+    var ejemplarBLL = servicios.GetRequiredService<BLLEjemplar_327LG>();
 
     // En esta base efímera, un operador inexistente hace fallar la FK de la bitácora.
     // La prueba alcanza el final de la operación, después de la factura o sanción.
@@ -74,7 +79,7 @@ using (var demo = new SesionDemo())
 
     Exigir(FallaAuditoria(() => prestamos.RegistrarPrestamo_327LG(lector, libro)) &&
         prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Count == 0 &&
-        new BLLFactura_327LG().ObtenerFacturas_327LG().Count == 1 &&
+        servicios.GetRequiredService<BLLFactura_327LG>().ObtenerFacturas_327LG().Count == 1 &&
         ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 4).Estado_327LG == Estado_327LG.Disponible &&
         control.CompararDigito_327LG().Count == 0, "Un fallo de auditoría revierte préstamo, reserva y seña");
     prestamos.RegistrarPrestamo_327LG(lector, libro);
@@ -94,7 +99,7 @@ using (var demo = new SesionDemo())
     Exigir(prestamos.BuscarPrestamo(alta.nroPrestamo_327LG)?.Cliente_327LG.DNI_327LG == lector.DNI_327LG &&
         prestamos.BuscarPrestamo(-1) == null && prestamos.ConsultarSituacion(lector.DNI_327LG) == SituacionLector.PrestamoActivo,
         "Búsqueda por número y estado del lector");
-    var facturas = new BLLFactura_327LG().ObtenerFacturas_327LG();
+    var facturas = servicios.GetRequiredService<BLLFactura_327LG>().ObtenerFacturas_327LG();
     Exigir(facturas.Count == 2 && facturas.Single(f => f.Cliente_327LG.DNI_327LG == lector.DNI_327LG).Monto_327LG == BLLPrestamo_327LG.ImporteSeña,
         "Una sola seña por préstamo confirmado");
     Exigir(BLLPrestamo_327LG.EvaluarDevolucion(alta, Estado_327LG.Disponible, alta.FechaADevolver_327LG).Count == 0 &&
@@ -102,7 +107,7 @@ using (var demo = new SesionDemo())
             .SequenceEqual(new[] { MotivoSancion.Demora, MotivoSancion.Daño }), "Vencimiento y daño simultáneo");
     Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Prestado)), "Estado de devolución inválido");
     var daño = new Dictionary<MotivoSancion, string> { [MotivoSancion.Daño] = "Tapa dañada" };
-    var sanciones = new BLLSancion_327LG();
+    var sanciones = servicios.GetRequiredService<BLLSancion_327LG>();
     Exigir(FallaAuditoria(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Dañado, daño)) &&
         prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single().Activo_327LG &&
         sanciones.ObtenerSanciones_327LG(lector.DNI_327LG).Count == 0 &&
@@ -134,8 +139,8 @@ using (var demo = new SesionDemo())
         Rechaza(() => prestamos.RegistrarPrestamo_327LG(lector, disponible)) &&
         ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 2).Estado_327LG == Estado_327LG.Disponible,
         "La capa de negocio rechaza el alta al alcanzar tres sanciones");
-    PruebasCompras.Ejecutar(Exigir, FallaAuditoria);
-    var bitacora = new BLLEvento_327LG();
+    ActivatorUtilities.CreateInstance<PruebasCompras>(servicios).Ejecutar(Exigir, FallaAuditoria);
+    var bitacora = servicios.GetRequiredService<BLLEvento_327LG>();
     var entregas = bitacora.ObtenerEventos_327LG("demo", DateTime.Today.AddDays(-1), DateTime.Today,
         "Gestión de stock", "Registro de recepción", 5);
     Exigir(entregas.Count == 2 && entregas.All(e => e.NombreOperador == "Administración" && e.ApellidoOperador == "Demo"),

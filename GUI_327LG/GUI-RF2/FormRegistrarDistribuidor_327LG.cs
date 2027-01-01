@@ -8,22 +8,22 @@ namespace GUI_327LG.GUI_RF2
 {
     public partial class FormRegistrarDistribuidor_327LG : Form, IObserverIdioma_327LG
     {
-        BLLDistribuidor_327LG BLLDistribuidor_327LG = new BLLDistribuidor_327LG();
-        LanguageManager_327LG LM_327LG;
         string modo = "Consultar";
-        public FormRegistrarDistribuidor_327LG()
+        private readonly BLLDistribuidor_327LG distribuidores;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormRegistrarDistribuidor_327LG(
+            BLLDistribuidor_327LG distribuidores,
+            LanguageManager_327LG LM_327LG)
         {
+            this.distribuidores = distribuidores;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
-            dgvDistribuidores.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvDistribuidores.MultiSelect = false;
+            dgvDistribuidores.ConfigurarSeleccion();
         }
         private void FormRegistrarDistribuidor_327LG_Load(object sender, EventArgs e)
         {
-            dgvDistribuidores.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvDistribuidores.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvDistribuidores.RowHeadersVisible = false;
             CargarGrilla();
             this.BackColor = ColorTranslator.FromHtml("#055b6b");
             foreach (Label label in this.Controls.OfType<Label>())
@@ -157,9 +157,9 @@ namespace GUI_327LG.GUI_RF2
                             string direccion = txtDireccion.Text.Trim();
                             string correo = txtCorreo.Text.Trim();
                             ValidarCampos(cuit, empresa, telefono, direccion, correo);
-                            if (BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().Any(x => x.CUIT_327LG == cuit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cuit_ya_registrado"));
+                            if (distribuidores.ObtenerDistribuidores_327LG().Any(x => x.CUIT_327LG == cuit)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cuit_ya_registrado"));
                             BEDistribuidor_327LG distribuidor = new BEDistribuidor_327LG(cuit, empresa, telefono, direccion, correo, true);
-                            BLLDistribuidor_327LG.RegistrarDistribuidor_327LG(distribuidor);
+                            distribuidores.RegistrarDistribuidor_327LG(distribuidor);
                             MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.registro_exito"), LM_327LG.ObtenerString("messagebox.titulo.registro_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                             CargarGrilla();
                             ModoConsulta_327LG();
@@ -181,7 +181,7 @@ namespace GUI_327LG.GUI_RF2
                             distribuidor.Correo_327LG = txtCorreo.Text.Trim();
 
                             ValidarCampos(distribuidor.CUIT_327LG, distribuidor.Empresa_327LG, distribuidor.Telefono_327LG, distribuidor.Direccion_327LG, distribuidor.Correo_327LG);
-                            BLLDistribuidor_327LG.ModificarDistribuidor_327LG(distribuidor);
+                            distribuidores.ModificarDistribuidor_327LG(distribuidor);
                             MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.modificacion_exito"), LM_327LG.ObtenerString("messagebox.titulo.modificacion_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                             CargarGrilla();
                             ModoConsulta_327LG();
@@ -191,7 +191,7 @@ namespace GUI_327LG.GUI_RF2
                         {
                             BEDistribuidor_327LG distribuidor = ObtenerDistribuidorSeleccionado_327LG();
                             distribuidor.Activo_327LG = false;
-                            BLLDistribuidor_327LG.EliminarDistribuidor_327LG(distribuidor);
+                            distribuidores.EliminarDistribuidor_327LG(distribuidor);
                             MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.eliminacion_exito"), LM_327LG.ObtenerString("messagebox.titulo.eliminacion_exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                             CargarGrilla();
                             ModoConsulta_327LG();
@@ -201,7 +201,7 @@ namespace GUI_327LG.GUI_RF2
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -209,7 +209,7 @@ namespace GUI_327LG.GUI_RF2
         {
             if (dgvDistribuidores.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_fila"));
             string cuit = dgvDistribuidores.SelectedRows[0].Cells["CUIT"].Identificador();
-            var distribuidor = BLLDistribuidor_327LG.ObtenerDistribuidores_327LG().FirstOrDefault(x => x.CUIT_327LG == cuit);
+            var distribuidor = distribuidores.ObtenerDistribuidores_327LG().FirstOrDefault(x => x.CUIT_327LG == cuit);
             if (distribuidor == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.distribuidor_no_encontrado"));
             return distribuidor;
         }
@@ -237,7 +237,7 @@ namespace GUI_327LG.GUI_RF2
 
         private void CargarGrilla()
         {
-            var linq = from x in BLLDistribuidor_327LG.ObtenerDistribuidores_327LG()
+            var linq = from x in distribuidores.ObtenerDistribuidores_327LG()
                        where x.Activo_327LG == true
                        select new
                        {

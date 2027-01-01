@@ -9,8 +9,6 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 {
     public partial class FormBitacoraEventos_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
-        BLLEvento_327LG bLLEvento_327LG = new BLLEvento_327LG();
 
         // Solo las propiedades públicas se convierten en columnas visibles.
         private sealed class FilaEvento(Evento_327LG evento)
@@ -25,8 +23,15 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             public int Criticidad_327LG => Evento.Criticidad_327LG;
         }
 
-        public FormBitacoraEventos_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLEvento_327LG bLLEvento_327LG;
+
+        public FormBitacoraEventos_327LG(
+            LanguageManager_327LG LM_327LG,
+            BLLEvento_327LG bLLEvento_327LG)
         {
+            this.LM_327LG = LM_327LG;
+            this.bLLEvento_327LG = bLLEvento_327LG;
             InitializeComponent();
             LM_327LG.AgregarObservador_327LG(this);
 
@@ -165,7 +170,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
 
 
@@ -199,14 +204,14 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     string ruta = saveFileDialog.FileName;
-                    VisorPdf.GuardarYAbrir(ruta, PdfEvento.CrearPdf(listaEventos));
+                    VisorPdf.GuardarYAbrir(ruta, PdfEvento.CrearPdf(LM_327LG, listaEventos));
 
                 }
             }
             catch (Exception ex)
             {
 
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

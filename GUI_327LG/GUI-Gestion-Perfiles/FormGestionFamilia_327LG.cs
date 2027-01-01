@@ -17,20 +17,24 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
 {
     public partial class FormGestionFamilia_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG;
-        BLLPermiso_327LG bllPermiso_327LG;
-        BLLFamilia_327LG bllFamilia_327LG;
 
         private TreeNode? nodoSeleccionadoBase;
         private TreeNode? nodoSeleccionadoAgregar;
-        public FormGestionFamilia_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLPermiso_327LG bllPermiso_327LG;
+        private readonly BLLFamilia_327LG bllFamilia_327LG;
+
+        public FormGestionFamilia_327LG(
+            LanguageManager_327LG LM_327LG,
+            BLLPermiso_327LG bllPermiso_327LG,
+            BLLFamilia_327LG bllFamilia_327LG)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllPermiso_327LG = bllPermiso_327LG;
+            this.bllFamilia_327LG = bllFamilia_327LG;
             InitializeComponent();
 
-            bllPermiso_327LG = new BLLPermiso_327LG();
-            bllFamilia_327LG = new BLLFamilia_327LG();
 
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             Actualizar_327LG();
         }
@@ -58,7 +62,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         private void btnAsignarPermiso_Click(object sender, EventArgs e)
@@ -80,7 +84,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -114,7 +118,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -197,7 +201,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         private void btnEliminarComp_Click(object sender, EventArgs e)
@@ -216,7 +220,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

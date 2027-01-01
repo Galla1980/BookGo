@@ -15,12 +15,16 @@ namespace GUI_327LG.Reportes
 {
     public partial class FormReporteFactura_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
-        BLLFactura_327LG bllFactura_327LG;
-        public FormReporteFactura_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLFactura_327LG bllFactura_327LG;
+
+        public FormReporteFactura_327LG(
+            LanguageManager_327LG LM_327LG,
+            BLLFactura_327LG bllFactura_327LG)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllFactura_327LG = bllFactura_327LG;
             InitializeComponent();
-            bllFactura_327LG = new BLLFactura_327LG();
             LM_327LG.AgregarObservador_327LG(this);
 
             dgvFacturas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -58,7 +62,7 @@ namespace GUI_327LG.Reportes
             }
             catch(Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
     }

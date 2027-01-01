@@ -9,16 +9,20 @@ namespace GUI_327LG.GUIRF1
 {
     public partial class FormRegistrarCliente_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG;
-        BLLCliente_327LG bllCliente_327LG;
-        BLLSerializacion_327LG bllSerializacion_327LG;
         string modo = "Consultar";
-        public FormRegistrarCliente_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly BLLCliente_327LG bllCliente_327LG;
+        private readonly BLLSerializacion_327LG bllSerializacion_327LG;
+
+        public FormRegistrarCliente_327LG(
+            LanguageManager_327LG LM_327LG,
+            BLLCliente_327LG bllCliente_327LG,
+            BLLSerializacion_327LG bllSerializacion_327LG)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllCliente_327LG = bllCliente_327LG;
+            this.bllSerializacion_327LG = bllSerializacion_327LG;
             InitializeComponent();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
-            bllCliente_327LG = new BLLCliente_327LG();
-            bllSerializacion_327LG = new BLLSerializacion_327LG();
             LM_327LG.AgregarObservador_327LG(this);
             dgvClientes.MultiSelect = false;
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -221,7 +225,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -311,7 +315,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
@@ -355,7 +359,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

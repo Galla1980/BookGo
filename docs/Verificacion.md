@@ -16,12 +16,18 @@ dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 
 | Control | Qué se valida |
 |---|---|
+| [Dependencias](../Negocio.Tests/DependenciasTests.cs) | Sesiones independientes, servicios transitorios y una misma transacción para todas las escrituras de una orden. |
+| [Préstamos](../Negocio.Tests/PrestamosTests.cs) | Límite de sanciones, devolución en fecha, demora, daño, extravío y rechazo de una segunda devolución. |
+| [Usuarios y permisos](../Negocio.Tests/UsuariosYPermisosTests.cs) | Cuentas bloqueadas o inactivas, datos de alta, permisos anidados y ciclos. |
+| [Perfiles con SQL Server](../Demo/PruebasPerfiles.cs) | Lectura de usuarios sin credenciales, coincidencia exacta del nombre de usuario y herencia de permisos entre familias. |
 | [Reglas de Compras](../Negocio.Tests/ComprasTests.cs) | Totales, precisión de importes, duplicados, cantidades pendientes y cierre de la orden. |
 | [Compras con SQL Server](../Demo/PruebasCompras.cs) | Cotización con varios destinos, orden única, errores de bitácora, entregas parciales y dos intentos simultáneos de completar el saldo. |
 | [Bitácora y mensajes](../GUI_327LG/VerificacionInterfaz.cs) | Selección de dos operadores, limpieza de la selección y mensajes en español e inglés sin detalles técnicos. |
 | [Seguridad](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
 | [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
 | [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. También prueba los cuatro tipos de [reporte PDF](../GUI_327LG/VerificacionReportes.cs) sin abrir un visor. El éxito se indica con código de salida 0. |
+
+La [verificación de interfaz](../GUI_327LG/VerificacionInterfaz.cs) también selecciona usuarios con la aplicación en inglés. La ventana de reparación se construye con la referencia a su formulario padre y se libera sin iniciar la reparación.
 
 ## Generar capturas
 
@@ -39,6 +45,14 @@ Las fechas dependen del día de ejecución. Revisá visualmente los PNG antes de
 - [BookGo Security](../.github/workflows/security.yml) corre en propuestas de cambio, al actualizar `main`, por ejecución manual y los lunes a las 09:23 de Buenos Aires. La auditoría incluye las dependencias indirectas. Falla si NuGet informa alertas o no consigue completar la consulta de seguridad.
 - El [control de archivos](../.github/scripts/revisar_publicacion.py) revisa las rutas versionadas, credenciales literales comunes, posibles correos externos y rutas personales. Se ejecuta desde una copia Git con `python .github/scripts/revisar_publicacion.py`. No inspecciona el contenido gráfico ni el historial. Requiere revisión humana de las capturas.
 - [Dependabot](../.github/dependabot.yml) propone actualizaciones semanales. La integración requiere revisión. Los flujos tienen acceso de lectura al contenido del repositorio y no publican ejecutables ni versiones.
+
+## Dependencias y consultas
+
+La aplicación y la demo validan sus registros al arrancar. Los servicios de negocio y de datos son transitorios. La sesión y el idioma se comparten dentro de cada contenedor. Los formularios reciben sus dependencias por constructor. La [fábrica](../GUI_327LG/FabricaFormularios.cs) permite que WinForms libere cada ventana al cerrarla. La DAL administra una conexión y una transacción por operación transaccional.
+
+Las pruebas unitarias usan NSubstitute para sustituir dependencias de Compras y Préstamos. No requieren LocalDB. Las pruebas de integración ejecutan los comandos SQL reales y comprueban los cambios que quedan en la base.
+
+Al iniciar sesión, la DAL busca una cuenta por nombre y la BLL carga los permisos tras verificar la contraseña. La administración de usuarios obtiene los perfiles una vez por listado. La [lectura de perfiles](../DAL_327LG/LecturaPerfiles.cs) agrupa las consultas en un comando con varios resultados y construye las relaciones en memoria. El [recorrido](../BLL_327LG/ArbolPermisos.cs) distingue familias de permisos y evita volver a visitar un mismo objeto.
 
 ## Diseño y límites
 

@@ -4,7 +4,9 @@ namespace DAL_327LG;
 
 public abstract class DALAbstracta_327LG
 {
-    protected static readonly string connectionString_327LG = ConexionDemo();
+    // El contenedor puede crear los servicios antes de que la demo prepare LocalDB.
+    protected static string connectionString_327LG => conexion.Value;
+    private static readonly Lazy<string> conexion = new(ConexionDemo);
 
     private static string ConexionDemo()
     {

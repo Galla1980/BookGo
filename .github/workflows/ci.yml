@@ -35,7 +35,7 @@ jobs:
         run: dotnet build 'Book&Go.sln' -c Release --no-restore -warnaserror
       - name: Probar contraseñas y cifrado
         run: dotnet test Seguridad.Tests -c Release --no-build --nologo
-      - name: Probar reglas de compras y recepciones
+      - name: Probar dependencias, compras, préstamos, usuarios y permisos
         run: dotnet test Negocio.Tests -c Release --no-build --nologo
       - name: Iniciar SQL Server Express LocalDB
         shell: pwsh
@@ -48,7 +48,7 @@ jobs:
           if (!$sql) { throw 'La imagen de Windows no incluye SqlLocalDB.' }
           $exe = if ($sql.Source) { $sql.Source } else { $sql.FullName }
           & $exe start MSSQLLocalDB
-      - name: Probar autenticación, préstamos, devoluciones e integridad
+      - name: Verificar operaciones y permisos en la base temporal
         run: dotnet run --project Demo -c Release --no-build -- --verificar
       - name: Comprobar formularios, idiomas y reportes PDF
         run: dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz

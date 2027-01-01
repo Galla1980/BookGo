@@ -12,77 +12,8 @@ namespace DAL_327LG
     {
 
 
-        public List<BEFamilia_327LG> ObtenerFamilias_327LG()
-        {
-            List<BEFamilia_327LG> listaFamilias = new List<BEFamilia_327LG>();
-            List<BEPermiso_327LG> listaPermisos = new List<BEPermiso_327LG>();
-
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                con_327LG.Open();
-
-                //Carga familias
-                SqlCommand cmd_327LG = new SqlCommand("SELECT * FROM Familia_327LG", con_327LG);
-                using (SqlDataReader reader = cmd_327LG.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int codigoFamilia = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
-                        string nombreFamilia = reader.GetString(reader.GetOrdinal("NombreFamilia_327LG"));
-                        BEFamilia_327LG familia = new BEFamilia_327LG(codigoFamilia, nombreFamilia);
-                        listaFamilias.Add(familia);
-                    }
-                }
-
-                //Carga permisos
-                cmd_327LG.CommandText = "SELECT * FROM Permiso_327LG";
-                using (SqlDataReader reader = cmd_327LG.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int codigoPermiso = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        string nombrePermiso = reader.GetString(reader.GetOrdinal("NombrePermiso_327LG"));
-                        BEPermiso_327LG permiso = new BEPermiso_327LG(codigoPermiso, nombrePermiso);
-                        listaPermisos.Add(permiso);
-                    }
-                }
-
-                // Asocia permisos a familias
-                cmd_327LG.CommandText = "SELECT * FROM PermisoFamilia_327LG";
-                using (SqlDataReader reader = cmd_327LG.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int codigoFamilia = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
-                        int codigoPermiso = Convert.ToInt32(reader["CodigoPermiso_327LG"]);
-                        var familia = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamilia);
-                        var permiso = listaPermisos.FirstOrDefault(p => p.Codigo_327LG == codigoPermiso);
-                        if (familia != null && permiso != null)
-                        {
-                            familia.AñadirHijo_327LG(permiso);
-                        }
-                    }
-                }
-
-                // Asocia familias a familias
-                cmd_327LG.CommandText = "SELECT * FROM FamiliaFamilia_327LG";
-                using (SqlDataReader reader = cmd_327LG.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        int codigoFamiliaPadre = Convert.ToInt32(reader["CodigoFamilia_327LG"]);
-                        int codigoFamiliaHijo = Convert.ToInt32(reader["CodigoFamiliaRelacionado_327LG"]);
-                        var familiaPadre = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaPadre);
-                        var familiaHijo = listaFamilias.FirstOrDefault(f => f.Codigo_327LG == codigoFamiliaHijo);
-                        if (familiaPadre != null && familiaHijo != null)
-                        {
-                            familiaPadre.AñadirHijo_327LG(familiaHijo);
-                        }
-                    }
-                }
-                return listaFamilias;
-            }
-        }
+        public List<BEFamilia_327LG> ObtenerFamilias_327LG() =>
+            LecturaPerfiles.LeerFamilias(connectionString_327LG);
 
         public void CrearFamilia_327LG(string nombre)
         {

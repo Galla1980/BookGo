@@ -7,33 +7,35 @@ using Services_327LG.Observer_327LG;
 
 namespace GUI_327LG;
 
-internal static class VerificacionReportes
+internal sealed class VerificacionReportes(
+    BLLFactura_327LG facturas,
+    BLLDistribuidor_327LG distribuidores,
+    BLLReporteInteligente_327LG reportes,
+    LanguageManager_327LG idioma)
 {
-    internal static void Ejecutar()
+    internal void Ejecutar()
     {
-        var factura = new BLLFactura_327LG().ObtenerFacturas_327LG().Single();
+        var factura = facturas.ObtenerFacturas_327LG().Single();
         Comprobar("factura", PdfFactura.CrearPdf(factura));
 
         var orden = new BEOrdenCompra_327LG
         {
             nroOrden_327LG = "DEMO-001",
             Fecha_327LG = DateTime.Today,
-            Distribuidor_327LG = new BLLDistribuidor_327LG().ObtenerDistribuidores_327LG().Single(),
+            Distribuidor_327LG = distribuidores.ObtenerDistribuidores_327LG().Single(),
             Total_327LG = 100m,
             LibrosSolcitados_327LG = [new BEOrdenCompraDetalle_327LG(factura.Libro_327LG, 1, 100m)]
         };
         Comprobar("orden", PdfOrdenCompra.CrearPdf(orden));
 
-        var idioma = LanguageManager_327LG.Instance_327LG;
         foreach (string codigo in new[] { "english", "spanish" })
         {
             idioma.CambiarIdioma_327LG(codigo);
-            Comprobar("bitácora " + codigo, PdfEvento.CrearPdf(
+            Comprobar("bitácora " + codigo, PdfEvento.CrearPdf(idioma,
                 [new Evento_327LG("E1", "demo", DateTime.Today, TimeSpan.Zero, "Catálogo", "Préstamo", 1)]));
         }
 
-        var reportes = new BLLReporteInteligente_327LG();
-        Comprobar("estadísticas", FormReporteInteligente_327LG.CrearPdf(
+        Comprobar("estadísticas", PdfEstadisticas.CrearPdf(
             reportes.ObtenerRankingLibros_327LG(),
             reportes.ObtenerRankingClientesSancionados_327LG(),
             reportes.ObtenerSeriePrestamosMensual_327LG()));

@@ -7,17 +7,18 @@ namespace GUI_327LG
 {
     public partial class FormLibro_C_327LG : Form, IObserverIdioma_327LG
     {
-        BLLLibro_C_327LG bllLibro_C_327LG = new BLLLibro_C_327LG();
-        LanguageManager_327LG LM_327LG = LanguageManager_327LG.Instance_327LG;
-        public FormLibro_C_327LG()
+        private readonly BLLLibro_C_327LG bllLibro_C_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormLibro_C_327LG(
+            BLLLibro_C_327LG bllLibro_C_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllLibro_C_327LG = bllLibro_C_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
             LM_327LG.AgregarObservador_327LG(this);
-            dgvLibro_C.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvLibro_C.MultiSelect = false;
-            dgvLibro_C.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvLibro_C.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvLibro_C.RowHeadersVisible = false;
+            dgvLibro_C.ConfigurarSeleccion();
         }
 
         private void FormLibro_C_327LG_Load(object sender, EventArgs e)
@@ -161,7 +162,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
 
         }
@@ -201,7 +202,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
     }

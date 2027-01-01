@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 
 namespace DAL_327LG
 {
-    public class DALSancion_327LG : DALAbstracta_327LG
+    public class DALSancion_327LG : DALAbstracta_327LG, IDALSancion_327LG
     {
 
 
-        public void GuardarSancion_327LG(Transaccion_327LG tx, BESancion_327LG sancion)
+        public void GuardarSancion_327LG(ITransaccion_327LG tx, BESancion_327LG sancion)
         {
             string query = @"
             INSERT INTO Sancion_327LG (Descripcion_327LG, Razon_327LG, DNI_327LG, nroPrestamo_327LG)
@@ -25,7 +25,7 @@ namespace DAL_327LG
             cmd.ExecuteNonQuery();
         }
 
-        public int Contar(Transaccion_327LG tx, string dni)
+        public int Contar(ITransaccion_327LG tx, string dni)
         {
             using var cmd = tx.Comando("SELECT COUNT(*) FROM Sancion_327LG WHERE DNI_327LG = @dni");
             cmd.Parameters.AddWithValue("@dni", dni);

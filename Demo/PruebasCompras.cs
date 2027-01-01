@@ -3,17 +3,19 @@ using BLL_327LG;
 
 namespace BookGo.Demo;
 
-internal static class PruebasCompras
+internal sealed class PruebasCompras(
+    IBLLSolicitudCotizacion_327LG solicitudes,
+    IBLLOrdenCompra_327LG ordenes,
+    IBLLRecepcion_327LG recepciones,
+    BLLEjemplar_327LG ejemplares,
+    BLLDigitoVerificador_327LG control,
+    BLLDistribuidor_327LG distribuidores,
+    BLLLibro_327LG catalogo)
 {
-    internal static void Ejecutar(Action<bool, string> exigir, Func<Action, bool> fallaAuditoria)
+    internal void Ejecutar(Action<bool, string> exigir, Func<Action, bool> fallaAuditoria)
     {
-        var solicitudes = new BLLSolicitudCotizacion_327LG();
-        var ordenes = new BLLOrdenCompra_327LG();
-        var recepciones = new BLLRecepcion_327LG();
-        var ejemplares = new BLLEjemplar_327LG();
-        var control = new BLLDigitoVerificador_327LG();
-        var proveedor = new BLLDistribuidor_327LG().ObtenerDistribuidores_327LG().Single();
-        var libros = new BLLLibro_327LG().ObtenerLibros_327LG().OrderBy(l => l.ISBN_327LG).ToList();
+        var proveedor = distribuidores.ObtenerDistribuidores_327LG().Single();
+        var libros = catalogo.ObtenerLibros_327LG().OrderBy(l => l.ISBN_327LG).ToList();
         var primero = libros[0];
         var segundo = libros[1];
         int stock = ejemplares.ObtenerTodosEjemplares().Count;

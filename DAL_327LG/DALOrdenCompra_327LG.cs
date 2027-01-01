@@ -3,11 +3,11 @@ using Microsoft.Data.SqlClient;
 
 namespace DAL_327LG
 {
-    public class DALOrdenCompra_327LG : DALAbstracta_327LG
+    public class DALOrdenCompra_327LG : DALAbstracta_327LG, IDALOrdenCompra_327LG
     {
 
 
-        public void ActualizarEstadoOrden(Transaccion_327LG tx, string numero, EstadoOrden_327LG estado)
+        public void ActualizarEstadoOrden(ITransaccion_327LG tx, string numero, EstadoOrden_327LG estado)
         {
             using var cmd = tx.Comando("""
                 UPDATE OrdenCompra_327LG SET Estado_327LG = @estado
@@ -19,7 +19,7 @@ namespace DAL_327LG
                 throw new OperacionRechazada("La orden ya se cerró o no existe.", "The order is closed or missing.");
         }
 
-        public string GenerarOrdenCompra_327LG(Transaccion_327LG tx, string solicitud, BEOrdenCompra_327LG orden)
+        public string GenerarOrdenCompra_327LG(ITransaccion_327LG tx, string solicitud, BEOrdenCompra_327LG orden)
         {
             string numero = NumeracionCompras.Siguiente(tx, orden.Fecha_327LG, solicitud: false);
             using var cabecera = tx.Comando("""

@@ -17,13 +17,16 @@ namespace GUI_327LG
 {
     public partial class FormCambiarContraseña_327LG : Form, IObserverIdioma_327LG
     {
-        BLLUsuario_327LG bllUsuario_327LG;
-        LanguageManager_327LG LM_327LG;
-        public FormCambiarContraseña_327LG()
+        private readonly BLLUsuario_327LG bllUsuario_327LG;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormCambiarContraseña_327LG(
+            BLLUsuario_327LG bllUsuario_327LG,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllUsuario_327LG = bllUsuario_327LG;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            bllUsuario_327LG = new BLLUsuario_327LG();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
             Actualizar_327LG();
         }
@@ -52,7 +55,7 @@ namespace GUI_327LG
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 

@@ -3,6 +3,15 @@ namespace GUI_327LG;
 
 internal static class Grillas
 {
+    internal static void ConfigurarSeleccion(this DataGridView tabla)
+    {
+        tabla.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+        tabla.MultiSelect = false;
+        tabla.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+        tabla.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        tabla.RowHeadersVisible = false;
+    }
+
     // Una columna obligatoria ausente indica un problema al enlazar el formulario.
     internal static DataGridViewColumn Columna(this DataGridView tabla, string nombre) =>
         tabla.Columns[nombre] ?? throw new InvalidOperationException(

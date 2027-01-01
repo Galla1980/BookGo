@@ -1,3 +1,4 @@
+using Services_327LG.Observer_327LG;
 using BE_327LG;
 using BLL_327LG;
 using System;
@@ -14,15 +15,17 @@ namespace GUI_327LG.Reportes
 {
     public partial class FormReporteOrdenCompra_327LG : Form
     {
-        BLLOrdenCompra_327LG bllOrdenCompra = new BLLOrdenCompra_327LG();
-        public FormReporteOrdenCompra_327LG()
+        private readonly IBLLOrdenCompra_327LG bllOrdenCompra;
+        private readonly LanguageManager_327LG LM_327LG;
+
+        public FormReporteOrdenCompra_327LG(
+            IBLLOrdenCompra_327LG bllOrdenCompra,
+            LanguageManager_327LG LM_327LG)
         {
+            this.bllOrdenCompra = bllOrdenCompra;
+            this.LM_327LG = LM_327LG;
             InitializeComponent();
-            dgvOrdenes.MultiSelect = false;
-            dgvOrdenes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvOrdenes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgvOrdenes.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            dgvOrdenes.RowHeadersVisible = false;
+            dgvOrdenes.ConfigurarSeleccion();
         }
 
         private void FormReporteOrdenCompra_Load(object sender, EventArgs e)
@@ -50,7 +53,7 @@ namespace GUI_327LG.Reportes
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
     }

@@ -24,13 +24,13 @@ internal static class Errores
             : "No se pudo completar la operación. Revisá su estado antes de reintentar."
     };
 
-    internal static void Mostrar(Exception error, [CallerMemberName] string origen = "")
+    internal static void Mostrar(Exception error, LanguageManager_327LG? idiomas, [CallerMemberName] string origen = "")
     {
         // Un cuadro de diálogo ocultaría el fallo y bloquearía la ejecución de las pruebas.
         if (Verificando) ExceptionDispatchInfo.Capture(error).Throw();
         if (error is not OperacionRechazada)
             Trace.TraceError("BookGo · {0} · {1}", origen, error.GetType().Name);
-        bool ingles = LanguageManager_327LG.Instance_327LG.Idioma_327LG == "english";
+        bool ingles = idiomas?.Idioma_327LG == "english";
         MessageBoxPersonalizado.Show(Mensaje(error, ingles), "Book&Go", ingles ? "OK" : "Aceptar",
             error is OperacionRechazada ? MessageBoxIcon.Warning : MessageBoxIcon.Error);
     }

@@ -7,20 +7,26 @@ namespace GUI_327LG.GUIRF1
 {
     public partial class FormRegDevolucion_327LG : Form, IObserverIdioma_327LG
     {
-        LanguageManager_327LG LM_327LG;
 
-        BLLPrestamo_327LG bllPrestamo_327LG;
 
         private string? dniCliente_327LG;
         private Estado_327LG Estado = Estado_327LG.Disponible;
 
-        public FormRegDevolucion_327LG()
+        private readonly LanguageManager_327LG LM_327LG;
+        private readonly IBLLPrestamo_327LG bllPrestamo_327LG;
+        private readonly FabricaFormularios ventanas;
+
+        public FormRegDevolucion_327LG(
+            LanguageManager_327LG LM_327LG,
+            IBLLPrestamo_327LG bllPrestamo_327LG,
+            FabricaFormularios ventanas)
         {
+            this.LM_327LG = LM_327LG;
+            this.bllPrestamo_327LG = bllPrestamo_327LG;
+            this.ventanas = ventanas;
             InitializeComponent();
-            LM_327LG = LanguageManager_327LG.Instance_327LG;
             LM_327LG.AgregarObservador_327LG(this);
 
-            bllPrestamo_327LG = new BLLPrestamo_327LG();
 
             dgvPrestamos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvPrestamos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -42,7 +48,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
         private void btnRegistrarDevolucion_Click(object sender, EventArgs e)
@@ -71,7 +77,8 @@ namespace GUI_327LG.GUIRF1
                         _ => throw new ArgumentOutOfRangeException(nameof(motivo))
                     };
                     Informar(aviso);
-                    using var formulario = new FormRegSancion_327LG { razon = BLLPrestamo_327LG.Razon(motivo) };
+                    using var formulario = ventanas.Crear<FormRegSancion_327LG>();
+                    formulario.razon = BLLPrestamo_327LG.Razon(motivo);
                     if (formulario.ShowDialog(this) == DialogResult.OK)
                         confirmadas.Add(motivo, formulario.descripcion);
                 }
@@ -83,7 +90,7 @@ namespace GUI_327LG.GUIRF1
             }
             catch (Exception ex)
             {
-                Errores.Mostrar(ex);
+                Errores.Mostrar(ex, LM_327LG);
             }
         }
 
