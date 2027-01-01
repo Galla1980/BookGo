@@ -1,6 +1,5 @@
 using BE_327LG;
 using BLL_327LG;
-using DAL_327LG;
 using Services_327LG.Observer_327LG;
 using System;
 using System.Collections.Generic;

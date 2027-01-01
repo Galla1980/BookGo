@@ -54,8 +54,33 @@ using (var demo = new SesionDemo())
            "Consultas sin usuario ni distribuidor");
     var lector = clientes.Single(c => c.DNI_327LG == "00000013");
     var libro = ejemplares.Single(e => e.nroEjemplar_327LG == 4);
-    prestamos.RegistrarPrestamo_327LG(lector, libro);
     var ejemplarBLL = new BLLEjemplar_327LG();
+
+    // En esta base efímera, un operador inexistente hace fallar la FK de la bitácora.
+    // La prueba alcanza el final de la operación, después de la factura o sanción.
+    bool FallaAuditoria(Action operacion)
+    {
+        string original = sesion.dni_327LG;
+        try
+        {
+            sesion.dni_327LG = "sin-operador";
+            operacion();
+            return false;
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 547 &&
+            ex.Message.Contains("Usuario_327LG", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+        finally { sesion.dni_327LG = original; }
+    }
+
+    Exigir(FallaAuditoria(() => prestamos.RegistrarPrestamo_327LG(lector, libro)) &&
+        prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Count == 0 &&
+        new BLLFactura_327LG().ObtenerFacturas_327LG().Count == 1 &&
+        ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 4).Estado_327LG == Estado_327LG.Disponible &&
+        control.CompararDigito_327LG().Count == 0, "Un fallo de auditoría revierte préstamo, reserva y seña");
+    prestamos.RegistrarPrestamo_327LG(lector, libro);
     bool Rechaza(Action operacion)
     {
         try { operacion(); return false; }
@@ -69,18 +94,49 @@ using (var demo = new SesionDemo())
         "Si el cliente ya tiene un préstamo se revierte la reserva");
     var alta = prestamos.ObtenerPrestamos_327LG("00000013").Single();
     Exigir(alta.Activo_327LG && alta.Ejemplar_327LG.Estado_327LG == Estado_327LG.Prestado, "Alta de préstamo");
-    alta.FechaDevolucion_327LG = DateTime.Now;
-    alta.Activo_327LG = false;
-    alta.Ejemplar_327LG.Estado_327LG = Estado_327LG.Disponible;
+    Exigir(prestamos.BuscarPrestamo(alta.nroPrestamo_327LG)?.Cliente_327LG.DNI_327LG == lector.DNI_327LG &&
+        prestamos.BuscarPrestamo(-1) == null && prestamos.ConsultarSituacion(lector.DNI_327LG) == SituacionLector.PrestamoActivo,
+        "Búsqueda por número y estado del lector");
+    var facturas = new BLLFactura_327LG().ObtenerFacturas_327LG();
+    Exigir(facturas.Count == 2 && facturas.Single(f => f.Cliente_327LG.DNI_327LG == lector.DNI_327LG).Monto_327LG == BLLPrestamo_327LG.ImporteSeña,
+        "Una sola seña por préstamo confirmado");
+    Exigir(BLLPrestamo_327LG.EvaluarDevolucion(alta, Estado_327LG.Disponible, alta.FechaADevolver_327LG).Count == 0 &&
+        BLLPrestamo_327LG.EvaluarDevolucion(alta, Estado_327LG.Dañado, alta.FechaADevolver_327LG.AddDays(1))
+            .SequenceEqual(new[] { MotivoSancion.Demora, MotivoSancion.Daño }), "Vencimiento y daño simultáneo");
+    Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Prestado)), "Estado de devolución inválido");
+    var daño = new Dictionary<MotivoSancion, string> { [MotivoSancion.Daño] = "Tapa dañada" };
+    var sanciones = new BLLSancion_327LG();
+    Exigir(FallaAuditoria(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Dañado, daño)) &&
+        prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single().Activo_327LG &&
+        sanciones.ObtenerSanciones_327LG(lector.DNI_327LG).Count == 0 &&
+        control.CompararDigito_327LG().Count == 0, "Un fallo de auditoría revierte devolución y sanción");
     var numero = alta.nroPrestamo_327LG;
     alta.nroPrestamo_327LG = -1;
-    Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta)) &&
+    Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Disponible)) &&
         ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 4).Estado_327LG == Estado_327LG.Prestado,
         "La devolución fallida conserva el ejemplar prestado");
     alta.nroPrestamo_327LG = numero;
-    prestamos.RegistrarDevolucion_327LG(alta);
-    Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta)), "No se puede duplicar la devolución");
+    prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Disponible);
+    Exigir(Rechaza(() => prestamos.RegistrarDevolucion_327LG(alta, Estado_327LG.Disponible)), "No se puede duplicar la devolución");
     Exigir(!prestamos.ObtenerPrestamos_327LG("00000013").Single().Activo_327LG, "Devolución");
+    Exigir(prestamos.ConsultarSituacion(lector.DNI_327LG) == SituacionLector.Habilitado, "El lector puede volver a pedir un libro");
+    prestamos.RegistrarPrestamo_327LG(lector, otro);
+    var segundo = prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single(p => p.Activo_327LG);
+    prestamos.RegistrarDevolucion_327LG(segundo, Estado_327LG.Dañado, daño);
+    Exigir(sanciones.ObtenerSanciones_327LG(lector.DNI_327LG).Single().Descripcion == "Tapa dañada" &&
+        ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 5).Estado_327LG == Estado_327LG.Dañado,
+        "Daño y sanción confirmados juntos");
+    foreach (int numeroEjemplar in new[] { 4, 6 })
+    {
+        prestamos.RegistrarPrestamo_327LG(lector, ejemplares.Single(e => e.nroEjemplar_327LG == numeroEjemplar));
+        var activo = prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single(p => p.Activo_327LG);
+        prestamos.RegistrarDevolucion_327LG(activo, Estado_327LG.Dañado, daño);
+    }
+    var disponible = ejemplares.Single(e => e.nroEjemplar_327LG == 2);
+    Exigir(prestamos.ConsultarSituacion(lector.DNI_327LG) == SituacionLector.LimiteDeSanciones &&
+        Rechaza(() => prestamos.RegistrarPrestamo_327LG(lector, disponible)) &&
+        ejemplarBLL.ObtenerTodosEjemplares().Single(e => e.nroEjemplar_327LG == 2).Estado_327LG == Estado_327LG.Disponible,
+        "La capa de negocio rechaza el alta al alcanzar tres sanciones");
     Exigir(control.CompararDigito_327LG().Count == 0, "Integridad final");
     var reemplazo = Contrasenas_327LG.GenerarInicial();
     usuarios.CambiarContraseña_327LG(SesionDemo.Clave, reemplazo);

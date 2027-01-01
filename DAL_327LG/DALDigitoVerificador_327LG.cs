@@ -1,5 +1,4 @@
 using BE_327LG;
-using Microsoft.Data.SqlClient;
 using Services_327LG;
 using System;
 using System.Collections.Generic;
@@ -25,122 +24,62 @@ namespace DAL_327LG
             return $"SELECT * FROM dbo.[{tabla}]";
         }
 
-        public string CalcularDigitoVerificadorHorizontal_327LG(BEDigitoVerificador_327LG dv)
+        public BEDigitoVerificador_327LG Calcular(Transaccion_327LG tx, string tabla)
         {
-            BigInteger sumaTotal = 0;
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
+            // Acumular ambos controles sobre las mismas filas, sin copiar la tabla en memoria.
+            using var cmd = tx.Comando(Consulta(tabla));
+            using var filas = cmd.ExecuteReader();
+            var columnas = new BigInteger[filas.FieldCount];
+            BigInteger horizontal = 0;
+            bool hayFilas = false;
+            while (filas.Read())
             {
-                string consulta = Consulta(dv.NombreTabla_327LG);
-                SqlCommand cmd = new SqlCommand(consulta, con);
-                con.Open();
-                SqlDataReader rdr = cmd.ExecuteReader();
-                while (rdr.Read())
+                hayFilas = true;
+                BigInteger sumaFila = 0;
+                for (int i = 0; i < columnas.Length; i++)
                 {
-                    object[] datos = new object[rdr.FieldCount];
-                    rdr.GetValues(datos);
-                    BigInteger sumaParcial = 0;
-                    foreach (object o in datos)
-                    {
-                        string hex = Encriptador_327LG.HashIntegridad(o?.ToString() ?? string.Empty);
-                        BigInteger num = BigInteger.Parse("00" + hex, NumberStyles.HexNumber);
-                        sumaParcial += num;
-                    }
-                    string hex2 = Encriptador_327LG.HashIntegridad(sumaParcial.ToString());
-                    sumaParcial = BigInteger.Parse("00" + hex2, NumberStyles.HexNumber);
-                    sumaTotal += sumaParcial;
+                    var valor = Valor(filas.GetValue(i).ToString() ?? string.Empty);
+                    sumaFila += valor;
+                    columnas[i] += valor;
                 }
+                horizontal += Valor(sumaFila.ToString());
             }
-            return sumaTotal.ToString("X");
+
+            BigInteger vertical = 0;
+            if (hayFilas)
+                foreach (var suma in columnas)
+                    vertical += Valor(suma.ToString());
+
+            return new BEDigitoVerificador_327LG(tabla, horizontal.ToString("X"), vertical.ToString("X"));
         }
-        public string CalcularDigitoVerificadorVertical_327LG(BEDigitoVerificador_327LG dv)
+
+        private static BigInteger Valor(string texto) =>
+            BigInteger.Parse("00" + Encriptador_327LG.HashIntegridad(texto), NumberStyles.HexNumber);
+
+        public void GuardarDigitoVerificador_327LG(Transaccion_327LG tx, BEDigitoVerificador_327LG dv)
         {
-            BigInteger sumaTotal = 0;
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string consulta = Consulta(dv.NombreTabla_327LG);
-                SqlCommand cmd = new SqlCommand(consulta, con);
-                con.Open();
-                SqlDataReader rdr = cmd.ExecuteReader();
-                List<object[]> registros = new List<object[]>();
-                while (rdr.Read())
-                {
-                    object[] fila = new object[rdr.FieldCount];
-                    rdr.GetValues(fila);
-                    registros.Add(fila);
-                }
-                rdr.Close();
-                if (registros.Count > 0)
-                {
-                    for (int col = 0; col < registros[0].Length; col++)
-                    {
-                        BigInteger sumaColumna = 0;
-
-                        foreach (var fila in registros)
-                        {
-                            string texto = fila[col]?.ToString() ?? "";
-                            string hex = Encriptador_327LG.HashIntegridad(texto);
-
-                            try
-                            {
-                                BigInteger valor = BigInteger.Parse("00" + hex, NumberStyles.HexNumber);
-                                sumaColumna += valor;
-                            }
-                            catch
-                            {
-
-                            }
-                        }
-                        string hexCol = Encriptador_327LG.HashIntegridad(sumaColumna.ToString());
-                        sumaColumna = BigInteger.Parse("00" + hexCol, NumberStyles.HexNumber);
-
-                        sumaTotal += sumaColumna;
-                    }
-                }
-            }
-            return sumaTotal.ToString("X");
+            using var cmd = tx.Comando("""
+                UPDATE DigitoVerificador_327LG
+                SET DigitoHorizontal_327LG = @horizontal, DigitoVertical_327LG = @vertical
+                WHERE NombreTabla_327LG = @nombre
+                """);
+            cmd.Parameters.AddWithValue("@horizontal", dv.DigitoVerificadorHorizontal_327LG);
+            cmd.Parameters.AddWithValue("@vertical", dv.DigitoVerificadorVertical_327LG);
+            cmd.Parameters.AddWithValue("@nombre", dv.NombreTabla_327LG);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException($"Falta el control de integridad de {dv.NombreTabla_327LG}.");
         }
-        public void GuardarDigitoVerificador_327LG(BEDigitoVerificador_327LG dv)
+
+        public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG(Transaccion_327LG tx)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string consulta = "SELECT COUNT(*) FROM DigitoVerificador_327LG WHERE NombreTabla_327LG = @nombre";
-                SqlCommand cmd = new SqlCommand(consulta, con);
-                cmd.Parameters.AddWithValue("@nombre", dv.NombreTabla_327LG);
-                con.Open();
-                int existe = (int)cmd.ExecuteScalar();
-                if (existe > 0)
-                {
-                    string queryUpdate = @"UPDATE DigitoVerificador_327LG SET DigitoHorizontal_327LG = @horizontal, DigitoVertical_327LG = @vertical WHERE NombreTabla_327LG = @nombre";
-
-                    cmd = new SqlCommand(queryUpdate, con);
-                    cmd.Parameters.AddWithValue("@horizontal", dv.DigitoVerificadorHorizontal_327LG);
-                    cmd.Parameters.AddWithValue("@vertical", dv.DigitoVerificadorVertical_327LG);
-                    cmd.Parameters.AddWithValue("@nombre", dv.NombreTabla_327LG);
-
-                    cmd.ExecuteNonQuery();
-                }
-            }
-
-        }
-        public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG()
-        {
-            List<BEDigitoVerificador_327LG> lista = new List<BEDigitoVerificador_327LG>();
-
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd = new SqlCommand("SELECT * FROM DigitoVerificador_327LG", con);
-                con.Open();
-
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    BEDigitoVerificador_327LG dv = new BEDigitoVerificador_327LG(reader.GetString(reader.GetOrdinal("NombreTabla_327LG")), reader.GetString(reader.GetOrdinal("DigitoHorizontal_327LG"))
-                        , reader.GetString(reader.GetOrdinal("DigitoVertical_327LG")));
-
-                    lista.Add(dv);
-                }
-            }
+            using var cmd = tx.Comando("""
+                SELECT NombreTabla_327LG, DigitoHorizontal_327LG, DigitoVertical_327LG
+                FROM DigitoVerificador_327LG
+                """);
+            using var reader = cmd.ExecuteReader();
+            var lista = new List<BEDigitoVerificador_327LG>();
+            while (reader.Read())
+                lista.Add(new BEDigitoVerificador_327LG(reader.GetString(0), reader.GetString(1), reader.GetString(2)));
             return lista;
         }
     }

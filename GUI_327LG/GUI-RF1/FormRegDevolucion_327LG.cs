@@ -10,11 +10,9 @@ namespace GUI_327LG.GUIRF1
         LanguageManager_327LG LM_327LG;
 
         BLLPrestamo_327LG bllPrestamo_327LG;
-        BLLSancion_327LG bllSancion_327LG;
-        BLLEjemplar_327LG bLLEjemplar_327LG;
 
         private string? dniCliente_327LG;
-        string Estado = Estado_327LG.Disponible.ToString();
+        private Estado_327LG Estado = Estado_327LG.Disponible;
 
         public FormRegDevolucion_327LG()
         {
@@ -23,8 +21,6 @@ namespace GUI_327LG.GUIRF1
             LM_327LG.AgregarObservador_327LG(this);
 
             bllPrestamo_327LG = new BLLPrestamo_327LG();
-            bllSancion_327LG = new BLLSancion_327LG();
-            bLLEjemplar_327LG = new BLLEjemplar_327LG();
 
             dgvPrestamos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvPrestamos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -39,9 +35,10 @@ namespace GUI_327LG.GUIRF1
             {
                 LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
 
-                if (bllPrestamo_327LG.ObtenerPrestamos_327LG(txtDNICliente.Text).Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
+                var resultados = bllPrestamo_327LG.ObtenerPrestamos_327LG(txtDNICliente.Text);
+                if (resultados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
                 dniCliente_327LG = txtDNICliente.Text;
-                CargarGrillaPrestamos_327LG(dniCliente_327LG);
+                MostrarPrestamos(resultados);
             }
             catch (Exception ex)
             {
@@ -56,71 +53,32 @@ namespace GUI_327LG.GUIRF1
                 if (dgvPrestamos.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
                 if (dgvPrestamos.SelectedRows[0].Cells[0].Value is not int numero)
                     throw new InvalidOperationException(LM_327LG.ObtenerString("exception.seleccione_prestamo"));
-                var prestamo = bllPrestamo_327LG.ObtenerPrestamos_327LG(null).FirstOrDefault(x => x.nroPrestamo_327LG == numero);
+                var prestamo = bllPrestamo_327LG.BuscarPrestamo(numero);
                 if (prestamo == null || !prestamo.Activo_327LG || prestamo.FechaDevolucion_327LG.HasValue)
                 {
                     CargarGrillaPrestamos_327LG(dniCliente_327LG);
                     throw new InvalidOperationException(LM_327LG.ObtenerString(prestamo == null
                         ? "exception.prestamos_no_encontrados" : "exception.prestamo_ya_devuelto"));
                 }
-                BEEjemplar_327LG ejemplar = prestamo.Ejemplar_327LG;
-                ejemplar.Estado_327LG = Estado_327LG.Disponible;
-                prestamo.FechaDevolucion_327LG = DateTime.Today;
-                prestamo.Activo_327LG = false;
-
-                if (prestamo.FechaADevolver_327LG < DateTime.Today)
+                var confirmadas = new Dictionary<MotivoSancion, string>();
+                foreach (var motivo in BLLPrestamo_327LG.EvaluarDevolucion(prestamo, Estado, DateTime.Today))
                 {
-                    MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.prestamo_vencido"), LM_327LG.ObtenerString("messagebox.titulo.prestamo_vencido"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-                    using (FormRegSancion_327LG formRegistrarSancion = new FormRegSancion_327LG())
+                    string aviso = motivo switch
                     {
-                        formRegistrarSancion.razon = "Devolución tardía";
-                        formRegistrarSancion.ShowDialog();
-                        if (formRegistrarSancion.DialogResult == DialogResult.OK)
-                        {
-                            BESancion_327LG sancion = new BESancion_327LG(prestamo.Cliente_327LG, prestamo, formRegistrarSancion.descripcion, formRegistrarSancion.razon);
-                            bllSancion_327LG.RegistrarSancion_327LG(sancion);
-                            MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.sancion_cargada"), LM_327LG.ObtenerString("messagebox.titulo.sancion_cargada"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-
-                        }
-                    }
+                        MotivoSancion.Demora => "prestamo_vencido",
+                        MotivoSancion.Daño => "libro_danado",
+                        MotivoSancion.Extravío => "libro_desaparecido",
+                        _ => throw new ArgumentOutOfRangeException(nameof(motivo))
+                    };
+                    Informar(aviso);
+                    using var formulario = new FormRegSancion_327LG { razon = BLLPrestamo_327LG.Razon(motivo) };
+                    if (formulario.ShowDialog(this) == DialogResult.OK)
+                        confirmadas.Add(motivo, formulario.descripcion);
                 }
-                if (Estado == Estado_327LG.Dañado.ToString())
-                {
-                    MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.libro_danado"), LM_327LG.ObtenerString("messagebox.titulo.libro_danado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-                    using (FormRegSancion_327LG formRegistrarSancion = new FormRegSancion_327LG())
-                    {
-                        formRegistrarSancion.razon = "Libro dañado";
-                        ejemplar.Estado_327LG = Estado_327LG.Dañado;
-                        formRegistrarSancion.ShowDialog();
-                        if (formRegistrarSancion.DialogResult == DialogResult.OK)
-                        {
-                            BESancion_327LG sancion = new BESancion_327LG(prestamo.Cliente_327LG, prestamo, formRegistrarSancion.descripcion, formRegistrarSancion.razon);
-                            bllSancion_327LG.RegistrarSancion_327LG(sancion);
-                            MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.sancion_cargada"), LM_327LG.ObtenerString("messagebox.titulo.sancion_cargada"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
 
-                        }
-                    }
-                }
-                if (Estado == Estado_327LG.Desaparecido.ToString())
-                {
-                    MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.libro_desaparecido"), LM_327LG.ObtenerString("messagebox.titulo.libro_desaparecido"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-                    using (FormRegSancion_327LG formRegistrarSancion = new FormRegSancion_327LG())
-                    {
-                        formRegistrarSancion.razon = "Libro desaparecido";
-                        formRegistrarSancion.ShowDialog();
-                        ejemplar.Estado_327LG = Estado_327LG.Desaparecido;
-                        if (formRegistrarSancion.DialogResult == DialogResult.OK)
-                        {
-                            BESancion_327LG sancion = new BESancion_327LG(prestamo.Cliente_327LG, prestamo, formRegistrarSancion.descripcion, formRegistrarSancion.razon);
-                            bllSancion_327LG.RegistrarSancion_327LG(sancion);
-                            MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.sancion_cargada"), LM_327LG.ObtenerString("messagebox.titulo.sancion_cargada"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-
-                        }
-
-                    }
-                }
-                bllPrestamo_327LG.RegistrarDevolucion_327LG(prestamo);
-                MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.devolucion_cargada"), LM_327LG.ObtenerString("messagebox.titulo.devolucion_cargada"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
+                bllPrestamo_327LG.RegistrarDevolucion_327LG(prestamo, Estado, confirmadas);
+                if (confirmadas.Count > 0) Informar("sancion_cargada");
+                Informar("devolucion_cargada");
                 CargarGrillaPrestamos_327LG(null);
             }
             catch (Exception ex)
@@ -129,9 +87,20 @@ namespace GUI_327LG.GUIRF1
             }
         }
 
-        private void CargarGrillaPrestamos_327LG(string? dniCliente)
+        private void Informar(string clave)
         {
-            var linq = from x in bllPrestamo_327LG.ObtenerPrestamos_327LG(dniCliente) select new { nroPrestamo = x.nroPrestamo_327LG, FechaDevolucion = x.FechaDevolucion_327LG, FechaADevolver = x.FechaADevolver_327LG, TituloLibro = x.Ejemplar_327LG.libro_327LG.titulo_327LG, Estado = x.Activo_327LG };
+            LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
+            MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje." + clave),
+                LM_327LG.ObtenerString("messagebox.titulo." + clave),
+                LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
+        }
+
+        private void CargarGrillaPrestamos_327LG(string? dniCliente) =>
+            MostrarPrestamos(bllPrestamo_327LG.ObtenerPrestamos_327LG(dniCliente));
+
+        private void MostrarPrestamos(List<BEPrestamo_327LG> prestamos)
+        {
+            var linq = from x in prestamos select new { nroPrestamo = x.nroPrestamo_327LG, FechaDevolucion = x.FechaDevolucion_327LG, FechaADevolver = x.FechaADevolver_327LG, TituloLibro = x.Ejemplar_327LG.libro_327LG.titulo_327LG, Estado = x.Activo_327LG };
             dgvPrestamos.DataSource = linq.ToList();
             dgvPrestamos.Columns[4].Visible = false;
             foreach (DataGridViewRow row in dgvPrestamos.Rows)
@@ -144,9 +113,8 @@ namespace GUI_327LG.GUIRF1
                 {
                     row.DefaultCellStyle.BackColor = Color.MistyRose;
                 }
-                if (dgvPrestamos.Rows.Count > 0)
-                    dgvPrestamos.ClearSelection();
             }
+            dgvPrestamos.ClearSelection();
             dgvPrestamos.Columns[0].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nro_prestamo");
             dgvPrestamos.Columns[1].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_devolucion");
             dgvPrestamos.Columns[2].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_a_devolver");
@@ -189,18 +157,18 @@ namespace GUI_327LG.GUIRF1
             cmbEstadoLibro.Items.Add(LM_327LG.ObtenerString("combobox.itemDanado"));
             cmbEstadoLibro.Items.Add(LM_327LG.ObtenerString("combobox.itemDesaparecido"));
 
-            if (Estado == Estado_327LG.Disponible.ToString()) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDisponible");
-            else if (Estado == Estado_327LG.Dañado.ToString()) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDanado");
-            else if (Estado == Estado_327LG.Desaparecido.ToString()) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDesaparecido");
+            if (Estado == Estado_327LG.Disponible) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDisponible");
+            else if (Estado == Estado_327LG.Dañado) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDanado");
+            else if (Estado == Estado_327LG.Desaparecido) cmbEstadoLibro.Text = LM_327LG.ObtenerString("combobox.itemDesaparecido");
 
             CargarGrillaPrestamos_327LG(dniCliente_327LG);
         }
 
         private void cmbEstadoLibro_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDisponible")) Estado = Estado_327LG.Disponible.ToString();
-            else if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDanado")) Estado = Estado_327LG.Dañado.ToString();
-            else if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDesaparecido")) Estado = Estado_327LG.Desaparecido.ToString();
+            if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDisponible")) Estado = Estado_327LG.Disponible;
+            else if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDanado")) Estado = Estado_327LG.Dañado;
+            else if (cmbEstadoLibro.Text == LM_327LG.ObtenerString("combobox.itemDesaparecido")) Estado = Estado_327LG.Desaparecido;
         }
     }
 }

@@ -1,10 +1,8 @@
 using BLL_327LG;
-using iTextSharp.text;
-using iTextSharp.text.pdf;
+using GUI_327LG.Reportes;
 using Services_327LG;
 using Services_327LG.Observer_327LG;
 using System.Data;
-using iTextFont = iTextSharp.text.Font;
 
 namespace GUI_327LG.GUI_Gestion_Usuarios
 {
@@ -33,7 +31,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             dgvEventos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvEventos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dtpFechaInicio.Value = DateTime.Now.AddDays(-3);
-            CargarGrilla_327LG(null, null, null, null, DateTime.Now.AddDays(-3), DateTime.Now);
+            CargarGrilla_327LG(bLLEvento_327LG.ObtenerEventos_327LG(null, DateTime.Now.AddDays(-3), DateTime.Now, null, null, null));
             CargarcmbLogin();
             CargarcmbModulo();
             CargarcmbEvento();
@@ -127,7 +125,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             dtpFechaFin.Value = DateTime.Now;
             chkFiltrarFecha.Checked = false;
             CargarcmbEvento();
-            CargarGrilla_327LG(null, null, null, null, DateTime.Now.AddDays(-3), DateTime.Now);
+            CargarGrilla_327LG(bLLEvento_327LG.ObtenerEventos_327LG(null, DateTime.Now.AddDays(-3), DateTime.Now, null, null, null));
         }
         private void btnAplicar_Click(object sender, EventArgs e)
         {
@@ -146,8 +144,10 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                     fechaInicio = dtpFechaInicio.Value.Date;
                     fechaFin = dtpFechaFin.Value.Date;
                 }
-                if (bLLEvento_327LG.ObtenerEventos_327LG(login, fechaInicio, fechaFin, modulo, evento, criticidad).Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.NoHayEventos"));
-                CargarGrilla_327LG(login, modulo, evento, criticidad, fechaInicio, fechaFin);
+                if (fechaInicio > fechaFin) throw new ArgumentException(LM_327LG.ObtenerString("exception.fechasInvalidas"));
+                var resultados = bLLEvento_327LG.ObtenerEventos_327LG(login, fechaInicio, fechaFin, modulo, evento, criticidad);
+                if (resultados.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.NoHayEventos"));
+                CargarGrilla_327LG(resultados);
             }
             catch (Exception ex)
             {
@@ -157,9 +157,9 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         }
 
-        private void CargarGrilla_327LG(string? login, string? modulo, string? evento, int? criticidad, DateTime? fechaInicio, DateTime? fechaFin)
+        private void CargarGrilla_327LG(List<Evento_327LG> eventos)
         {
-            var linq = from x in bLLEvento_327LG.ObtenerEventos_327LG(login, fechaInicio, fechaFin, modulo, evento, criticidad)
+            var linq = from x in eventos
                        orderby x.IdEvento_327LG descending
                        select new
                        {
@@ -189,7 +189,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             {
                 LM_327LG.CargarFormulario_327LG("FormBitacoraEventos_327LG");
                 if (dgvEventos.Rows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.sinDatosParaExportar"));
-                SaveFileDialog saveFileDialog = new SaveFileDialog();
+                using var saveFileDialog = new SaveFileDialog();
                 saveFileDialog.Filter = "PDF files (*.pdf)|*.pdf";
                 saveFileDialog.FileName = "Eventos.pdf";
                 List<Evento_327LG> listaEventos = new List<Evento_327LG>();
@@ -211,7 +211,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
                 if (saveFileDialog.ShowDialog() == DialogResult.OK)
                 {
                     string ruta = saveFileDialog.FileName;
-                    bLLEvento_327LG.ImprimirEventos_327LG(listaEventos, ruta);
+                    VisorPdf.GuardarYAbrir(ruta, PdfEvento.CrearPdf(listaEventos));
 
                 }
             }

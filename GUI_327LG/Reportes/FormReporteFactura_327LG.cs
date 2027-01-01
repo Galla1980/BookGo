@@ -54,7 +54,7 @@ namespace GUI_327LG.Reportes
             {
                 BEFactura_327LG bEFactura_327LG = bllFactura_327LG.ObtenerFacturas_327LG().Find(x=> x.nroFactura_327LG == Convert.ToInt32(dgvFacturas.SelectedRows[0].Cells[0].Value))
                     ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
-                bllFactura_327LG.GenerarReporte(bEFactura_327LG);
+                VisorPdf.Mostrar(PdfFactura.CrearPdf(bEFactura_327LG));
             }
             catch(Exception ex)
             {

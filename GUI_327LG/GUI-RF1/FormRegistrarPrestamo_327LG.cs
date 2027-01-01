@@ -22,8 +22,6 @@ namespace GUI_327LG.GUIRF1
 
         BLLCliente_327LG bllCliente_327LG;
         BLLPrestamo_327LG bllPrestamo_327LG;
-        BLLEjemplar_327LG bllEjemplar_327LG;
-        BLLSancion_327LG bllSancion_327LG;
 
         BECliente_327LG? clienteSeleccionado;
         BEEjemplar_327LG? ejemplarPrestamo;
@@ -32,8 +30,6 @@ namespace GUI_327LG.GUIRF1
             InitializeComponent();
             bllCliente_327LG = new BLLCliente_327LG();
             bllPrestamo_327LG = new BLLPrestamo_327LG();
-            bllEjemplar_327LG = new BLLEjemplar_327LG();
-            bllSancion_327LG = new BLLSancion_327LG();
 
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -163,17 +159,23 @@ namespace GUI_327LG.GUIRF1
             {
                 if (dgvClientes.SelectedRows.Count == 0) throw new Exception(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 string dniSeleccionado = dgvClientes.SelectedRows[0].Cells["DNI_327LG"].Identificador();
-                if (bllPrestamo_327LG.ObtenerPrestamos_327LG(dniSeleccionado).Any(x => x.Activo_327LG == true)) throw new Exception(LM_327LG.ObtenerString("exception.prestamo_activo"));
-                if (bllSancion_327LG.ObtenerSanciones_327LG(dniSeleccionado).Count >= 3) throw new Exception(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
+                switch (bllPrestamo_327LG.ConsultarSituacion(dniSeleccionado))
+                {
+                    case SituacionLector.PrestamoActivo:
+                        throw new InvalidOperationException(LM_327LG.ObtenerString("exception.prestamo_activo"));
+                    case SituacionLector.LimiteDeSanciones:
+                        throw new InvalidOperationException(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
+                }
                 clienteSeleccionado = dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG
                     ?? throw new InvalidOperationException(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cliente_seleccionado") + " " + clienteSeleccionado.Nombre_327LG + " " + clienteSeleccionado.Apellido_327LG, LM_327LG.ObtenerString("messagebox.titulo.cliente_seleccionado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-        }
+            }
             catch (Exception ex)
             {
                 MessageBoxPersonalizado.Show(ex.Message, LM_327LG.ObtenerString("messagebox.titulo.error"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Error);
             }
-}
+        }
+
         private void FormRegistrarPrestamo_327LG_FormClosed(object sender, FormClosedEventArgs e)
         {
             LM_327LG.EliminarObservador_327LG(this);
@@ -184,13 +186,15 @@ namespace GUI_327LG.GUIRF1
             {
                 if (clienteSeleccionado == null) throw new Exception(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 if (ejemplarPrestamo == null) throw new Exception(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
-                var aviso = LM_327LG.Idioma_327LG == "english"
-                    ? "Register this loan and simulate a deposit of ARS 1,500? No payment will be made."
-                    : "¿Registrar el préstamo y simular una seña de $1.500? No se realizará ningún cobro.";
+                bool ingles = LM_327LG.Idioma_327LG == "english";
+                var cultura = System.Globalization.CultureInfo.GetCultureInfo(ingles ? "en-US" : "es-AR");
+                string importe = BLLPrestamo_327LG.ImporteSeña.ToString("N0", cultura);
+                var aviso = ingles
+                    ? $"Register this loan and simulate a deposit of ARS {importe}? No payment will be made."
+                    : $"¿Registrar el préstamo y simular una seña de ${importe}? No se realizará ningún cobro.";
                 if (MessageBox.Show(this, aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
                     return;
                 bllPrestamo_327LG.RegistrarPrestamo_327LG(clienteSeleccionado, ejemplarPrestamo);
-                new BLLFactura_327LG().GenerarFactura_327LG(clienteSeleccionado, 1500m, ejemplarPrestamo.libro_327LG);
                 LM_327LG.CargarFormulario_327LG("FormRegistrarPrestamo_327LG");
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.prestamo_registrado"), LM_327LG.ObtenerString("messagebox.titulo.prestamo_registrado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
                 this.DialogResult = DialogResult.OK;

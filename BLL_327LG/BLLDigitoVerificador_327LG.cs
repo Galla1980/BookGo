@@ -1,46 +1,41 @@
 using BE_327LG;
 using DAL_327LG;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace BLL_327LG
+namespace BLL_327LG;
+
+public class BLLDigitoVerificador_327LG
 {
-    public class BLLDigitoVerificador_327LG
+    private readonly DALDigitoVerificador_327LG dalDigito = new();
+
+    public void GuardarDigitoVerificador_327LG(BEDigitoVerificador_327LG digito) =>
+        Transaccion_327LG.Ejecutar(tx => Actualizar(tx, digito.NombreTabla_327LG));
+
+    internal void Actualizar(Transaccion_327LG tx, params string[] tablas)
     {
-        private readonly DALDigitoVerificador_327LG dalDigito;
+        foreach (var tabla in tablas)
+            dalDigito.GuardarDigitoVerificador_327LG(tx, dalDigito.Calcular(tx, tabla));
+    }
 
-        public BLLDigitoVerificador_327LG()
+    public List<string> CompararDigito_327LG()
+    {
+        var diferencias = new List<string>();
+        Transaccion_327LG.Ejecutar(tx =>
         {
-            dalDigito = new DALDigitoVerificador_327LG();
-
-        }
-
-        public void GuardarDigitoVerificador_327LG(BEDigitoVerificador_327LG digito)
-        {
-            digito.DigitoVerificadorHorizontal_327LG = dalDigito.CalcularDigitoVerificadorHorizontal_327LG(digito);
-            digito.DigitoVerificadorVertical_327LG = dalDigito.CalcularDigitoVerificadorVertical_327LG(digito);
-            dalDigito.GuardarDigitoVerificador_327LG(digito);
-        }
-
-        public List<string> CompararDigito_327LG()
-        {
-            List<string> lista = new List<string>();
-            foreach(BEDigitoVerificador_327LG item in dalDigito.ObtenerTodos_327LG())
+            foreach (var item in dalDigito.ObtenerTodos_327LG(tx))
             {
-                if(dalDigito.CalcularDigitoVerificadorHorizontal_327LG(item) != item.DigitoVerificadorHorizontal_327LG || dalDigito.CalcularDigitoVerificadorVertical_327LG(item) != item.DigitoVerificadorVertical_327LG)
-                {
-                    lista.Add(item.NombreTabla_327LG);
-                }
+                var actual = dalDigito.Calcular(tx, item.NombreTabla_327LG);
+                if (actual.DigitoVerificadorHorizontal_327LG != item.DigitoVerificadorHorizontal_327LG ||
+                    actual.DigitoVerificadorVertical_327LG != item.DigitoVerificadorVertical_327LG)
+                    diferencias.Add(item.NombreTabla_327LG);
             }
-            return lista;
-        }
+        });
+        return diferencias;
+    }
 
-        public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG()
-        {
-            return dalDigito.ObtenerTodos_327LG();
-        }
+    public List<BEDigitoVerificador_327LG> ObtenerTodos_327LG()
+    {
+        var lista = new List<BEDigitoVerificador_327LG>();
+        Transaccion_327LG.Ejecutar(tx => lista.AddRange(dalDigito.ObtenerTodos_327LG(tx)));
+        return lista;
     }
 }

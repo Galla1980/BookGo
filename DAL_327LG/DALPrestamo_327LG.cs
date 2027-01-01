@@ -6,62 +6,67 @@ namespace DAL_327LG
     public class DALPrestamo_327LG : DALAbstracta_327LG
     {
 
-        public void GuardarPrestamo_327LG(BEPrestamo_327LG prestamo)
+        public (bool PrestamoActivo, int Sanciones) ConsultarSituacion(string dni)
         {
             using var con = new SqlConnection(connectionString_327LG);
+            using var cmd = new SqlCommand("""
+                SELECT
+                    (SELECT COUNT(*) FROM Prestamo_327LG WHERE DNI_327LG = @dni AND Activo_327LG = 1),
+                    (SELECT COUNT(*) FROM Sancion_327LG WHERE DNI_327LG = @dni)
+                """, con);
+            cmd.Parameters.Add("@dni", System.Data.SqlDbType.NVarChar, 64).Value = dni;
             con.Open();
-            using var tx = con.BeginTransaction();
+            using var fila = cmd.ExecuteReader();
+            if (!fila.Read()) throw new InvalidOperationException("No se pudo consultar la situación del lector.");
+            return (fila.GetInt32(0) > 0, fila.GetInt32(1));
+        }
+
+        public void GuardarPrestamo_327LG(Transaccion_327LG tx, BEPrestamo_327LG prestamo)
+        {
             // Reservar el ejemplar dentro de la misma transacción que crea el préstamo.
-            using var reservar = new SqlCommand(@"
+            using var reservar = tx.Comando(@"
                 UPDATE Ejemplar_327LG SET Estado_327LG = N'Prestado'
-                WHERE nroEjemplar_327LG = @ejemplar AND Estado_327LG = N'Disponible'", con, tx);
+                WHERE nroEjemplar_327LG = @ejemplar AND ISBN_327LG = @isbn AND Estado_327LG = N'Disponible'");
             reservar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
+            reservar.Parameters.AddWithValue("@isbn", prestamo.Ejemplar_327LG.libro_327LG.ISBN_327LG);
             if (reservar.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("El ejemplar ya no está disponible.");
 
-            using var crear = new SqlCommand(@"
+            using var crear = tx.Comando(@"
                 INSERT Prestamo_327LG (FechaADevolver_327LG, nroEjemplar_327LG, Activo_327LG, DNI_327LG)
                 SELECT @vence, @ejemplar, 1, DNI_327LG FROM Cliente_327LG
                 WHERE DNI_327LG = @dni AND Activo_327LG = 1
-                AND NOT EXISTS (SELECT 1 FROM Prestamo_327LG WHERE DNI_327LG = @dni AND Activo_327LG = 1)", con, tx);
+                AND NOT EXISTS (SELECT 1 FROM Prestamo_327LG WHERE DNI_327LG = @dni AND Activo_327LG = 1)");
             crear.Parameters.AddWithValue("@vence", prestamo.FechaADevolver_327LG);
             crear.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             crear.Parameters.AddWithValue("@dni", prestamo.Cliente_327LG.DNI_327LG);
             if (crear.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("Cliente inactivo o con un préstamo abierto.");
-            tx.Commit();
         }
 
-        public void ActualizarPrestamo_327LG(BEPrestamo_327LG prestamo)
+        public void ActualizarPrestamo_327LG(Transaccion_327LG tx, BEPrestamo_327LG prestamo,
+            Estado_327LG estado, DateTime fecha)
         {
-            var estado = prestamo.Ejemplar_327LG.Estado_327LG;
-            if (prestamo.Activo_327LG || !prestamo.FechaDevolucion_327LG.HasValue ||
-                estado is not (Estado_327LG.Disponible or Estado_327LG.Dañado or Estado_327LG.Desaparecido))
-                throw new InvalidOperationException("Datos de devolución incompletos.");
-
-            using var con = new SqlConnection(connectionString_327LG);
-            con.Open();
-            using var tx = con.BeginTransaction();
-            using var ejemplar = new SqlCommand(@"
+            using var ejemplar = tx.Comando(@"
                 UPDATE Ejemplar_327LG SET Estado_327LG = @estado
-                WHERE nroEjemplar_327LG = @ejemplar AND Estado_327LG = N'Prestado'", con, tx);
+                WHERE nroEjemplar_327LG = @ejemplar AND Estado_327LG = N'Prestado'");
             ejemplar.Parameters.AddWithValue("@estado", estado.ToString());
             ejemplar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             if (ejemplar.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("El ejemplar no figura prestado.");
 
-            using var cerrar = new SqlCommand(@"
+            using var cerrar = tx.Comando(@"
                 UPDATE Prestamo_327LG SET FechaDevolucion_327LG = @fecha, Activo_327LG = 0
-                WHERE nroPrestamo_327LG = @id AND nroEjemplar_327LG = @ejemplar AND Activo_327LG = 1", con, tx);
-            cerrar.Parameters.AddWithValue("@fecha", prestamo.FechaDevolucion_327LG.Value);
+                WHERE nroPrestamo_327LG = @id AND nroEjemplar_327LG = @ejemplar AND DNI_327LG = @dni AND Activo_327LG = 1");
+            cerrar.Parameters.AddWithValue("@fecha", fecha);
+            cerrar.Parameters.AddWithValue("@dni", prestamo.Cliente_327LG.DNI_327LG);
             cerrar.Parameters.AddWithValue("@id", prestamo.nroPrestamo_327LG);
             cerrar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             if (cerrar.ExecuteNonQuery() != 1)
                 throw new InvalidOperationException("El préstamo no coincide o ya se cerró.");
-            tx.Commit();
         }
 
-        public List<BEPrestamo_327LG> ObtenerPrestamos_327LG(string? dni)
+        public List<BEPrestamo_327LG> ObtenerPrestamos_327LG(string? dni, int? numero = null)
         {
             List<BEPrestamo_327LG> listaPrestamos = new List<BEPrestamo_327LG>();
             using (SqlConnection con = new SqlConnection(connectionString_327LG))
@@ -76,10 +81,12 @@ namespace DAL_327LG
                 INNER JOIN Cliente_327LG c ON p.DNI_327LG = c.DNI_327LG
                 INNER JOIN Ejemplar_327LG e ON p.nroEjemplar_327LG = e.nroEjemplar_327LG
                 INNER JOIN Libro_327LG l ON e.ISBN_327LG = l.ISBN_327LG
-                WHERE  (@DNI IS NULL OR p.DNI_327LG = @DNI)";
+                WHERE (@DNI IS NULL OR p.DNI_327LG = @DNI)
+                  AND (@numero IS NULL OR p.nroPrestamo_327LG = @numero)";
 
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@DNI", (object?)dni ?? DBNull.Value);
+                using var cmd = new SqlCommand(query, con);
+                cmd.Parameters.Add("@DNI", System.Data.SqlDbType.NVarChar, 64).Value = (object?)dni ?? DBNull.Value;
+                cmd.Parameters.Add("@numero", System.Data.SqlDbType.Int).Value = (object?)numero ?? DBNull.Value;
                 con.Open();
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {

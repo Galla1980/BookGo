@@ -24,7 +24,8 @@ Choose Cora Prueba, reader `00000013`, and lend her one copy of *La casa de los 
 
 ## Engineering decisions
 
-- [SQL Server transactions](../DAL_327LG/DALPrestamo_327LG.cs) keep a loan and its copy in sync. If the reader already has a loan, the reservation rolls back.
+- The [Windows Forms interface](../GUI_327LG) handles confirmations and PDF reports. The [business layer](../BLL_327LG/BLLPrestamo_327LG.cs) applies lending rules and coordinates each operation. [Data access](../DAL_327LG/Transaccion_327LG.cs) manages SQL Server connections and transactions. [Entities](../BE_327LG) and [shared services](../Services_327LG) remain separate.
+- A loan, its copy reservation, the simulated deposit, audit entry and integrity checks commit together. Returning a copy includes any confirmed penalties in the same transaction. Integration tests simulate a failed audit entry and verify rollback in both cases.
 - [Filtered unique indexes](../Demo/Esquema.sql) enforce one active loan per reader and per copy.
 - The [integration checks](../Demo/Program.cs) cover successful transactions, rejected duplicates and rollback. [Unit tests](../Seguridad.Tests/ProteccionTests.cs) cover password handling and authenticated encryption.
 - [GitHub Actions](../.github/workflows/ci.yml) treats build warnings as errors and runs tests with LocalDB. The interface check also generates and reads the four types of [PDF reports](../GUI_327LG/VerificacionReportes.cs) in memory. A [separate workflow](../.github/workflows/security.yml) checks dependencies and files.

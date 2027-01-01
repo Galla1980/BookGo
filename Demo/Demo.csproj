@@ -6,7 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../BE_327LG/BE_327LG.csproj" />
     <ProjectReference Include="../BLL_327LG/BLL_327LG.csproj" />
+    <ProjectReference Include="../DAL_327LG/DAL_327LG.csproj" />
+    <ProjectReference Include="../Services_327LG/Services_327LG.csproj" />
     <EmbeddedResource Include="*.sql" />
   </ItemGroup>
 </Project>

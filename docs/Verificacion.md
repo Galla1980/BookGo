@@ -44,4 +44,6 @@ El modelo incluye 24 tablas, dos perfiles, tres lectores, cuatro títulos, seis 
 
 Si se interrumpe el proceso de forma abrupta, puede quedar una base temporal con prefijo `BookGoDemo_`. Las ejecuciones nuevas solo retiran la base creada por su propia sesión.
 
-El registro de la seña, las sanciones, la auditoría y los controles de integridad quedan fuera de la transacción que une préstamo y ejemplar. Los reportes utilizan iTextSharp.LGPLv2.Core. La verificación de interfaz genera en memoria la factura, la orden de compra, la bitácora en dos idiomas y las estadísticas con gráficos. Comprueba que cada PDF se pueda leer y que la primera página tenga contenido. Esta edición está pensada para una demostración local con datos sintéticos.
+En el alta, la reserva, el préstamo y la factura de la seña comparten una transacción. En la devolución, la transacción incluye el estado del ejemplar, el cierre y las sanciones confirmadas. Ambas operaciones incluyen la bitácora y los controles de integridad. Las pruebas simulan un operador inexistente en la base temporal para provocar un fallo de la bitácora y verificar la reversión de los cambios. La emisión del PDF ocurre por separado.
+
+Los reportes utilizan iTextSharp.LGPLv2.Core. La verificación de interfaz genera en memoria la factura, la orden de compra, la bitácora en dos idiomas y las estadísticas con gráficos. Comprueba que cada PDF se pueda leer y que la primera página tenga contenido. Esta edición está pensada para una demostración local con datos sintéticos.

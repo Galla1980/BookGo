@@ -46,7 +46,7 @@ namespace GUI_327LG.Reportes
                 BEOrdenCompra_327LG ordenCompra = bllOrdenCompra.ObtenerOrdenesCompra_327LG().Find(x => x.nroOrden_327LG == dgvOrdenes.SelectedRows[0].Cells[0].Texto())
                     ?? throw new InvalidOperationException("El registro seleccionado ya no está disponible.");
                 ordenCompra.LibrosSolcitados_327LG = bllOrdenCompra.ObtenerDetalles_327LG(ordenCompra.nroOrden_327LG);
-                bllOrdenCompra.GenerarReporte_327LG(ordenCompra);
+                VisorPdf.Mostrar(PdfOrdenCompra.CrearPdf(ordenCompra));
             }
             catch (Exception ex)
             {

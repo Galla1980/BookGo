@@ -34,27 +34,13 @@ namespace GUI_327LG.Reportes
                 return;
             }
 
-            string ruta = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + "_ReporteCombinado.pdf");
             try
             {
-                File.WriteAllBytes(ruta, CrearPdf(rankingLibros, rankingClientes, serieMensual));
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ruta) { UseShellExecute = true });
+                VisorPdf.Mostrar(CrearPdf(rankingLibros, rankingClientes, serieMensual));
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error al generar o abrir el PDF: {ex.Message}");
-            }
-            finally
-            {
-                var timer = new System.Windows.Forms.Timer { Interval = 10000 };
-                timer.Tick += (_, _) =>
-                {
-                    timer.Dispose();
-                    try { File.Delete(ruta); }
-                    catch (IOException) { /* El visor todavía tiene abierto el informe. */ }
-                    catch (UnauthorizedAccessException) { /* El archivo no se puede eliminar. */ }
-                };
-                timer.Start();
             }
         }
 

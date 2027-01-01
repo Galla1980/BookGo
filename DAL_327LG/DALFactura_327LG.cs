@@ -11,19 +11,15 @@ namespace DAL_327LG
     public class DALFactura_327LG : DALAbstracta_327LG
     {
 
-        public void GuardarFactura_327LG(BEFactura_327LG factura)
+        public void GuardarFactura_327LG(Transaccion_327LG tx, BEFactura_327LG factura)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = "INSERT INTO Factura_327LG (Fecha_327LG, DNI_327LG, Monto_327LG, ISBN_327LG) VALUES (@Fecha, @DNI, @Monto, @ISBN)";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@Fecha", factura.Fecha_327LG);
-                cmd.Parameters.AddWithValue("@DNI", factura.Cliente_327LG.DNI_327LG);
-                cmd.Parameters.AddWithValue("@Monto", factura.Monto_327LG);
-                cmd.Parameters.AddWithValue("@ISBN", factura.Libro_327LG.ISBN_327LG);
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
+            string query = "INSERT INTO Factura_327LG (Fecha_327LG, DNI_327LG, Monto_327LG, ISBN_327LG) VALUES (@Fecha, @DNI, @Monto, @ISBN)";
+            using var cmd = tx.Comando(query);
+            cmd.Parameters.AddWithValue("@Fecha", factura.Fecha_327LG);
+            cmd.Parameters.AddWithValue("@DNI", factura.Cliente_327LG.DNI_327LG);
+            cmd.Parameters.AddWithValue("@Monto", factura.Monto_327LG);
+            cmd.Parameters.AddWithValue("@ISBN", factura.Libro_327LG.ISBN_327LG);
+            cmd.ExecuteNonQuery();
         }
 
         public List<BEFactura_327LG> ObtenerFacturas_327LG()

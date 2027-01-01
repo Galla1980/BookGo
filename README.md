@@ -51,8 +51,20 @@ El problema central es mantener sincronizados el estado del préstamo y el del e
 | Un lector con un préstamo activo no puede iniciar otro. | La reserva y el alta comparten una transacción. | Cuando se rechaza el alta, el segundo libro sigue disponible. |
 | Una devolución debe coincidir con el préstamo. | El cierre comprueba los identificadores del préstamo y del ejemplar. | Si el identificador es incorrecto, el ejemplar sigue prestado. |
 | Devolver un libro no desactiva al lector. | El mapeo usa columnas distintas para ambos estados. | Bruno sigue activo después de devolver el libro. |
+| Un préstamo y su seña deben registrarse juntos. | [La BLL coordina la operación](BLL_327LG/BLLPrestamo_327LG.cs) en una [transacción de la DAL](DAL_327LG/Transaccion_327LG.cs). | Una falla al escribir la bitácora revierte la reserva, el alta y la seña. |
+| Una sanción confirmada corresponde a una devolución válida. | Se guardan el cierre, el estado del ejemplar, las sanciones confirmadas y la bitácora en la misma transacción. | Si falla la bitácora, el préstamo continúa abierto y no queda una sanción parcial. |
 
-La [interfaz](GUI_327LG) delega las operaciones en la [capa de negocio](BLL_327LG). La [capa de datos](DAL_327LG) usa ADO.NET y SQL Server. Las [entidades](BE_327LG) representan el dominio y los [servicios](Services_327LG) gestionan sesión, idiomas y protección de datos.
+## Arquitectura por capas
+
+| Capa | Responsabilidad | Dónde verla |
+|---|---|---|
+| GUI | Muestra los formularios, recoge confirmaciones y genera los informes. | [Devoluciones](GUI_327LG/GUI-RF1/FormRegDevolucion_327LG.cs) y [reportes](GUI_327LG/Reportes) |
+| BLL | Define el plazo, la seña y las reglas de devolución. Decide qué cambios se deben confirmar juntos. | [Préstamos](BLL_327LG/BLLPrestamo_327LG.cs) |
+| DAL | Ejecuta consultas y administra conexiones y transacciones de SQL Server. | [Acceso a préstamos](DAL_327LG/DALPrestamo_327LG.cs) |
+| BE | Representa las entidades del dominio. | [Préstamo](BE_327LG/BEPrestamo_327LG.cs) |
+| Services | Gestiona la sesión, los idiomas y la protección de datos. | [Servicios compartidos](Services_327LG) |
+
+La GUI consulta la situación del lector antes de pedir confirmación. La BLL vuelve a comprobar el límite de sanciones al guardar. La DAL valida la disponibilidad del ejemplar y el estado del lector en SQL. El proyecto [Demo](Demo) prepara el entorno temporal y ejecuta pruebas de integración con datos ficticios.
 
 ## Calidad y seguridad
 

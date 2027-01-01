@@ -61,56 +61,30 @@ namespace DAL_327LG
             return eventos;
         }
 
-        public Evento_327LG? ObtenerUltimoEvento_327LG()
+        public void RegistrarEvento_327LG(Transaccion_327LG tx, Evento_327LG evento)
         {
-            Evento_327LG? evento = null;
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using(SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"SELECT TOP 1 *
-                                        FROM Evento_327LG
-                                        ORDER BY idEvento_327LG DESC;
-                                        ";
-                    con.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
-                    {
-                        if (reader.Read())
-                        {
-                            evento = new Evento_327LG(reader.GetString(reader.GetOrdinal("idEvento_327LG")), reader.GetString(reader.GetOrdinal("DNI_327LG")), reader.GetDateTime(reader.GetOrdinal("Fecha_327LG")),
-                                reader.GetTimeSpan(reader.GetOrdinal("Hora_327LG")), reader.GetString(reader.GetOrdinal("Modulo_327LG")), reader.GetString(reader.GetOrdinal("Evento_327LG")), reader.GetInt32(reader.GetOrdinal("Criticidad_327LG")));
+            // Reservar la numeración diaria hasta que termine la operación que se audita.
+            using var ultimo = tx.Comando("""
+                SELECT COALESCE(MAX(CONVERT(int, SUBSTRING(idEvento_327LG, 10, 55))), 0) + 1
+                FROM Evento_327LG WITH (UPDLOCK, HOLDLOCK)
+                WHERE idEvento_327LG LIKE @prefijo + '%'
+                """);
+            string prefijo = evento.Fecha_327LG.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture) + "-";
+            ultimo.Parameters.AddWithValue("@prefijo", prefijo);
+            int numero = Convert.ToInt32(ultimo.ExecuteScalar());
 
-                        }
-                    }
-                    con.Close();
-                }
-            }
-            return evento;
-        }
-
-        public void RegistrarEvento_327LG(Evento_327LG evento)
-        {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using (SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"
-                    INSERT INTO Evento_327LG (idEvento_327LG, DNI_327LG, Fecha_327LG, Hora_327LG, Modulo_327LG, Evento_327LG, Criticidad_327LG)
-                    VALUES (@IdEvento, @DNI, @Fecha, @Hora, @Modulo, @Evento, @Criticidad);";
-                    cmd.Parameters.AddWithValue("@IdEvento", evento.IdEvento_327LG);
-                    cmd.Parameters.AddWithValue("@DNI", evento.DNI_327LG);
-                    cmd.Parameters.AddWithValue("@Fecha", evento.Fecha_327LG);
-                    cmd.Parameters.AddWithValue("@Hora", evento.Hora_327LG);
-                    cmd.Parameters.AddWithValue("@Modulo", evento.Modulo_327LG);
-                    cmd.Parameters.AddWithValue("@Evento", evento.evento_327LG);
-                    cmd.Parameters.AddWithValue("@Criticidad", evento.Criticidad_327LG);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
-                }
-            }
+            using var cmd = tx.Comando("""
+                INSERT INTO Evento_327LG (idEvento_327LG, DNI_327LG, Fecha_327LG, Hora_327LG, Modulo_327LG, Evento_327LG, Criticidad_327LG)
+                VALUES (@IdEvento, @DNI, @Fecha, @Hora, @Modulo, @Evento, @Criticidad)
+                """);
+            cmd.Parameters.AddWithValue("@IdEvento", prefijo + numero.ToString("D3"));
+            cmd.Parameters.AddWithValue("@DNI", evento.DNI_327LG);
+            cmd.Parameters.AddWithValue("@Fecha", evento.Fecha_327LG);
+            cmd.Parameters.AddWithValue("@Hora", evento.Hora_327LG);
+            cmd.Parameters.AddWithValue("@Modulo", evento.Modulo_327LG);
+            cmd.Parameters.AddWithValue("@Evento", evento.evento_327LG);
+            cmd.Parameters.AddWithValue("@Criticidad", evento.Criticidad_327LG);
+            cmd.ExecuteNonQuery();
         }
     }
 }

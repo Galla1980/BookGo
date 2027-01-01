@@ -12,7 +12,7 @@ internal static class VerificacionReportes
     internal static void Ejecutar()
     {
         var factura = new BLLFactura_327LG().ObtenerFacturas_327LG().Single();
-        Comprobar("factura", BLLFactura_327LG.CrearPdf(factura));
+        Comprobar("factura", PdfFactura.CrearPdf(factura));
 
         var orden = new BEOrdenCompra_327LG
         {
@@ -22,15 +22,13 @@ internal static class VerificacionReportes
             Total_327LG = 100m,
             LibrosSolcitados_327LG = [new BEOrdenCompraDetalle_327LG(factura.Libro_327LG, 1, 100m)]
         };
-        Comprobar("orden", BLLOrdenCompra_327LG.CrearPdf(orden));
+        Comprobar("orden", PdfOrdenCompra.CrearPdf(orden));
 
-        var eventos = new BLLEvento_327LG();
         var idioma = LanguageManager_327LG.Instance_327LG;
         foreach (string codigo in new[] { "english", "spanish" })
         {
             idioma.CambiarIdioma_327LG(codigo);
-            idioma.CargarFormulario_327LG("FormBitacoraEventos_327LG");
-            Comprobar("bitácora " + codigo, eventos.CrearPdf(
+            Comprobar("bitácora " + codigo, PdfEvento.CrearPdf(
                 [new Evento_327LG("E1", "demo", DateTime.Today, TimeSpan.Zero, "Catálogo", "Préstamo", 1)]));
         }
 
