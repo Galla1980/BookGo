@@ -38,7 +38,7 @@ internal static class PdfEstadisticas
         if (rankingLibros.Count > 0)
         {
             Seccion("1. Análisis de Popularidad de Libros",
-                GenerarGrafico(rankingLibros, "Ranking de Libros Más Prestados", "Cantidad de Préstamos"));
+                GenerarGrafico(rankingLibros.Take(10).ToList(), "Los 10 libros más prestados", "Cantidad de Préstamos"));
             if (rankingClientes.Count > 0 || serieMensual.Count > 0) doc.NewPage();
         }
         if (rankingClientes.Count > 0)
@@ -79,7 +79,6 @@ internal static class PdfEstadisticas
 
         int max = datos.Max(x => x.Cantidad);
         int maxScale = (int)(Math.Ceiling(max / 5.0) * 5);
-        if (maxScale == 0) maxScale = 5;
         if (maxScale == 0) maxScale = 5;
 
         float barSpacing = 25;

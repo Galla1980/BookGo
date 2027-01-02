@@ -6,21 +6,17 @@ namespace DAL_327LG
     public class DALLibro_327LG : DALAbstracta_327LG
     {
 
-        public void AgregarLibro_327LG(BELibro_327LG libro)
+        public void AgregarLibro_327LG(ITransaccion_327LG tx, BELibro_327LG libro)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = @"INSERT INTO Libro_327LG (ISBN_327LG, Titulo_327LG, Autor_327LG, Editorial_327LG, Edicion_327LG, Eliminado_327LG)
-                                 VALUES (@ISBN, @Titulo, @Autor, @Editorial, @Edicion, 0)";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@ISBN", libro.ISBN_327LG);
-                cmd.Parameters.AddWithValue("@Titulo", libro.titulo_327LG);
-                cmd.Parameters.AddWithValue("@Autor", libro.autor_327LG);
-                cmd.Parameters.AddWithValue("@Editorial", libro.editorial_327LG);
-                cmd.Parameters.AddWithValue("@Edicion", libro.edicion_327LG);
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
+            string query = @"INSERT INTO Libro_327LG (ISBN_327LG, Titulo_327LG, Autor_327LG, Editorial_327LG, Edicion_327LG, Eliminado_327LG)
+                             VALUES (@ISBN, @Titulo, @Autor, @Editorial, @Edicion, 0)";
+            using var cmd = tx.Comando(query);
+            cmd.Parameters.AddWithValue("@ISBN", libro.ISBN_327LG);
+            cmd.Parameters.AddWithValue("@Titulo", libro.titulo_327LG);
+            cmd.Parameters.AddWithValue("@Autor", libro.autor_327LG);
+            cmd.Parameters.AddWithValue("@Editorial", libro.editorial_327LG);
+            cmd.Parameters.AddWithValue("@Edicion", libro.edicion_327LG);
+            cmd.EjecutarUnaFila();
         }
 
         public List<BELibro_327LG> BuscarLibros_327LG(string? isbn, string? titulo_327LG, string? autor_327LG, string? editorial_327LG, int? edicion_327LG)
@@ -30,7 +26,8 @@ namespace DAL_327LG
             using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
             {
                 string query = @"SELECT * FROM Libro_327LG
-                         WHERE (@Titulo IS NULL OR Titulo_327LG LIKE '%' + @Titulo + '%')
+                         WHERE Eliminado_327LG = 0
+                           AND (@Titulo IS NULL OR Titulo_327LG LIKE '%' + @Titulo + '%')
                            AND (@Autor IS NULL OR Autor_327LG LIKE '%' + @Autor + '%')
                            AND (@Editorial IS NULL OR Editorial_327LG LIKE '%' + @Editorial + '%')
                            AND (@isbn IS NULL OR ISBN_327LG LIKE @isbn + '%')
@@ -63,16 +60,12 @@ namespace DAL_327LG
             return listaLibros;
         }
 
-        public void EliminarLibro_327LG(BELibro_327LG libroEliminar)
+        public void EliminarLibro_327LG(ITransaccion_327LG tx, BELibro_327LG libroEliminar)
         {
-            using(SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = "UPDATE Libro_327LG SET Eliminado_327LG = 1 WHERE ISBN_327LG = @ISBN";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@ISBN", libroEliminar.ISBN_327LG);
-                con.Open();
-                cmd.ExecuteNonQuery();
-            }
+            string query = "UPDATE Libro_327LG SET Eliminado_327LG = 1 WHERE ISBN_327LG = @ISBN AND Eliminado_327LG = 0";
+            using var cmd = tx.Comando(query);
+            cmd.Parameters.AddWithValue("@ISBN", libroEliminar.ISBN_327LG);
+            cmd.EjecutarUnaFila();
         }
 
         public List<BELibro_327LG> ListarLibros_327LG()
@@ -98,29 +91,20 @@ namespace DAL_327LG
             return listaLibros;
         }
 
-        public void ModificarLibro_327LG(BELibro_327LG libroModificado)
+        public void ModificarLibro_327LG(ITransaccion_327LG tx, BELibro_327LG libroModificado)
         {
-            using(SqlConnection con =  new SqlConnection(connectionString_327LG))
-            {
-                using(SqlCommand cmd = new SqlCommand())
-                {
-                    cmd.Connection = con;
-                    cmd.CommandText = @"UPDATE Libro_327LG
-                                        SET Titulo_327LG = @Titulo,
-                                            Autor_327LG = @Autor,
-                                            Editorial_327LG = @Editorial,
-                                            Edicion_327LG = @Edicion
-                                        WHERE ISBN_327LG = @ISBN";
-                    cmd.Parameters.AddWithValue("@Titulo", libroModificado.titulo_327LG);
-                    cmd.Parameters.AddWithValue("@Autor", libroModificado.autor_327LG);
-                    cmd.Parameters.AddWithValue("@Editorial", libroModificado.editorial_327LG);
-                    cmd.Parameters.AddWithValue("@Edicion", libroModificado.edicion_327LG);
-                    cmd.Parameters.AddWithValue("@ISBN", libroModificado.ISBN_327LG);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
-                }
-            }
+            using var cmd = tx.Comando(@"UPDATE Libro_327LG
+                                SET Titulo_327LG = @Titulo,
+                                    Autor_327LG = @Autor,
+                                    Editorial_327LG = @Editorial,
+                                    Edicion_327LG = @Edicion
+                                WHERE ISBN_327LG = @ISBN AND Eliminado_327LG = 0");
+            cmd.Parameters.AddWithValue("@Titulo", libroModificado.titulo_327LG);
+            cmd.Parameters.AddWithValue("@Autor", libroModificado.autor_327LG);
+            cmd.Parameters.AddWithValue("@Editorial", libroModificado.editorial_327LG);
+            cmd.Parameters.AddWithValue("@Edicion", libroModificado.edicion_327LG);
+            cmd.Parameters.AddWithValue("@ISBN", libroModificado.ISBN_327LG);
+            cmd.EjecutarUnaFila();
         }
 
         public List<BELibro_327LG> ObtenerTodosLibros_327LG()

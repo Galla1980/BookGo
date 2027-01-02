@@ -12,7 +12,8 @@ namespace BLL_327LG
         DALUsuario_327LG dalUsuario_327LG,
         LanguageManager_327LG LM_327LG,
         BLLPerfil_327LG bllPerfil_327LG,
-        BLLEvento_327LG bllEvento_327LG,
+        EscrituraAuditada cambios,
+        ITransacciones transacciones,
         ISesion sesion)
     {
         public LoginResult_327LG IniciarSesion_327LG(string usuario, string contraseña)
@@ -28,23 +29,23 @@ namespace BLL_327LG
             if (!valida)
             {
                 user.intento_327LG++;
-                ActualizarIntentos_327LG(user);
                 if (user.intento_327LG >= 3)
                 {
-                    ActualizarBloqueo_327LG(user.dni_327LG, true);
+                    user.bloqueado_327LG = true;
+                    cambios.EjecutarComo(user.dni_327LG, "Gestión de usuarios", "Bloqueo de usuario", 2,
+                        tx => dalUsuario_327LG.ActualizarBloqueo_327LG(tx, user));
                     throw new LoginException_327LG(LoginResult_327LG.UserBlocked);
                 }
+                transacciones.Ejecutar(tx => dalUsuario_327LG.ActualizarIntentos_327LG(tx, user));
                 throw new LoginException_327LG(LoginResult_327LG.InvalidPassword);
             }
-            else
-            {
-                CompletarPerfil(user);
-                user.intento_327LG = 0;
-                ActualizarIntentos_327LG(user);
-                bllEvento_327LG.RegistrarEvento_327LG(user.dni_327LG, "Gestión de usuarios", "Inicio de sesión exitoso", 1);
-                sesion.LogIn_327LG(user);
-                return LoginResult_327LG.ValidUser;
-            }
+
+            CompletarPerfil(user);
+            user.intento_327LG = 0;
+            cambios.EjecutarComo(user.dni_327LG, "Gestión de usuarios", "Inicio de sesión exitoso", 1,
+                tx => dalUsuario_327LG.ActualizarIntentos_327LG(tx, user));
+            sesion.LogIn_327LG(user);
+            return LoginResult_327LG.ValidUser;
         }
 
         public static void ValidarUsuario_327LG([NotNull] Usuario_327LG? user)
@@ -90,19 +91,10 @@ namespace BLL_327LG
             if (user.dni_327LG == sesion.Usuario.dni_327LG)
                 throw new OperacionRechazada(LM_327LG.ObtenerString("exception.mismo_usuario"));
             ValidarDatos(user.dni_327LG, user.apellido_327LG, user.nombre_327LG, user.email_327LG);
+            user.email_327LG = user.email_327LG.Trim();
             var hash = nuevaClave is null ? null : Contrasenas_327LG.Crear(nuevaClave);
-            dalUsuario_327LG.ActualizarUsuario_327LG(user, hash);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Modificación de usuario", 1);
-        }
-
-        public void CambiarIdioma_327LG(Usuario_327LG user)
-        {
-            dalUsuario_327LG.CambiarIdioma_327LG(user);
-        }
-
-        private void ActualizarIntentos_327LG(Usuario_327LG user)
-        {
-            dalUsuario_327LG.ActualizarIntentos_327LG(user);
+            cambios.Ejecutar("Gestión de usuarios", "Modificación de usuario", 1,
+                tx => dalUsuario_327LG.ActualizarUsuario_327LG(tx, user, hash));
         }
 
         public Usuario_327LG ConsultaIndividual_327LG(string dni)
@@ -118,59 +110,38 @@ namespace BLL_327LG
         {
             var user = dalUsuario_327LG.ConsultaIndividual_327LG(dni);
             if (user == null) throw new OperacionRechazada("No se encontró el usuario", "User not found.");
-            if (bloqueo == true)
-            {
-                user.bloqueado_327LG = true;
-                dalUsuario_327LG.ActualizarBloqueo_327LG(user);
-                bllEvento_327LG.RegistrarEvento_327LG(user.dni_327LG, "Gestión de usuarios", "Bloqueo de usuario", 2);
-            }
-            else
-            {
-                user.bloqueado_327LG = false;
-                user.intento_327LG = 0;
-                dalUsuario_327LG.ActualizarBloqueo_327LG(user);
-                bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Desbloqueo de usuario", 1);
-            }
+            user.bloqueado_327LG = bloqueo;
+            if (!bloqueo) user.intento_327LG = 0;
+            cambios.Ejecutar("Gestión de usuarios", bloqueo ? "Bloqueo de usuario" : "Desbloqueo de usuario",
+                bloqueo ? 2 : 1, tx => dalUsuario_327LG.ActualizarBloqueo_327LG(tx, user));
         }
 
         public void ActualizarActivo_327LG(Usuario_327LG user)
         {
-
             if (user == null) throw new OperacionRechazada("No se encontró el usuario", "User not found.");
-            user.activo_327LG = !user.activo_327LG;
-            dalUsuario_327LG.ActualizarActivo_327LG(user);
-            if(user.activo_327LG)
-            {
-                bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Activación de usuario", 1);
-            }
-            else
-            {
-                bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Desactivación de usuario", 2);
-            }
+            bool activo = !user.activo_327LG;
+            cambios.Ejecutar("Gestión de usuarios", activo ? "Activación de usuario" : "Desactivación de usuario",
+                activo ? 1 : 2, tx => dalUsuario_327LG.ActualizarActivo_327LG(tx, user, activo));
+            user.activo_327LG = activo;
         }
+
         public void AgregarUsuario_327LG(Usuario_327LG usuario_327LG, string inicial)
         {
             ValidarDatos(usuario_327LG.dni_327LG, usuario_327LG.apellido_327LG, usuario_327LG.nombre_327LG, usuario_327LG.email_327LG);
+            usuario_327LG.email_327LG = usuario_327LG.email_327LG.Trim();
             var duplicados = dalUsuario_327LG.ConsultarDuplicados(usuario_327LG.dni_327LG, usuario_327LG.email_327LG);
             if (duplicados.Dni) throw new OperacionRechazada("El DNI ya está en uso.", "The ID is already in use.");
             if (duplicados.Email) throw new OperacionRechazada("El correo ya está en uso.", "The email is already in use.");
-            usuario_327LG.password_327LG = Contrasenas_327LG.Crear(inicial);
-            dalUsuario_327LG.AgregarUsuario_327LG(usuario_327LG);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Creación de usuario", 1);
+            var hash = Contrasenas_327LG.Crear(inicial);
+            cambios.Ejecutar("Gestión de usuarios", "Creación de usuario", 1,
+                tx => dalUsuario_327LG.AgregarUsuario_327LG(tx, usuario_327LG, hash));
         }
 
         public void CerrarSesion_327LG()
         {
-            CambiarIdioma_327LG(sesion.Usuario);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Cierre de sesión", 2);
+            cambios.Ejecutar("Gestión de usuarios", "Cierre de sesión", 2,
+                tx => dalUsuario_327LG.CambiarIdioma_327LG(tx, sesion.Usuario));
             sesion.LogOut_327LG();
-        }
-
-        private void GuardarClave(Usuario_327LG user, string clave)
-        {
-            var hash = Contrasenas_327LG.Crear(clave);
-            dalUsuario_327LG.ActualizarContraseña_327LG(user, hash);
-            user.password_327LG = hash;
         }
 
         public void CambiarContraseña_327LG(string actual, string nuevaContraseña)
@@ -182,8 +153,10 @@ namespace BLL_327LG
                 throw new OperacionRechazada(LM_327LG.Idioma_327LG == "english"
                     ? "Choose a new password of at least 15 characters."
                     : "Elegí una contraseña nueva de al menos 15 caracteres.");
-            GuardarClave(user, nuevaContraseña);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de usuarios", "Cambio de contraseña", 2);
+            var hash = Contrasenas_327LG.Crear(nuevaContraseña);
+            cambios.Ejecutar("Gestión de usuarios", "Cambio de contraseña", 2,
+                tx => dalUsuario_327LG.ActualizarContraseña_327LG(tx, user, hash));
+            user.password_327LG = hash;
         }
     }
 }

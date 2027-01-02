@@ -55,6 +55,11 @@ El problema central es mantener sincronizados el estado del préstamo y el del e
 | Una sanción confirmada corresponde a una devolución válida. | Se guardan el cierre, el estado del ejemplar, las sanciones confirmadas y la bitácora en la misma transacción. | Si falla la bitácora, el préstamo continúa abierto y no queda una sanción parcial. |
 | Una solicitud solo puede generar una orden. | La [orden](BLL_327LG/BLLOrdenCompra_327LG.cs) y el cierre de la solicitud se confirman juntos. La base exige una referencia única. | Si falla la bitácora, se puede reintentar sin duplicar la orden. |
 | Las entregas parciales no pueden exceder lo pedido. | La [recepción](DAL_327LG/DALRecepcion_327LG.cs) bloquea la orden mientras se valida el saldo y se actualizan las existencias. | [Dos intentos simultáneos](Demo/PruebasCompras.cs) de completar la misma orden acreditan una sola entrega. |
+| Un título retirado no se puede volver a prestar. | Se filtra el inventario y se comprueba la baja al reservar. | [La prueba](Demo/PruebasCatalogo.cs) devuelve un préstamo previo y rechaza una copia seleccionada antes de la baja. |
+| Desactivar un distribuidor impide emitir nuevas órdenes. | [La DAL](DAL_327LG/DALSolicitudCotizacion_327LG.cs) comprueba la vigencia al cerrar la solicitud. | Se rechaza una cotización que estaba abierta y se puede terminar de recibir una orden anterior. |
+| El historial y el catálogo deben coincidir. | [La escritura auditada](BLL_327LG/EscrituraAuditada.cs) confirma el cambio con la bitácora y los controles de integridad. | Una falla de auditoría revierte el alta de libro y su entrada de historial. |
+
+El [informe estadístico](GUI_327LG/Reportes/PdfEstadisticas.cs) cuenta cada préstamo en el mes del alta. El ranking de libros distingue ISBN con el mismo título. El de sanciones separa lectores homónimos sin imprimir su DNI.
 
 ## Arquitectura por capas
 

@@ -32,7 +32,7 @@ namespace BLL_327LG
         {
             var serieCompleta = new List<(string Periodo, int TotalPrestamos)>();
 
-            DateTime hoy = reloj.GetLocalNow().LocalDateTime;
+            DateTime hoy = reloj.GetLocalNow().DateTime;
             int añoActual = hoy.Year;
 
 

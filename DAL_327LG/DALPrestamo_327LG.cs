@@ -26,17 +26,20 @@ namespace DAL_327LG
             // Reservar el ejemplar dentro de la misma transacción que crea el préstamo.
             using var reservar = tx.Comando(@"
                 UPDATE Ejemplar_327LG SET Estado_327LG = N'Prestado'
-                WHERE nroEjemplar_327LG = @ejemplar AND ISBN_327LG = @isbn AND Estado_327LG = N'Disponible'");
+                WHERE nroEjemplar_327LG = @ejemplar AND ISBN_327LG = @isbn AND Estado_327LG = N'Disponible'
+                  AND EXISTS (SELECT 1 FROM Libro_327LG WITH (HOLDLOCK)
+                              WHERE ISBN_327LG = @isbn AND Eliminado_327LG = 0)");
             reservar.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             reservar.Parameters.AddWithValue("@isbn", prestamo.Ejemplar_327LG.libro_327LG.ISBN_327LG);
             if (reservar.ExecuteNonQuery() != 1)
                 throw new OperacionRechazada("El ejemplar ya no está disponible.", "This copy is no longer available.");
 
             using var crear = tx.Comando(@"
-                INSERT Prestamo_327LG (FechaADevolver_327LG, nroEjemplar_327LG, Activo_327LG, DNI_327LG)
-                SELECT @vence, @ejemplar, 1, DNI_327LG FROM Cliente_327LG
+                INSERT Prestamo_327LG (FechaPrestamo_327LG, FechaADevolver_327LG, nroEjemplar_327LG, Activo_327LG, DNI_327LG)
+                SELECT @alta, @vence, @ejemplar, 1, DNI_327LG FROM Cliente_327LG
                 WHERE DNI_327LG = @dni AND Activo_327LG = 1
                 AND NOT EXISTS (SELECT 1 FROM Prestamo_327LG WHERE DNI_327LG = @dni AND Activo_327LG = 1)");
+            crear.Parameters.Add("@alta", System.Data.SqlDbType.DateTime2).Value = prestamo.FechaPrestamo_327LG;
             crear.Parameters.AddWithValue("@vence", prestamo.FechaADevolver_327LG);
             crear.Parameters.AddWithValue("@ejemplar", prestamo.Ejemplar_327LG.nroEjemplar_327LG);
             crear.Parameters.AddWithValue("@dni", prestamo.Cliente_327LG.DNI_327LG);
@@ -73,7 +76,7 @@ namespace DAL_327LG
             {
                 string query = @"
                 SELECT
-                    p.nroPrestamo_327LG, p.FechaDevolucion_327LG, p.FechaADevolver_327LG, p.Activo_327LG AS PrestamoActivo,
+                    p.nroPrestamo_327LG, p.FechaPrestamo_327LG, p.FechaDevolucion_327LG, p.FechaADevolver_327LG, p.Activo_327LG AS PrestamoActivo,
                     c.DNI_327LG, c.Nombre_327LG, c.Apellido_327LG, c.Email_327LG, c.Direccion_327LG, c.Telefono_327LG, c.Activo_327LG AS ClienteActivo,
                     e.nroEjemplar_327LG, e.Estado_327LG,
                     l.ISBN_327LG, l.Titulo_327LG, l.Autor_327LG, l.Edicion_327LG, l.Editorial_327LG
@@ -130,8 +133,10 @@ namespace DAL_327LG
                             cliente_327LG: cliente,
                             fechaADevolver_327LG: Convert.ToDateTime(dr["FechaADevolver_327LG"]),
                             fechaDevolucion_327LG: dr["FechaDevolucion_327LG"] == DBNull.Value ? null : Convert.ToDateTime(dr["FechaDevolucion_327LG"]),
-                            activo_327LG: Convert.ToBoolean(dr["PrestamoActivo"])
-                        );
+                            activo_327LG: Convert.ToBoolean(dr["PrestamoActivo"]))
+                        {
+                            FechaPrestamo_327LG = dr.GetDateTime(dr.GetOrdinal("FechaPrestamo_327LG"))
+                        };
                         listaPrestamos.Add(prestamo);
                     }
                 }

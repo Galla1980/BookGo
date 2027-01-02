@@ -11,6 +11,7 @@ namespace BE_327LG
         public int nroPrestamo_327LG { get; set; }
         public BEEjemplar_327LG Ejemplar_327LG { get; set; }
         public BECliente_327LG Cliente_327LG { get; set; }
+        public DateTime FechaPrestamo_327LG { get; init; }
         public DateTime FechaADevolver_327LG { get; set; }
         public DateTime? FechaDevolucion_327LG { get; set; }
         public bool Activo_327LG { get; set; }

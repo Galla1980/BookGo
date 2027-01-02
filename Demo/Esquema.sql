@@ -3,7 +3,7 @@ IF DB_NAME() NOT LIKE N'BookGoDemo[_]%' THROW 51000, 'Se requiere una base de de
 
 CREATE TABLE dbo.Perfil_327LG (
     CodigoPerfil_327LG int IDENTITY(1,1) PRIMARY KEY,
-    NombrePerfil_327LG nvarchar(255) NOT NULL
+    NombrePerfil_327LG nvarchar(255) NOT NULL UNIQUE
 );
 
 CREATE TABLE dbo.Permiso_327LG (
@@ -13,7 +13,7 @@ CREATE TABLE dbo.Permiso_327LG (
 
 CREATE TABLE dbo.Familia_327LG (
     CodigoFamilia_327LG int IDENTITY(1,1) PRIMARY KEY,
-    NombreFamilia_327LG nvarchar(255) NOT NULL
+    NombreFamilia_327LG nvarchar(255) NOT NULL UNIQUE
 );
 
 CREATE TABLE dbo.FamiliaFamilia_327LG (
@@ -47,7 +47,7 @@ CREATE TABLE dbo.Usuario_327LG (
     Username_327LG nvarchar(100) NOT NULL UNIQUE,
     Password_327LG varchar(255) NOT NULL,
     Rol_327LG int NOT NULL REFERENCES dbo.Perfil_327LG(CodigoPerfil_327LG),
-    Email_327LG nvarchar(255) NOT NULL,
+    Email_327LG nvarchar(255) NOT NULL UNIQUE,
     Bloqueado_327LG bit NOT NULL,
     Activo_327LG bit NOT NULL,
     Intento_327LG int NOT NULL,
@@ -104,6 +104,7 @@ CREATE TABLE dbo.Ejemplar_327LG (
 
 CREATE TABLE dbo.Prestamo_327LG (
     nroPrestamo_327LG int IDENTITY(1,1) PRIMARY KEY,
+    FechaPrestamo_327LG datetime2(7) NOT NULL,
     FechaADevolver_327LG datetime2(0) NOT NULL,
     FechaDevolucion_327LG datetime2(0) NULL,
     nroEjemplar_327LG int NOT NULL REFERENCES dbo.Ejemplar_327LG(nroEjemplar_327LG),

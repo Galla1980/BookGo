@@ -12,82 +12,61 @@ namespace DAL_327LG
     {
 
 
-        public void AsignarFamilia_327LG(BEPerfil_327LG perfil, BEFamilia_327LG familia)
+        public void AsignarFamilia_327LG(ITransaccion_327LG tx, BEPerfil_327LG perfil, BEFamilia_327LG familia)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                string query = "INSERT INTO FamiliaPerfil_327LG (CodigoFamilia_327LG, CodigoPerfil_327LG) VALUES (@CodigoFamilia, @CodigoPerfil)";
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoFamilia", familia.Codigo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            string query = "INSERT INTO FamiliaPerfil_327LG (CodigoFamilia_327LG, CodigoPerfil_327LG) VALUES (@CodigoFamilia, @CodigoPerfil)";
+            using var cmd_327LG = tx.Comando(query);
+            cmd_327LG.Parameters.AddWithValue("@CodigoFamilia", familia.Codigo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void AsignarPermiso_327LG(BEPerfil_327LG perfil, BEPermiso_327LG permiso)
+        public void AsignarPermiso_327LG(ITransaccion_327LG tx, BEPerfil_327LG perfil, BEPermiso_327LG permiso)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                string query = "INSERT INTO PermisoPerfil_327LG (CodigoPermiso_327LG, CodigoPerfil_327LG) VALUES (@CodigoPermiso, @CodigoPerfil)";
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoPermiso", permiso.Codigo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            string query = "INSERT INTO PermisoPerfil_327LG (CodigoPermiso_327LG, CodigoPerfil_327LG) VALUES (@CodigoPermiso, @CodigoPerfil)";
+            using var cmd_327LG = tx.Comando(query);
+            cmd_327LG.Parameters.AddWithValue("@CodigoPermiso", permiso.Codigo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void CrearPerfil_327LG(string nombre)
+        public void CrearPerfil_327LG(ITransaccion_327LG tx, string nombre)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                string query = "INSERT INTO Perfil_327LG (NombrePerfil_327LG) VALUES (@Nombre)";
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Nombre", nombre);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            string query = "INSERT INTO Perfil_327LG (NombrePerfil_327LG) VALUES (@Nombre)";
+            using var cmd_327LG = tx.Comando(query);
+            cmd_327LG.Parameters.AddWithValue("@Nombre", nombre);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void EliminarComponente_327LG(BEPerfil_327LG perfil, BEPerfil_327LG componente)
+        public void EliminarComponente_327LG(ITransaccion_327LG tx, BEPerfil_327LG perfil, BEPerfil_327LG componente)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
+            string query;
+            if (componente is BEFamilia_327LG)
             {
-                string query;
-
-                if (componente is BEFamilia_327LG)
-                {
-                    query = "DELETE FROM FamiliaPerfil_327LG WHERE CodigoFamilia_327LG = @CodigoComponente AND CodigoPerfil_327LG = @CodigoPerfil";
-                }
-                else
-                {
-                    query = "DELETE FROM PermisoPerfil_327LG WHERE CodigoPermiso_327LG = @CodigoComponente AND CodigoPerfil_327LG = @CodigoPerfil";
-                }
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoComponente", componente.Codigo_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
+                query = "DELETE FROM FamiliaPerfil_327LG WHERE CodigoFamilia_327LG = @CodigoComponente AND CodigoPerfil_327LG = @CodigoPerfil";
             }
+            else
+            {
+                query = "DELETE FROM PermisoPerfil_327LG WHERE CodigoPermiso_327LG = @CodigoComponente AND CodigoPerfil_327LG = @CodigoPerfil";
+            }
+            using var cmd_327LG = tx.Comando(query);
+            cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@CodigoComponente", componente.Codigo_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void EliminarPerfil_327LG(BEPerfil_327LG perfil)
+        public void EliminarPerfil_327LG(ITransaccion_327LG tx, BEPerfil_327LG perfil)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                string query = "DELETE FROM PermisoPerfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-                query = "DELETE FROM FamiliaPerfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
-                cmd_327LG.CommandText = query;
-                cmd_327LG.ExecuteNonQuery();
-                query = "DELETE FROM Perfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
-                cmd_327LG.CommandText = query;
-                cmd_327LG.ExecuteNonQuery();
-            }
+            string query = "DELETE FROM PermisoPerfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
+            using var cmd_327LG = tx.Comando(query);
+            cmd_327LG.Parameters.AddWithValue("@CodigoPerfil", perfil.Codigo_327LG);
+            cmd_327LG.EjecutarUnaFila();
+            query = "DELETE FROM FamiliaPerfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
+            cmd_327LG.CommandText = query;
+            cmd_327LG.EjecutarUnaFila();
+            query = "DELETE FROM Perfil_327LG WHERE CodigoPerfil_327LG = @CodigoPerfil";
+            cmd_327LG.CommandText = query;
+            cmd_327LG.EjecutarUnaFila();
         }
 
         public List<BEPerfil_327LG> ObtenerPerfiles_327LG() =>

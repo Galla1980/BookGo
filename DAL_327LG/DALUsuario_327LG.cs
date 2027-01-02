@@ -71,110 +71,84 @@ namespace DAL_327LG
             return (fila.GetInt32(0) == 1, fila.GetInt32(1) == 1);
         }
 
-        public void ActualizarBloqueo_327LG(Usuario_327LG user)
+        public void ActualizarBloqueo_327LG(ITransaccion_327LG tx, Usuario_327LG user)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("UPDATE Usuario_327LG SET Bloqueado_327LG = @Bloqueado, Intento_327LG = @Intento where DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Bloqueado", user.bloqueado_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Intento", user.intento_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
-
+            using var cmd_327LG = tx.Comando("UPDATE Usuario_327LG SET Bloqueado_327LG = @Bloqueado, Intento_327LG = @Intento where DNI_327LG = @dni");
+            cmd_327LG.Parameters.AddWithValue("@Bloqueado", user.bloqueado_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Intento", user.intento_327LG);
+            cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void ActualizarIntentos_327LG(Usuario_327LG user)
+        public void ActualizarIntentos_327LG(ITransaccion_327LG tx, Usuario_327LG user)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("UPDATE Usuario_327LG SET Intento_327LG = @Intento where DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Intento", user.intento_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            using var cmd_327LG = tx.Comando("UPDATE Usuario_327LG SET Intento_327LG = @Intento where DNI_327LG = @dni");
+            cmd_327LG.Parameters.AddWithValue("@Intento", user.intento_327LG);
+            cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void ActualizarContraseña_327LG(Usuario_327LG user, string nuevoHash)
+        public void ActualizarContraseña_327LG(ITransaccion_327LG tx, Usuario_327LG user, string nuevoHash)
         {
-            // No pisar un restablecimiento realizado desde otra sesión.
-            using var con = new SqlConnection(connectionString_327LG);
-            using var cmd = new SqlCommand(@"UPDATE Usuario_327LG SET Password_327LG = @nuevo
+            using var cmd = tx.Comando("""
+                UPDATE Usuario_327LG SET Password_327LG = @nuevo
                 WHERE DNI_327LG = @dni AND Activo_327LG = 1 AND Bloqueado_327LG = 0
-                AND Password_327LG COLLATE Latin1_General_100_BIN2 = @anterior", con);
+                AND Password_327LG COLLATE Latin1_General_100_BIN2 = @anterior
+                """);
             cmd.Parameters.AddWithValue("@nuevo", nuevoHash);
             cmd.Parameters.AddWithValue("@dni", user.dni_327LG);
             cmd.Parameters.AddWithValue("@anterior", user.password_327LG);
-            con.Open();
             if (cmd.ExecuteNonQuery() != 1)
                 throw new OperacionRechazada("La cuenta cambió. Volvé a iniciar sesión.", "Account details changed. Please sign in again.");
         }
 
-        public void ActualizarUsuario_327LG(Usuario_327LG user, string? nuevoHash)
+        public void ActualizarUsuario_327LG(ITransaccion_327LG tx, Usuario_327LG user, string? nuevoHash)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("UPDATE Usuario_327LG SET Apellido_327LG = @Apellido, Nombre_327LG = @Nombre, Username_327LG = @Username, " +
-                    "Rol_327LG = @Rol, Email_327LG = @Email, Password_327LG = COALESCE(@Password, Password_327LG) where DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Apellido", user.apellido_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Nombre", user.nombre_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Username", user.userName_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Rol", user.rol_327LG.Codigo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Email", user.email_327LG);
-                cmd_327LG.Parameters.Add("@Password", System.Data.SqlDbType.NVarChar, 255).Value = (object?)nuevoHash ?? DBNull.Value;
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            using var cmd_327LG = tx.Comando("UPDATE Usuario_327LG SET Apellido_327LG = @Apellido, Nombre_327LG = @Nombre, Username_327LG = @Username, " +
+                "Rol_327LG = @Rol, Email_327LG = @Email, Password_327LG = COALESCE(@Password, Password_327LG) where DNI_327LG = @dni");
+            cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Apellido", user.apellido_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Nombre", user.nombre_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Username", user.userName_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Rol", user.rol_327LG.Codigo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@Email", user.email_327LG);
+            cmd_327LG.Parameters.Add("@Password", System.Data.SqlDbType.NVarChar, 255).Value = (object?)nuevoHash ?? DBNull.Value;
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void AgregarUsuario_327LG(Usuario_327LG usuario_327LG)
+        public void AgregarUsuario_327LG(ITransaccion_327LG tx, Usuario_327LG usuario_327LG, string hash)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("INSERT INTO Usuario_327LG (DNI_327LG, Apellido_327LG, Nombre_327LG, Username_327LG, Password_327LG, Rol_327LG," +
-                    " Email_327LG, Bloqueado_327LG, Activo_327LG, Intento_327LG, IdiomaPref_327LG) VALUES (@dni, @apellido, @nombre, @username, @password, @rol, @email, @bloqueado," +
-                    " @activo, @intento, @idioma)", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", usuario_327LG.dni_327LG);
-                cmd_327LG.Parameters.AddWithValue("@apellido", usuario_327LG.apellido_327LG);
-                cmd_327LG.Parameters.AddWithValue("@nombre", usuario_327LG.nombre_327LG);
-                cmd_327LG.Parameters.AddWithValue("@username", usuario_327LG.userName_327LG);
-                cmd_327LG.Parameters.AddWithValue("@password", usuario_327LG.password_327LG);
-                cmd_327LG.Parameters.AddWithValue("@rol", usuario_327LG.rol_327LG.Codigo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@email", usuario_327LG.email_327LG);
-                cmd_327LG.Parameters.AddWithValue("@bloqueado", usuario_327LG.bloqueado_327LG);
-                cmd_327LG.Parameters.AddWithValue("@activo", usuario_327LG.activo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@intento", usuario_327LG.intento_327LG);
-                cmd_327LG.Parameters.AddWithValue("@idioma", usuario_327LG.IdiomaPref_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            using var cmd_327LG = tx.Comando("INSERT INTO Usuario_327LG (DNI_327LG, Apellido_327LG, Nombre_327LG, Username_327LG, Password_327LG, Rol_327LG," +
+                " Email_327LG, Bloqueado_327LG, Activo_327LG, Intento_327LG, IdiomaPref_327LG) VALUES (@dni, @apellido, @nombre, @username, @password, @rol, @email, @bloqueado," +
+                " @activo, @intento, @idioma)");
+            cmd_327LG.Parameters.AddWithValue("@dni", usuario_327LG.dni_327LG);
+            cmd_327LG.Parameters.AddWithValue("@apellido", usuario_327LG.apellido_327LG);
+            cmd_327LG.Parameters.AddWithValue("@nombre", usuario_327LG.nombre_327LG);
+            cmd_327LG.Parameters.AddWithValue("@username", usuario_327LG.userName_327LG);
+            cmd_327LG.Parameters.AddWithValue("@password", hash);
+            cmd_327LG.Parameters.AddWithValue("@rol", usuario_327LG.rol_327LG.Codigo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@email", usuario_327LG.email_327LG);
+            cmd_327LG.Parameters.AddWithValue("@bloqueado", usuario_327LG.bloqueado_327LG);
+            cmd_327LG.Parameters.AddWithValue("@activo", usuario_327LG.activo_327LG);
+            cmd_327LG.Parameters.AddWithValue("@intento", usuario_327LG.intento_327LG);
+            cmd_327LG.Parameters.AddWithValue("@idioma", usuario_327LG.IdiomaPref_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void ActualizarActivo_327LG(Usuario_327LG user)
+        public void ActualizarActivo_327LG(ITransaccion_327LG tx, Usuario_327LG user, bool activo)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("UPDATE Usuario_327LG SET Activo_327LG = @Activo where DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Activo", user.activo_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            using var cmd_327LG = tx.Comando("UPDATE Usuario_327LG SET Activo_327LG = @Activo where DNI_327LG = @dni");
+            cmd_327LG.Parameters.AddWithValue("@Activo", activo);
+            cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
 
-        public void CambiarIdioma_327LG(Usuario_327LG user)
+        public void CambiarIdioma_327LG(ITransaccion_327LG tx, Usuario_327LG user)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
-            {
-                SqlCommand cmd_327LG = new SqlCommand("UPDATE Usuario_327LG SET IdiomaPref_327LG = @Idioma where DNI_327LG = @dni", con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Idioma", user.IdiomaPref_327LG);
-                cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
+            using var cmd_327LG = tx.Comando("UPDATE Usuario_327LG SET IdiomaPref_327LG = @Idioma where DNI_327LG = @dni");
+            cmd_327LG.Parameters.AddWithValue("@Idioma", user.IdiomaPref_327LG);
+            cmd_327LG.Parameters.AddWithValue("@dni", user.dni_327LG);
+            cmd_327LG.EjecutarUnaFila();
         }
     }
 }

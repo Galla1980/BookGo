@@ -12,34 +12,16 @@ namespace DAL_327LG
     {
 
 
-        public void ActualizarEjemplar_327LG(int nroEjemplar_327LG, Estado_327LG estado)
+        public void RegistrarEjemplar_327LG(ITransaccion_327LG tx, BEEjemplar_327LG bEEjemplar_327LG, int cantidad)
         {
-            using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
+            string query = @"INSERT INTO Ejemplar_327LG (Estado_327LG, ISBN_327LG)
+                             SELECT @Estado, ISBN_327LG FROM Libro_327LG WITH (HOLDLOCK) WHERE ISBN_327LG = @ISBN AND Eliminado_327LG = 0";
+            using var cmd = tx.Comando(query);
+            cmd.Parameters.AddWithValue("@Estado", bEEjemplar_327LG.Estado_327LG.ToString());
+            cmd.Parameters.AddWithValue("@ISBN", bEEjemplar_327LG.libro_327LG.ISBN_327LG);
+            for (int i = 0; i < cantidad; i++)
             {
-                string query = "UPDATE Ejemplar_327LG SET Estado_327LG = @Estado WHERE nroEjemplar_327LG = @nroEjemplar";
-                SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
-                cmd_327LG.Parameters.AddWithValue("@Estado", estado.ToString());
-                cmd_327LG.Parameters.AddWithValue("@nroEjemplar", nroEjemplar_327LG);
-                con_327LG.Open();
-                cmd_327LG.ExecuteNonQuery();
-            }
-        }
-
-        public void RegistrarEjemplar_327LG(BEEjemplar_327LG bEEjemplar_327LG, int cantidad)
-        {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = @"INSERT INTO Ejemplar_327LG (Estado_327LG, ISBN_327LG)
-                                 VALUES (@Estado, @ISBN)";
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@Estado", bEEjemplar_327LG.Estado_327LG.ToString());
-                cmd.Parameters.AddWithValue("@ISBN", bEEjemplar_327LG.libro_327LG.ISBN_327LG);
-                con.Open();
-                for (int i = 0; i < cantidad; i++)
-                {
-                    cmd.ExecuteNonQuery();
-                }
-
+                cmd.EjecutarUnaFila();
             }
         }
 
@@ -58,7 +40,7 @@ namespace DAL_327LG
                 l.Editorial_327LG
                 FROM Ejemplar_327LG e
                 INNER JOIN Libro_327LG l ON e.ISBN_327LG = l.ISBN_327LG
-                Where l.ISBN_327LG = @isbn";
+                WHERE l.ISBN_327LG = @isbn AND l.Eliminado_327LG = 0";
                 SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
                 cmd_327LG.Parameters.AddWithValue("@Isbn", iSBN);
                 con_327LG.Open();
@@ -94,8 +76,9 @@ namespace DAL_327LG
             List<BEEjemplar_327LG> listaEjemplares = new List<BEEjemplar_327LG>();
             using (SqlConnection con_327LG = new SqlConnection(connectionString_327LG))
             {
-                string query = @" SELECT *
-                FROM Ejemplar_327LG";
+                string query = @" SELECT e.nroEjemplar_327LG, e.Estado_327LG, e.ISBN_327LG
+                FROM Ejemplar_327LG e JOIN Libro_327LG l ON l.ISBN_327LG = e.ISBN_327LG
+                WHERE l.Eliminado_327LG = 0";
                 SqlCommand cmd_327LG = new SqlCommand(query, con_327LG);
                 con_327LG.Open();
 

@@ -19,15 +19,25 @@ dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 | [Dependencias](../Negocio.Tests/DependenciasTests.cs) | Sesiones independientes, servicios transitorios y una misma transacción para todas las escrituras de una orden. |
 | [Préstamos](../Negocio.Tests/PrestamosTests.cs) | Límite de sanciones, devolución en fecha, demora, daño, extravío y rechazo de una segunda devolución. |
 | [Usuarios y permisos](../Negocio.Tests/UsuariosYPermisosTests.cs) | Cuentas bloqueadas o inactivas, datos de alta, permisos anidados y ciclos. |
+| [Catálogo e informes](../Demo/PruebasCatalogo.cs) | Bajas y reactivación, selección previa a una baja, fallos de bitácora, límites del filtro de fechas, préstamos que cruzan de mes, ISBN y lectores homónimos. |
 | [Perfiles con SQL Server](../Demo/PruebasPerfiles.cs) | Lectura de usuarios sin credenciales, coincidencia exacta del nombre de usuario y herencia de permisos entre familias. |
 | [Reglas de Compras](../Negocio.Tests/ComprasTests.cs) | Totales, precisión de importes, duplicados, cantidades pendientes y cierre de la orden. |
-| [Compras con SQL Server](../Demo/PruebasCompras.cs) | Cotización con varios destinos, orden única, errores de bitácora, entregas parciales y dos intentos simultáneos de completar el saldo. |
+| [Compras con SQL Server](../Demo/PruebasCompras.cs) | Cotización con varios destinos, orden única, errores de bitácora, baja del proveedor con una cotización y una orden pendientes, entregas parciales y dos intentos simultáneos de completar el saldo. |
 | [Bitácora y mensajes](../GUI_327LG/VerificacionInterfaz.cs) | Selección de dos operadores, limpieza de la selección y mensajes en español e inglés sin detalles técnicos. |
 | [Seguridad](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
 | [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
 | [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. También prueba los cuatro tipos de [reporte PDF](../GUI_327LG/VerificacionReportes.cs) sin abrir un visor. El éxito se indica con código de salida 0. |
 
 La [verificación de interfaz](../GUI_327LG/VerificacionInterfaz.cs) también selecciona usuarios con la aplicación en inglés. La ventana de reparación se construye con la referencia a su formulario padre y se libera sin iniciar la reparación.
+
+## Casos de regresión
+
+- **Catálogo.** La búsqueda y el inventario se limitan a títulos vigentes. La reserva verifica la vigencia dentro de la transacción. Un préstamo abierto antes de la baja puede devolverse. Si se reactiva el título, sus ejemplares vuelven a estar visibles.
+- **Bitácora.** La [BLL](../BLL_327LG/EscrituraAuditada.cs) coordina el cambio y el evento en una transacción y recalcula los controles de las tablas que los tienen. Un error de auditoría revierte los datos. El historial del libro lo mantiene un disparador de la base.
+- **Fechas.** El historial incluye el día final completo, hasta antes de la medianoche siguiente. La prueba fija tres cambios a las 00:00 y las 23:59:59 del mismo día y a las 00:00 del siguiente.
+- **Préstamos.** La demo guarda la fecha real del alta junto con el vencimiento y la devolución. Un reloj de prueba permite prestar el 31 de enero y devolver el 1 de febrero. Solo crece el contador de enero.
+- **Compras.** Una baja del distribuidor impide crear solicitudes y órdenes nuevas, incluso si una ventana mantiene datos anteriores. La solicitud se conserva en la base y queda fuera de las disponibles. Las órdenes ya emitidas siguen admitiendo recepciones parciales o completas.
+- **Duplicados.** La base exige nombres únicos dentro de perfiles y dentro de familias, y correos únicos para cuentas de usuario. Los rankings agrupan por ISBN o por identificador de lector. Las etiquetas repetidas reciben un número para distinguirlas. Los gráficos de barras muestran hasta diez resultados por categoría.
 
 ## Generar capturas
 

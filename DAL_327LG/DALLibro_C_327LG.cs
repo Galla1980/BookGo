@@ -10,63 +10,31 @@ namespace DAL_327LG
 {
     public class DALLibro_C_327LG : DALAbstracta_327LG
     {
-        public void ActivarCambio_327LG(BELibro_C_327LG cambio)
+        public void ActivarCambio_327LG(ITransaccion_327LG tx, BELibro_C_327LG cambio)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                con.Open();
-                SqlTransaction transaction = con.BeginTransaction();
-                try
-                {
-                    using (SqlCommand cmd = new SqlCommand("DISABLE TRIGGER trg_Libro_Update ON Libro_327LG;", con, transaction))
-                    {
-                        cmd.ExecuteNonQuery();
-                    }
-                    using (SqlCommand cmd = new SqlCommand("UPDATE Libro_C_327LG SET Activo_327LG = 0 " +
-                                                       "WHERE ISBN_327LG = @ISBN", con, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@ISBN", cambio.ISBN_327LG);
-                        cmd.ExecuteNonQuery();
-                    }
-                    using (SqlCommand cmd = new SqlCommand("UPDATE Libro_C_327LG SET Activo_327lG = 1 WHERE IdCambio_327LG = @ID", con, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@ID", cambio.IDCambio_327LG);
-                        cmd.ExecuteNonQuery();
-                    }
-                    using (SqlCommand cmd = new SqlCommand("UPDATE Libro_327LG SET " +
-                                                       "Titulo_327LG = @Titulo, " +
-                                                       "Autor_327LG = @Autor, " +
-                                                       "Editorial_327LG = @Editorial, " +
-                                                       "Edicion_327LG = @Edicion, " +
-                                                       "Eliminado_327LG = @Eliminado " +
-                                                       "WHERE ISBN_327LG = @ISBN", con, transaction))
-                    {
-                        cmd.Parameters.AddWithValue("@Titulo", cambio.Titulo_327LG);
-                        cmd.Parameters.AddWithValue("@Autor", cambio.Autor_327LG);
-                        cmd.Parameters.AddWithValue("@Editorial", cambio.Editorial_327LG);
-                        cmd.Parameters.AddWithValue("@Edicion", cambio.Edicion_327LG);
-                        cmd.Parameters.AddWithValue("@Eliminado", cambio.Eliminado_327LG);
-                        cmd.Parameters.AddWithValue("@ISBN", cambio.ISBN_327LG);
-                        cmd.ExecuteNonQuery();
-                    }
-                    using (SqlCommand cmdEnable = new SqlCommand("ENABLE TRIGGER trg_Libro_Update ON Libro_327LG;", con, transaction))
-                    {
-                        cmdEnable.ExecuteNonQuery();
-                    }
-                    transaction.Commit();
-                }
-                catch
-                {
-                    transaction.Rollback();
-                    using (SqlCommand cmd = new SqlCommand("ENABLE TRIGGER trg_Libro_Update ON Libro_327LG;", con))
-                    {
-                        cmd.ExecuteNonQuery();
-                    }
-                    throw;
-                }
+            // La activación selecciona una versión existente. La transacción también revierte
+            // los cambios del disparador si falla la escritura del libro o de la bitácora.
+            using var activar = tx.Comando("""
+                DISABLE TRIGGER dbo.trg_Libro_Update ON dbo.Libro_327LG;
+                UPDATE Libro_C_327LG SET Activo_327LG = 0 WHERE ISBN_327LG = @isbn;
+                UPDATE Libro_C_327LG SET Activo_327LG = 1 WHERE ISBN_327LG = @isbn AND IdCambio_327LG = @id;
+                """);
+            activar.Parameters.AddWithValue("@isbn", cambio.ISBN_327LG);
+            activar.Parameters.AddWithValue("@id", cambio.IDCambio_327LG);
+            activar.ExecuteNonQuery();
 
-
-            }
+            using var restaurar = tx.Comando("""
+                UPDATE l SET Titulo_327LG = c.Titulo_327LG, Autor_327LG = c.Autor_327LG,
+                    Editorial_327LG = c.Editorial_327LG, Edicion_327LG = c.Edicion_327LG,
+                    Eliminado_327LG = c.Eliminado_327LG
+                FROM Libro_327LG l JOIN Libro_C_327LG c ON c.ISBN_327LG = l.ISBN_327LG
+                WHERE l.ISBN_327LG = @isbn AND c.IdCambio_327LG = @id;
+                """);
+            restaurar.Parameters.AddWithValue("@isbn", cambio.ISBN_327LG);
+            restaurar.Parameters.AddWithValue("@id", cambio.IDCambio_327LG);
+            restaurar.EjecutarUnaFila();
+            using var habilitar = tx.Comando("ENABLE TRIGGER dbo.trg_Libro_Update ON dbo.Libro_327LG;");
+            habilitar.ExecuteNonQuery();
         }
 
         public List<BELibro_C_327LG> Filtrarcambios_327LG(string? isbn, string? titulo, string? autor, string? editorial, int? edicion, DateTime? fechaInicio, DateTime? fechaFin)
@@ -97,15 +65,16 @@ namespace DAL_327LG
                           AND (@Editorial IS NULL OR Editorial_327LG LIKE '%' + @Editorial + '%')
                           AND (@Edicion IS NULL OR Edicion_327LG = @Edicion)
                           AND (@FechaInicio IS NULL OR Fecha_327LG >= @FechaInicio)
-                          AND (@FechaFin IS NULL OR Fecha_327LG <= @FechaFin)";
+                          AND (@HastaExclusivo IS NULL OR Fecha_327LG < @HastaExclusivo)";
 
                     cmd.Parameters.AddWithValue("@ISBN", (object?)isbn ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Titulo", (object?)titulo ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Autor", (object?)autor ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Editorial", (object?)editorial ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@Edicion", (object?)edicion ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@FechaInicio", (object?)fechaInicio ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@FechaFin", (object?)fechaFin ?? DBNull.Value);
+                    DateTime? hasta = fechaFin?.Date == DateTime.MaxValue.Date ? null : fechaFin?.Date.AddDays(1);
+                    cmd.Parameters.Add("@FechaInicio", System.Data.SqlDbType.Date).Value = (object?)fechaInicio?.Date ?? DBNull.Value;
+                    cmd.Parameters.Add("@HastaExclusivo", System.Data.SqlDbType.Date).Value = (object?)hasta ?? DBNull.Value;
 
                     con.Open();
 

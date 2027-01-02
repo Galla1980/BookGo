@@ -12,7 +12,7 @@ namespace DAL_327LG
             string numero = NumeracionCompras.Siguiente(tx, fecha, solicitud: true);
             using var cabecera = tx.Comando("""
                 INSERT SolicitudCotizacion_327LG (nroSolicitud_327LG, Fecha_327LG, CUIT_327LG, Activo_327LG)
-                SELECT @numero, @fecha, CUIT_327LG, 1 FROM Distribuidor_327LG
+                SELECT @numero, @fecha, CUIT_327LG, 1 FROM Distribuidor_327LG WITH (HOLDLOCK)
                 WHERE CUIT_327LG = @cuit AND Activo_327LG = 1
                 """);
             cabecera.Parameters.AddWithValue("@numero", numero);
@@ -47,6 +47,8 @@ namespace DAL_327LG
             using var cmd = tx.Comando("""
                 UPDATE SolicitudCotizacion_327LG SET Activo_327LG = 0
                 WHERE nroSolicitud_327LG = @numero AND CUIT_327LG = @cuit AND Activo_327LG = 1
+                  AND EXISTS (SELECT 1 FROM Distribuidor_327LG WITH (HOLDLOCK)
+                              WHERE CUIT_327LG = @cuit AND Activo_327LG = 1)
                 """);
             cmd.Parameters.AddWithValue("@numero", numero);
             cmd.Parameters.AddWithValue("@cuit", cuit);
@@ -66,7 +68,7 @@ namespace DAL_327LG
                 JOIN Distribuidor_327LG d ON d.CUIT_327LG = s.CUIT_327LG
                 JOIN SolicitudLibro_327LG sl ON sl.NroSolicitud_327LG = s.NroSolicitud_327LG
                 JOIN Libro_327LG l ON l.ISBN_327LG = sl.ISBN_327LG
-                WHERE s.Activo_327LG = 1
+                WHERE s.Activo_327LG = 1 AND d.Activo_327LG = 1
                 ORDER BY s.NroSolicitud_327LG DESC, l.ISBN_327LG
                 """, con);
             con.Open();

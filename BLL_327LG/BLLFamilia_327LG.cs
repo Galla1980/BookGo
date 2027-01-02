@@ -2,7 +2,6 @@ using BE_327LG;
 using DAL_327LG;
 using Services_327LG.Composite_327LG;
 using Services_327LG.Observer_327LG;
-using Services_327LG.Singleton_327LG;
 using System.Net;
 
 namespace BLL_327LG
@@ -11,8 +10,7 @@ namespace BLL_327LG
         DALFamilia_327LG dalFamilia_327LG,
         BLLPerfil_327LG bllPerfil_327LG,
         LanguageManager_327LG LM_327LG,
-        BLLEvento_327LG bllEvento_327LG,
-        ISesion sesion)
+        EscrituraAuditada cambios)
     {
         public List<BEFamilia_327LG> ObtenerFamilias_327LG()
         {
@@ -21,10 +19,11 @@ namespace BLL_327LG
 
         public void CrearFamilia_327LG(string nombre)
         {
-            if ((dalFamilia_327LG.ObtenerFamilias_327LG().Any(x => x.Nombre_327LG == nombre))) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.nombre_repetido"));
-            dalFamilia_327LG.CrearFamilia_327LG(nombre);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de perfiles", "Creación de familia", 2);
-
+            if (string.IsNullOrWhiteSpace(nombre))
+                throw new OperacionRechazada("Ingresá un nombre.", "Enter a name.");
+            nombre = nombre.Trim();
+            cambios.Ejecutar("Gestión de perfiles", "Creación de familia", 2,
+                tx => dalFamilia_327LG.CrearFamilia_327LG(tx, nombre));
         }
 
         public void AsignarPermiso_327LG(BEPermiso_327LG permiso, BEFamilia_327LG familia)
@@ -41,9 +40,8 @@ namespace BLL_327LG
             {
                 if (FamiliaContieneFamilia_327LG(perfil, familia)) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_asignada_perfil"));
             }
-            dalFamilia_327LG.AsignarPermiso_327LG(permiso, familia);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de perfiles", "Modificación de familia", 1);
-
+            cambios.Ejecutar("Gestión de perfiles", "Modificación de familia", 1,
+                tx => dalFamilia_327LG.AsignarPermiso_327LG(tx, permiso, familia));
         }
 
         public bool FamiliaContienePermiso_327LG(BEFamilia_327LG familia, BEPermiso_327LG permiso) =>
@@ -65,8 +63,8 @@ namespace BLL_327LG
                 throw new OperacionRechazada(LM_327LG.ObtenerString("exception.familia_vacia"));
             }
             if (familiasConRepetidos.Count > 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.permiso_repetido_entre_familias") + string.Join(",", familiasConRepetidos.Select(f => f.Nombre_327LG)));
-            dalFamilia_327LG.AsignarFamilia_327LG(familiaBase, familiaAgregada);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de perfiles", "Modificación de familia", 1);
+            cambios.Ejecutar("Gestión de perfiles", "Modificación de familia", 1,
+                tx => dalFamilia_327LG.AsignarFamilia_327LG(tx, familiaBase, familiaAgregada));
         }
 
         private List<BEFamilia_327LG> ComponentesRepetidos_327LG(BEFamilia_327LG familiaBase, BEFamilia_327LG familiaAgregada)
@@ -88,15 +86,14 @@ namespace BLL_327LG
 
         public void EliminarFamilia_327LG(BEFamilia_327LG familia)
         {
-            dalFamilia_327LG.EliminarFamilia(familia);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de perfiles", "Eliminación de familia", 1);
-
+            cambios.Ejecutar("Gestión de perfiles", "Eliminación de familia", 1,
+                tx => dalFamilia_327LG.EliminarFamilia(tx, familia));
         }
 
         public void EliminarComponente(BEFamilia_327LG familia, BEPerfil_327LG componente)
         {
-            dalFamilia_327LG.EliminarComponente(familia, componente);
-            bllEvento_327LG.RegistrarEvento_327LG(sesion.Usuario.dni_327LG, "Gestión de perfiles", "Modificación de familia", 1);
+            cambios.Ejecutar("Gestión de perfiles", "Modificación de familia", 1,
+                tx => dalFamilia_327LG.EliminarComponente(tx, familia, componente));
         }
     }
 }

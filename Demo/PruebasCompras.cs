@@ -50,6 +50,19 @@ internal sealed class PruebasCompras(
             solicitudes.ObtenerSolicitudesPendientes_327LG().Count == 0 && Rechazada(() => CrearOrden()),
             "Total exacto y una sola orden por solicitud");
 
+        // Simular una segunda ventana abierta antes de desactivar al proveedor.
+        solicitudes.GenerarSolicitudes([primero], [proveedor]);
+        var pendiente = solicitudes.ObtenerSolicitudesPendientes_327LG().Single();
+        exigir(fallaAuditoria(() => distribuidores.EliminarDistribuidor_327LG(proveedor)) &&
+            distribuidores.ObtenerDistribuidores_327LG().Single().Activo_327LG,
+            "Un fallo de bitácora revierte la baja del distribuidor");
+        distribuidores.EliminarDistribuidor_327LG(proveedor);
+        exigir(solicitudes.ObtenerSolicitudesPendientes_327LG().Count == 0 &&
+            Rechazada(() => solicitudes.GenerarSolicitudes([segundo], [proveedor])) &&
+            Rechazada(() => ordenes.GenerarOrdenCompra_327LG(pendiente.NroSolicitud_327LG, proveedor,
+                [new(primero, 1, 1m)])) && LeerOrden().nroOrden_327LG == numero,
+            "Una cotización precargada no habilita órdenes para un distribuidor dado de baja");
+
         BERecepcion_327LG Entrega(int cantidad) => new(numero, [new(primero.ISBN_327LG, cantidad)]);
         exigir(fallaAuditoria(() => recepciones.RegistrarRecepcion_327LG(Entrega(1))) &&
             recepciones.ConsultarSaldos(numero).All(s => s.Recibida == 0) &&
@@ -59,6 +72,9 @@ internal sealed class PruebasCompras(
         exigir(LeerOrden().Estado_327LG == EstadoOrden_327LG.Incompleto &&
             Rechazada(() => recepciones.RegistrarRecepcion_327LG(Entrega(2))) &&
             ejemplares.ObtenerTodosEjemplares().Count == stock + 1, "Una recepción parcial impide exceder el saldo");
+        exigir(!distribuidores.ObtenerDistribuidores_327LG().Single().Activo_327LG &&
+            recepciones.ConsultarSaldos(numero).Sum(l => l.Recibida) == 1,
+            "La baja del distribuidor conserva la orden previa y permite recibirla");
         var ultima = new BERecepcion_327LG(numero, [new(primero.ISBN_327LG, 1), new(segundo.ISBN_327LG, 1)]);
         var intentos = Enumerable.Range(0, 2).Select(_ => Task.Run(() =>
             Rechazada(() => recepciones.RegistrarRecepcion_327LG(ultima)))).ToArray();

@@ -9,10 +9,38 @@ internal sealed class PruebasPerfiles(
     BLLUsuario_327LG usuarios,
     BLLPerfil_327LG perfiles,
     DALUsuario_327LG cuentas,
+    BLLFamilia_327LG gestionFamilias,
     DALFamilia_327LG familias,
     DALPerfil_327LG datosPerfiles,
+    ITransacciones transacciones,
     ISesion sesion)
 {
+    internal void VerificarCambios(Action<bool, string> exigir, Func<Action, bool> fallaAuditoria)
+    {
+        static bool Rechazada(Action intento)
+        {
+            try { intento(); return false; }
+            catch (BE_327LG.OperacionRechazada) { return true; }
+        }
+        exigir(fallaAuditoria(() => perfiles.CrearPerfil_327LG("Temporal")) &&
+            perfiles.ObtenerPerfiles_327LG().All(p => p.Nombre_327LG != "Temporal") &&
+            fallaAuditoria(() => gestionFamilias.CrearFamilia_327LG("Temporal")) &&
+            gestionFamilias.ObtenerFamilias_327LG().All(f => f.Nombre_327LG != "Temporal"),
+            "Un fallo de bitácora revierte perfiles y familias");
+        exigir(Rechazada(() => perfiles.CrearPerfil_327LG(" administrador DEMO ")) &&
+            Rechazada(() => gestionFamilias.CrearFamilia_327LG(" padre ")),
+            "No se repiten perfiles o familias con otra capitalización o espacios");
+        var usuario = usuarios.ConsultaIndividual_327LG("00000002");
+        string correo = usuario.email_327LG;
+        usuario.email_327LG = " DEMO@example.invalid ";
+        exigir(Rechazada(() => usuarios.ModificarUsuario_327LG(usuario)) &&
+            usuarios.ConsultaIndividual_327LG(usuario.dni_327LG).email_327LG == correo,
+            "Editar una cuenta no permite reutilizar el correo de otra");
+        exigir(fallaAuditoria(() => usuarios.ActualizarActivo_327LG(usuario)) &&
+            usuario.activo_327LG && usuarios.ConsultaIndividual_327LG(usuario.dni_327LG).activo_327LG,
+            "Una desactivación fallida conserva la cuenta activa");
+    }
+
     internal void Ejecutar(Action<bool, string> exigir)
     {
         var lista = usuarios.ObtenerUsuarios_327LG();
@@ -33,12 +61,18 @@ internal sealed class PruebasPerfiles(
             "El perfil de biblioteca solo tiene los permisos asignados");
 
         // Preparar una jerarquía exclusivamente en la base efímera de verificación.
-        familias.CrearFamilia_327LG("Padre");
-        familias.CrearFamilia_327LG("Hija");
+        transacciones.Ejecutar(tx =>
+        {
+            familias.CrearFamilia_327LG(tx, "Padre");
+            familias.CrearFamilia_327LG(tx, "Hija");
+        });
         var grupos = familias.ObtenerFamilias_327LG().ToDictionary(f => f.Nombre_327LG);
-        familias.AsignarPermiso_327LG(maestro, grupos["Hija"]);
-        familias.AsignarFamilia_327LG(grupos["Padre"], grupos["Hija"]);
-        datosPerfiles.AsignarFamilia_327LG(biblioteca.rol_327LG, grupos["Padre"]);
+        transacciones.Ejecutar(tx =>
+        {
+            familias.AsignarPermiso_327LG(tx, maestro, grupos["Hija"]);
+            familias.AsignarFamilia_327LG(tx, grupos["Padre"], grupos["Hija"]);
+            datosPerfiles.AsignarFamilia_327LG(tx, biblioteca.rol_327LG, grupos["Padre"]);
+        });
         var actualizado = usuarios.ConsultaIndividual_327LG(biblioteca.dni_327LG);
         exigir(perfiles.FamiliaContienePermiso_327LG(actualizado.rol_327LG, maestro) &&
             !perfiles.FamiliaContienePermiso_327LG(actualizado.rol_327LG, admin) &&

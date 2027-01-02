@@ -35,18 +35,11 @@ namespace DAL_327LG
             return distribuidor;
         }
 
-        public void EliminarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
+        public void EliminarDistribuidor_327LG(ITransaccion_327LG tx, BEDistribuidor_327LG distribuidor)
         {
-            using (SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using (SqlCommand cmd = new SqlCommand("UPDATE Distribuidor_327LG SET Activo_327LG = 'false' where CUIT_327LG = @CUIT", con))
-                {
-                    cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
-                }
-            }
+            using var cmd = tx.Comando("UPDATE Distribuidor_327LG SET Activo_327LG = 0 WHERE CUIT_327LG = @CUIT AND Activo_327LG = 1");
+            cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
+            cmd.EjecutarUnaFila();
         }
 
         public List<BEDistribuidor_327LG> FiltrarDistribuidores_327LG(string? CUIT, string? empresa)
@@ -80,24 +73,16 @@ namespace DAL_327LG
             return listaDistribuidores;
         }
 
-        public void ModificarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
+        public void ModificarDistribuidor_327LG(ITransaccion_327LG tx, BEDistribuidor_327LG distribuidor)
         {
-            using(SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                using(SqlCommand cmd = new SqlCommand("UPDATE Distribuidor_327LG SET Empresa_327LG = @Empresa, Telefono_327LG = @Telefono, " +
-                    "Direccion_327LG = @Direccion, Correo_327LG = @Correo WHERE CUIT_327LG = @CUIT", con))
-                {
-                    cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
-                    cmd.Parameters.AddWithValue("@Empresa", distribuidor.Empresa_327LG);
-                    cmd.Parameters.AddWithValue("@Telefono", distribuidor.Telefono_327LG);
-                    cmd.Parameters.AddWithValue("@Direccion", distribuidor.Direccion_327LG);
-                    cmd.Parameters.AddWithValue("@Correo", distribuidor.Correo_327LG);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
-
-                }
-            }
+            using var cmd = tx.Comando("UPDATE Distribuidor_327LG SET Empresa_327LG = @Empresa, Telefono_327LG = @Telefono, " +
+                "Direccion_327LG = @Direccion, Correo_327LG = @Correo WHERE CUIT_327LG = @CUIT");
+            cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
+            cmd.Parameters.AddWithValue("@Empresa", distribuidor.Empresa_327LG);
+            cmd.Parameters.AddWithValue("@Telefono", distribuidor.Telefono_327LG);
+            cmd.Parameters.AddWithValue("@Direccion", distribuidor.Direccion_327LG);
+            cmd.Parameters.AddWithValue("@Correo", distribuidor.Correo_327LG);
+            cmd.EjecutarUnaFila();
         }
 
         public List<BEDistribuidor_327LG> ObtenerDistribuidores_327LG()
@@ -128,25 +113,18 @@ namespace DAL_327LG
             return listaDistribuidores;
         }
 
-        public void RegistrarDistribuidor_327LG(BEDistribuidor_327LG distribuidor)
+        public void RegistrarDistribuidor_327LG(ITransaccion_327LG tx, BEDistribuidor_327LG distribuidor)
         {
-            using(SqlConnection con = new SqlConnection(connectionString_327LG))
-            {
-                string query = @"INSERT INTO Distribuidor_327LG (CUIT_327LG, Empresa_327LG, Telefono_327LG, Direccion_327LG, Correo_327LG, Activo_327LG)
-                                 VALUES (@CUIT, @Empresa, @Telefono, @Direccion, @Correo, @Activo)";
-                using (SqlCommand cmd = new SqlCommand(query, con))
-                {
-                    cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
-                    cmd.Parameters.AddWithValue("@Empresa", distribuidor.Empresa_327LG);
-                    cmd.Parameters.AddWithValue("@Telefono", distribuidor.Telefono_327LG);
-                    cmd.Parameters.AddWithValue("@Direccion", distribuidor.Direccion_327LG);
-                    cmd.Parameters.AddWithValue("@Correo", distribuidor.Correo_327LG);
-                    cmd.Parameters.AddWithValue("@Activo", distribuidor.Activo_327LG);
-                    con.Open();
-                    cmd.ExecuteNonQuery();
-                    con.Close();
-                }
-            }
+            string query = @"INSERT INTO Distribuidor_327LG (CUIT_327LG, Empresa_327LG, Telefono_327LG, Direccion_327LG, Correo_327LG, Activo_327LG)
+                             VALUES (@CUIT, @Empresa, @Telefono, @Direccion, @Correo, @Activo)";
+            using var cmd = tx.Comando(query);
+            cmd.Parameters.AddWithValue("@CUIT", distribuidor.CUIT_327LG);
+            cmd.Parameters.AddWithValue("@Empresa", distribuidor.Empresa_327LG);
+            cmd.Parameters.AddWithValue("@Telefono", distribuidor.Telefono_327LG);
+            cmd.Parameters.AddWithValue("@Direccion", distribuidor.Direccion_327LG);
+            cmd.Parameters.AddWithValue("@Correo", distribuidor.Correo_327LG);
+            cmd.Parameters.AddWithValue("@Activo", distribuidor.Activo_327LG);
+            cmd.EjecutarUnaFila();
         }
     }
 }

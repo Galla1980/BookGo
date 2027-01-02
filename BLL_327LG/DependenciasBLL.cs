@@ -13,6 +13,7 @@ public static class DependenciasBLL
         servicios.AddSingleton<ISesion, SessionManager_327LG>();
         servicios.AddSingleton<LanguageManager_327LG>();
         servicios.AddSingleton(TimeProvider.System);
+        servicios.AddTransient<EscrituraAuditada>();
         servicios.AddTransient<BLLCliente_327LG>();
         servicios.AddTransient<BLLDigitoVerificador_327LG>();
         servicios.AddTransient<BLLDistribuidor_327LG>();

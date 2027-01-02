@@ -27,7 +27,8 @@ using (var demo = new SesionDemo())
     demo.Inicializar(control);
     Exigir(control.ObtenerTodos_327LG().Count == 13 && control.CompararDigito_327LG().Count == 0, "Integridad inicial");
     var usuarios = servicios.GetRequiredService<BLLUsuario_327LG>();
-    ActivatorUtilities.CreateInstance<PruebasPerfiles>(servicios).Ejecutar(Exigir);
+    var pruebasPerfiles = ActivatorUtilities.CreateInstance<PruebasPerfiles>(servicios);
+    pruebasPerfiles.Ejecutar(Exigir);
     Exigir(usuarios.IniciarSesion_327LG("demo", SesionDemo.Clave) == LoginResult_327LG.ValidUser, "Inicio de sesión");
     var sesion = servicios.GetRequiredService<ISesion>().Usuario;
     Exigir(servicios.GetRequiredService<BLLPerfil_327LG>().FamiliaContienePermiso_327LG(sesion.rol_327LG, new BEPermiso_327LG(2, "Admin")), "Perfil administrativo");
@@ -47,7 +48,7 @@ using (var demo = new SesionDemo())
     Exigir(servicios.GetRequiredService<IDALFactura_327LG>().ObtenerFacturas_327LG().Count == 1, "Factura");
     var reportes = servicios.GetRequiredService<DALReporteInteligente>();
     Exigir(reportes.ObtenerRankingLibros_327LG().Count == 2 && reportes.ObtenerRankingClientesSancionados_327LG().Count == 1 &&
-           reportes.ObtenerSeriePrestamosMensual_327LG().Count == 1, "Reportes");
+           reportes.ObtenerSeriePrestamosMensual_327LG().Sum(m => m.TotalPrestamos) == filas.Count, "Reportes");
     Exigir(servicios.GetRequiredService<DALDistribuidor_327LG>().ObtenerDistribuidores_327LG().Count == 1 &&
            servicios.GetRequiredService<IDALOrdenCompra_327LG>().ObtenerOrdenesCompra_327LG().Count == 0 &&
            servicios.GetRequiredService<IDALSolicitudCotizacion_327LG>().ObtenerTodasSolicitudesActivas_327LG().Count == 0, "Reposición");
@@ -148,6 +149,8 @@ using (var demo = new SesionDemo())
     Exigir(bitacora.ObtenerLogins().SequenceEqual(new[] { "consulta", "demo" }) &&
         bitacora.ObtenerEventos_327LG("consulta", null, null, "Gestión de stock", null, null).Count == 0,
         "El filtro de operadores incluye cuentas sin eventos");
+    pruebasPerfiles.VerificarCambios(Exigir, FallaAuditoria);
+    ActivatorUtilities.CreateInstance<PruebasCatalogo>(servicios).Ejecutar(Exigir, FallaAuditoria);
     Exigir(control.CompararDigito_327LG().Count == 0, "Integridad final");
     var reemplazo = Contrasenas_327LG.GenerarInicial();
     usuarios.CambiarContraseña_327LG(SesionDemo.Clave, reemplazo);

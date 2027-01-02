@@ -48,7 +48,7 @@ jobs:
           if (!$sql) { throw 'La imagen de Windows no incluye SqlLocalDB.' }
           $exe = if ($sql.Source) { $sql.Source } else { $sql.FullName }
           & $exe start MSSQLLocalDB
-      - name: Verificar operaciones y permisos en la base temporal
+      - name: Verificar catálogo, préstamos, compras, permisos e informes en LocalDB
         run: dotnet run --project Demo -c Release --no-build -- --verificar
       - name: Comprobar formularios, idiomas y reportes PDF
         run: dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz

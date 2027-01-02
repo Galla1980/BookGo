@@ -41,8 +41,9 @@ public class BLLPrestamo_327LG(
     public void RegistrarPrestamo_327LG(BECliente_327LG cliente, BEEjemplar_327LG ejemplar)
     {
         var operador = sesion.Usuario.dni_327LG;
-        var ahora = reloj.GetLocalNow().LocalDateTime;
-        var prestamo = new BEPrestamo_327LG(ejemplar, cliente, ahora.AddDays(PlazoDias), null, true);
+        var ahora = reloj.GetLocalNow().DateTime;
+        var prestamo = new BEPrestamo_327LG(ejemplar, cliente, ahora.AddDays(PlazoDias), null, true)
+            { FechaPrestamo_327LG = ahora };
         var factura = new BEFactura_327LG(ahora, cliente, ImporteSeña, ejemplar.libro_327LG);
 
         transacciones.Ejecutar(tx =>

@@ -15,12 +15,19 @@ namespace DAL_327LG
             var lista = new List<(string, int)>();
 
             string query = @"
-            SELECT L.Titulo_327LG, COUNT(*) AS Cantidad
-            FROM Prestamo_327LG P
-            INNER JOIN Ejemplar_327LG E ON P.nroEjemplar_327LG = E.nroEjemplar_327LG
-            INNER JOIN Libro_327LG L ON L.ISBN_327LG = E.ISBN_327LG
-            GROUP BY L.Titulo_327LG
-            ORDER BY Cantidad DESC";
+            WITH Conteos AS (
+                SELECT L.ISBN_327LG, L.Titulo_327LG, COUNT(*) AS Cantidad
+                FROM Prestamo_327LG P
+                JOIN Ejemplar_327LG E ON P.nroEjemplar_327LG = E.nroEjemplar_327LG
+                JOIN Libro_327LG L ON L.ISBN_327LG = E.ISBN_327LG
+                GROUP BY L.ISBN_327LG, L.Titulo_327LG
+            )
+            SELECT CASE WHEN COUNT(*) OVER (PARTITION BY Titulo_327LG) > 1
+                        THEN CONCAT(Titulo_327LG, N' (', ROW_NUMBER() OVER
+                            (PARTITION BY Titulo_327LG ORDER BY ISBN_327LG), N')')
+                        ELSE Titulo_327LG END,
+                   Cantidad
+            FROM Conteos ORDER BY Cantidad DESC, Titulo_327LG, ISBN_327LG";
 
             using (SqlConnection conn = new SqlConnection(connectionString_327LG))
             {
@@ -45,13 +52,19 @@ namespace DAL_327LG
             var ranking = new List<(string NombreCompleto, int TotalSanciones)>();
 
             string query = @"
-                SELECT TOP 10
-                    C.Nombre_327LG + ' ' + C.Apellido_327LG AS NombreCompleto,
-                    COUNT(S.nroSancion_327LG) AS TotalSanciones
-                FROM Cliente_327LG C
-                INNER JOIN Sancion_327LG S ON C.DNI_327LG = S.DNI_327LG
-                GROUP BY C.Nombre_327LG, C.Apellido_327LG
-                ORDER BY TotalSanciones DESC;";
+                WITH Conteos AS (
+                    SELECT C.DNI_327LG, C.Nombre_327LG + ' ' + C.Apellido_327LG AS Nombre,
+                           COUNT(*) AS TotalSanciones
+                    FROM Cliente_327LG C
+                    JOIN Sancion_327LG S ON C.DNI_327LG = S.DNI_327LG
+                    GROUP BY C.DNI_327LG, C.Nombre_327LG, C.Apellido_327LG
+                )
+                SELECT TOP 10 CASE WHEN COUNT(*) OVER (PARTITION BY Nombre) > 1
+                               THEN CONCAT(Nombre, N' (', ROW_NUMBER() OVER
+                                   (PARTITION BY Nombre ORDER BY DNI_327LG), N')')
+                               ELSE Nombre END AS NombreCompleto,
+                       TotalSanciones
+                FROM Conteos ORDER BY TotalSanciones DESC, Nombre, DNI_327LG;";
 
             using (SqlConnection conn = new SqlConnection(connectionString_327LG))
             {
@@ -74,12 +87,11 @@ namespace DAL_327LG
 
             string query = @"
                 SELECT
-                    YEAR(p.FechaDevolucion_327LG) AS Año,
-                    MONTH(p.FechaDevolucion_327LG) AS Mes,
+                    YEAR(p.FechaPrestamo_327LG) AS Año,
+                    MONTH(p.FechaPrestamo_327LG) AS Mes,
                     COUNT(p.nroPrestamo_327LG) AS TotalPrestamos
                 FROM Prestamo_327LG p
-                WHERE p.FechaDevolucion_327LG IS NOT NULL
-                GROUP BY YEAR(p.FechaDevolucion_327LG), MONTH(p.FechaDevolucion_327LG)
+                GROUP BY YEAR(p.FechaPrestamo_327LG), MONTH(p.FechaPrestamo_327LG)
                 ORDER BY Año, Mes;";
 
             using (SqlConnection conn = new SqlConnection(connectionString_327LG))
