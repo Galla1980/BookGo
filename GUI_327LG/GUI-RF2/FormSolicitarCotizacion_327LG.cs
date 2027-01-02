@@ -34,6 +34,8 @@ namespace GUI_327LG.GUI_RF2
             this.bllSolicitudCotizacion_327LG = bllSolicitudCotizacion_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTituloForm, btnGenerarSolicitud);
+            lstLibros.HorizontalScrollbar = lstDistribuidores.HorizontalScrollbar = true;
             dgvDistribuidores.ConfigurarSeleccion();
             dgvLibros.ConfigurarSeleccion();
             LM_327LG.AgregarObservador_327LG(this);
@@ -41,12 +43,6 @@ namespace GUI_327LG.GUI_RF2
 
         private void FormSolicitarCotizacion_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             CargarGrillaLibros(bllLibro_327LG.ObtenerLibros_327LG());
             CargarGrillaDistribuidores(bllDistribuidor_327LG.ObtenerDistribuidores_327LG());
             Actualizar_327LG();
@@ -70,12 +66,13 @@ namespace GUI_327LG.GUI_RF2
                            Prestados = grupo.Count(e => e.Estado_327LG == Estado_327LG.Prestado)
                        };
             dgvLibros.DataSource = linq.ToList();
-            dgvLibros.Columna("Titulo").FillWeight = 200;
-            dgvLibros.Columna("Autor").FillWeight = 150;
-            dgvLibros.Columna("Editorial").FillWeight = 120;
-            dgvLibros.Columna("Edicion").FillWeight = 80;
-            dgvLibros.Columna("Disponibles").FillWeight = 82;
-            dgvLibros.Columna("Prestados").FillWeight = 75;
+            dgvLibros.Columna("ISBN").FillWeight = 125;
+            dgvLibros.Columna("Titulo").FillWeight = 221;
+            dgvLibros.Columna("Autor").FillWeight = 90;
+            dgvLibros.Columna("Editorial").FillWeight = 121;
+            dgvLibros.Columna("Edicion").FillWeight = 75;
+            dgvLibros.Columna("Disponibles").FillWeight = 102;
+            dgvLibros.Columna("Prestados").FillWeight = 85;
 
         }
 
@@ -92,11 +89,11 @@ namespace GUI_327LG.GUI_RF2
                            Correo = x.Correo_327LG
                        };
             dgvDistribuidores.DataSource = linq.ToList();
-            dgvDistribuidores.Columna("CUIT").FillWeight = 80;
+            dgvDistribuidores.Columna("CUIT").FillWeight = 98;
             dgvDistribuidores.Columna("Empresa").FillWeight = 150;
-            dgvDistribuidores.Columna("Telefono").FillWeight = 100;
-            dgvDistribuidores.Columna("Direccion").FillWeight = 150;
-            dgvDistribuidores.Columna("Correo").FillWeight = 150;
+            dgvDistribuidores.Columna("Telefono").FillWeight = 88;
+            dgvDistribuidores.Columna("Direccion").FillWeight = 112;
+            dgvDistribuidores.Columna("Correo").FillWeight = 160;
 
         }
 

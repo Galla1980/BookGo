@@ -20,11 +20,11 @@
 
   "button":
   {
-    "btnAgregarLibro": "Add Book to Request \n ------->",
-    "btnQuitarLibro": "Remove Book from Request \n <-------",
+    "btnAgregarLibro": "Add book",
+    "btnQuitarLibro": "Remove book",
     "btnFiltrar": "Filter",
-    "btnAgregarDistribuidor": "Add Distributor to Request \n ------->",
-    "btnQuitarDistribuidor": "Remove Distributor from Request \n <-------",
+    "btnAgregarDistribuidor": "Add distributor",
+    "btnQuitarDistribuidor": "Remove distributor",
     "btnGenerarSolicitud": "Generate Request",
     "btnCancelar": "Cancel"
   },

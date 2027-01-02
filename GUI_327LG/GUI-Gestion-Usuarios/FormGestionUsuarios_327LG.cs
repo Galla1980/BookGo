@@ -27,6 +27,13 @@ namespace GUI_327LG
             this.LM_327LG = LM_327LG;
             this.sesion = sesion;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblUsuarios, btnAñadir);
+            dgvUsuarios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            rdoActivos.CheckAlign = rdoTodos.CheckAlign = ContentAlignment.MiddleLeft;
+            rdoActivos.TextAlign = rdoTodos.TextAlign = ContentAlignment.MiddleRight;
+            txtMensaje.BackColor = Color.White;
+            txtMensaje.BorderStyle = BorderStyle.None;
+            txtMensaje.Font = new Font("Segoe UI Semibold", 11F);
 
 
             dgvUsuarios.ReadOnly = true;
@@ -66,15 +73,22 @@ namespace GUI_327LG
                     Email = u.email_327LG
                 }).ToList();
 
+            dgvUsuarios.Columna("DNI").FillWeight = 90;
+            dgvUsuarios.Columna("Apellido").FillWeight = 81;
+            dgvUsuarios.Columna("Nombre").FillWeight = 127;
+            dgvUsuarios.Columna("Username").FillWeight = 78;
+            dgvUsuarios.Columna("Rol").FillWeight = 185;
+            dgvUsuarios.Columna("Email").FillWeight = 170;
+
             //Pinta los registros desactivados y bloqueados
             foreach (DataGridViewRow row in dgvUsuarios.Rows)
             {
                 string dni = row.Cells[0].Identificador();
                 var usuario = usuariosPorDni[dni];
                 if (usuario.bloqueado_327LG)
-                    row.DefaultCellStyle.BackColor = Color.Red;
+                    row.DefaultCellStyle.BackColor = Color.MistyRose;
                 else if (!usuario.activo_327LG)
-                    row.DefaultCellStyle.BackColor = Color.Gray;
+                    row.DefaultCellStyle.BackColor = Color.Gainsboro;
             }
 
             dgvUsuarios.Columna("Apellido").HeaderText = LM_327LG.ObtenerString("datagridview.columna.apellido");
@@ -187,6 +201,9 @@ namespace GUI_327LG
             var cancelar = new Button { Text = en ? "Cancel" : "Cancelar", Left = 335, Top = 105,
                 Width = 105, Height = 32, DialogResult = DialogResult.Cancel };
             ventana.Controls.AddRange([aviso, campo, ver, aceptar, cancelar]);
+            ventana.BackColor = Color.White;
+            EstiloDemo.PrepararBoton(aceptar, true);
+            EstiloDemo.PrepararBoton(cancelar, false);
             ventana.CancelButton = cancelar;
             return ventana.ShowDialog(this) == DialogResult.OK ? clave : null;
         }

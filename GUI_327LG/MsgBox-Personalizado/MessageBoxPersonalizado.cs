@@ -18,6 +18,12 @@ namespace GUI_327LG
             return MostrarFormulario(mensaje, titulo, textoBotonAceptar, textoBotonCancelar, icono);
         }
 
+        public static bool ConfirmarDemo(string mensaje, bool ingles)
+        {
+            return Show(mensaje, "Book&Go · Demo", ingles ? "Confirm" : "Confirmar",
+                ingles ? "Cancel" : "Cancelar", MessageBoxIcon.Question) == DialogResult.Yes;
+        }
+
         private static DialogResult MostrarFormulario(string mensaje, string titulo, string textoAceptar, string? textoCancelar, MessageBoxIcon icono)
         {
             using (Form form = new Form())
@@ -36,7 +42,7 @@ namespace GUI_327LG
                 int spacing = 12;
                 int iconSize = 35;
 
-                Size textoSize = TextRenderer.MeasureText(mensaje, font, new Size(maxTextWidth, 0), TextFormatFlags.WordBreak);
+                Size textoSize = TextRenderer.MeasureText(mensaje, font, new Size(maxTextWidth, 0), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
 
                 PictureBox iconoBox = new PictureBox
                 {
@@ -56,14 +62,13 @@ namespace GUI_327LG
                     Size = new Size(textoSize.Width, textoSize.Height)
                 };
 
-                int contentWidth = iconoBox.Right + spacing + textoSize.Width;
                 int contentHeight = Math.Max(iconoBox.Bottom, label.Bottom) + padding;
 
                 Button btnAceptar = new Button
                 {
                     Text = textoAceptar,
                     DialogResult = textoCancelar == null ? DialogResult.OK : DialogResult.Yes,
-                    Size = new Size(90, 30)
+                    Size = new Size(114, 36)
                 };
 
                 Button? btnCancelar = null;
@@ -73,7 +78,7 @@ namespace GUI_327LG
                     {
                         Text = textoCancelar,
                         DialogResult = DialogResult.No,
-                        Size = new Size(90, 30)
+                        Size = new Size(114, 36)
                     };
                 }
 
@@ -92,6 +97,11 @@ namespace GUI_327LG
                 form.Controls.AddRange(new Control[] { iconoBox, label, btnAceptar });
                 if (btnCancelar != null) form.Controls.Add(btnCancelar);
 
+                form.BackColor = Color.White;
+                label.ForeColor = Color.FromArgb(24, 46, 52);
+                label.UseMnemonic = false;
+                EstiloDemo.PrepararBoton(btnAceptar, true);
+                if (btnCancelar != null) EstiloDemo.PrepararBoton(btnCancelar, false);
                 form.AcceptButton = btnAceptar;
                 form.CancelButton = btnCancelar;
 

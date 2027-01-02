@@ -111,9 +111,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnEliminarComp
             //
-            btnEliminarComp.Location = new Point(44, 315);
+            btnEliminarComp.Location = new Point(16, 274);
             btnEliminarComp.Name = "btnEliminarComp";
-            btnEliminarComp.Size = new Size(106, 40);
+            btnEliminarComp.Size = new Size(182, 40);
             btnEliminarComp.TabIndex = 21;
             btnEliminarComp.Text = "Eliminar componente";
             btnEliminarComp.UseVisualStyleBackColor = true;
@@ -121,9 +121,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnEliminarPerfil
             //
-            btnEliminarPerfil.Location = new Point(44, 249);
+            btnEliminarPerfil.Location = new Point(16, 222);
             btnEliminarPerfil.Name = "btnEliminarPerfil";
-            btnEliminarPerfil.Size = new Size(106, 40);
+            btnEliminarPerfil.Size = new Size(182, 40);
             btnEliminarPerfil.TabIndex = 20;
             btnEliminarPerfil.Text = "Eliminar perfil";
             btnEliminarPerfil.UseVisualStyleBackColor = true;
@@ -131,9 +131,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnAsignarFam
             //
-            btnAsignarFam.Location = new Point(44, 179);
+            btnAsignarFam.Location = new Point(16, 170);
             btnAsignarFam.Name = "btnAsignarFam";
-            btnAsignarFam.Size = new Size(106, 40);
+            btnAsignarFam.Size = new Size(182, 40);
             btnAsignarFam.TabIndex = 19;
             btnAsignarFam.Text = "Asignar familia";
             btnAsignarFam.UseVisualStyleBackColor = true;
@@ -141,9 +141,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnAsignarPermiso
             //
-            btnAsignarPermiso.Location = new Point(44, 118);
+            btnAsignarPermiso.Location = new Point(16, 118);
             btnAsignarPermiso.Name = "btnAsignarPermiso";
-            btnAsignarPermiso.Size = new Size(106, 40);
+            btnAsignarPermiso.Size = new Size(182, 40);
             btnAsignarPermiso.TabIndex = 18;
             btnAsignarPermiso.Text = "Asignar permiso";
             btnAsignarPermiso.UseVisualStyleBackColor = true;
@@ -152,7 +152,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             // lblNombrePerfil
             //
             lblNombrePerfil.AutoSize = true;
-            lblNombrePerfil.Location = new Point(224, 477);
+            lblNombrePerfil.Location = new Point(224, 469);
             lblNombrePerfil.Name = "lblNombrePerfil";
             lblNombrePerfil.Size = new Size(97, 15);
             lblNombrePerfil.TabIndex = 24;
@@ -160,16 +160,16 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // txtNombrePerfil
             //
-            txtNombrePerfil.Location = new Point(224, 495);
+            txtNombrePerfil.Location = new Point(224, 493);
             txtNombrePerfil.Name = "txtNombrePerfil";
-            txtNombrePerfil.Size = new Size(106, 23);
+            txtNombrePerfil.Size = new Size(160, 23);
             txtNombrePerfil.TabIndex = 23;
             //
             // btnAgregarPerfil
             //
-            btnAgregarPerfil.Location = new Point(374, 485);
+            btnAgregarPerfil.Location = new Point(399, 486);
             btnAgregarPerfil.Name = "btnAgregarPerfil";
-            btnAgregarPerfil.Size = new Size(100, 40);
+            btnAgregarPerfil.Size = new Size(168, 38);
             btnAgregarPerfil.TabIndex = 22;
             btnAgregarPerfil.Text = "Agregar perfil";
             btnAgregarPerfil.UseVisualStyleBackColor = true;
@@ -179,7 +179,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1064, 561);
+            ClientSize = new Size(1064, 544);
             Controls.Add(lblNombrePerfil);
             Controls.Add(txtNombrePerfil);
             Controls.Add(btnAgregarPerfil);

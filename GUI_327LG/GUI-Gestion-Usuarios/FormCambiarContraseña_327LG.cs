@@ -27,6 +27,7 @@ namespace GUI_327LG
             this.bllUsuario_327LG = bllUsuario_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblCmbContraseña, btnCambiarContraseña);
             LM_327LG.AgregarObservador_327LG(this);
             Actualizar_327LG();
         }
@@ -100,48 +101,6 @@ namespace GUI_327LG
         private void FormCambiarContraseña_327LG_FormClosed(object sender, FormClosedEventArgs e)
         {
             LM_327LG.EliminarObservador_327LG(this);
-        }
-        private void FormCambiarContraseña_Load(object sender, EventArgs e)
-        {
-            // Fondo del formulario
-            this.BackColor = ColorTranslator.FromHtml("#0c7689");
-
-            // Labels
-            lblCmbContraseña.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
-
-            // Checkboxes "Ver"
-            chkContraseñaActual.ForeColor = Color.White;
-            chkConfContraseña.ForeColor = Color.White;
-
-            // TextBoxes
-            txtContraseñaAct.BackColor = Color.White;
-            txtContraseñaAct.ForeColor = Color.Black;
-            txtContraseñaAct.BorderStyle = BorderStyle.FixedSingle;
-
-            txtNuevaContraseña.BackColor = Color.White;
-            txtNuevaContraseña.ForeColor = Color.Black;
-            txtNuevaContraseña.BorderStyle = BorderStyle.FixedSingle;
-
-            txtConfContraseña.BackColor = Color.White;
-            txtConfContraseña.ForeColor = Color.Black;
-            txtConfContraseña.BorderStyle = BorderStyle.FixedSingle;
-
-            // Botón Cambiar Contraseña
-            btnCambiarContraseña.BackColor = ColorTranslator.FromHtml("#4cb2c7");
-            btnCambiarContraseña.ForeColor = Color.White;
-            btnCambiarContraseña.FlatStyle = FlatStyle.Flat;
-            btnCambiarContraseña.FlatAppearance.BorderSize = 0;
-
-            // Botón Salir
-            btnSalir.BackColor = ColorTranslator.FromHtml("#cccccc");
-            btnSalir.ForeColor = Color.Black;
-            btnSalir.FlatStyle = FlatStyle.Flat;
-            btnSalir.FlatAppearance.BorderSize = 0;
         }
     }
 }

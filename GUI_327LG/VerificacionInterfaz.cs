@@ -25,31 +25,49 @@ internal static class VerificacionInterfaz
         var tabla = (DataGridView)Buscar("dgvInicio");
         var buscar = Buscar("txtBuscar");
         var filtro = (ComboBox)Buscar("cmbFiltro");
-        var accion = (Button)Buscar("btnAccion");
+        var menu = (MenuStrip)principal.Controls.Find("mnsPestañas", true).Single();
+        var operaciones = (ToolStripMenuItem)menu.Items["prestamosItem"]!;
+        var altaMenu = operaciones.DropDownItems["registrarPrestamoToolStripMenuItem"]!;
+        var devolverMenu = operaciones.DropDownItems["registrarDevoluciónItem"]!;
+        var distribuidores = menu.Items.Find("distribuidoresToolStripMenuItem", true).Single();
+        var altaDistribuidor = menu.Items.Find("registrarDistribuidorToolStripMenuItem", true).Single();
+        Exigir(distribuidores.Available && !altaDistribuidor.Available, "acceso único a distribuidores para el administrador");
+        Exigir(!Buscar("biblioteca").Controls.OfType<Button>().Any(), "inicio solo de consulta");
         var estado = Buscar("lblEstado");
         Exigir(tabla.Visible && tabla.Rows.Count == 4 && estado.Text.Contains("5 de 6"), "inventario inicial");
+        Exigir(tabla.CurrentRow == null, "inicio sin selección automática");
+        altaMenu.PerformClick();
+        using (var sinLibro = principal.MdiChildren.OfType<FormRegistrarPrestamo_327LG>().Single())
+        {
+            Exigir(sinLibro.Controls.Find("txtTitulo", true).Single().Text == "", "alta desde el menú sin selección");
+            sinLibro.Close();
+        }
         var normal = principal.ClientSize;
         principal.ClientSize = new Size(860, 560);
-        Exigir(buscar.Right < filtro.Left && filtro.Right < accion.Left && tabla.Height > 100 &&
-            accion.Right <= inicio.ClientSize.Width, "distribución en ventana reducida");
+        Exigir(buscar.Right < filtro.Left && tabla.Height > 100 &&
+            filtro.Right <= inicio.ClientSize.Width, "distribución en ventana reducida");
         principal.ClientSize = normal;
         tabla.CurrentCell = tabla.Rows[2].Cells[0];
         Exigir(Buscar("lblDetalle").Text.Contains(tabla.CurrentCell.Texto()), "cambio de fila");
         buscar.Text = "xyz";
-        Exigir(tabla.Rows.Count == 0 && !accion.Enabled, "búsqueda vacía");
+        Exigir(tabla.Rows.Count == 0 && tabla.CurrentRow == null, "búsqueda vacía");
         buscar.Text = "ULTIMO";
-        Exigir(tabla.Rows.Count == 1 && accion.Enabled, "búsqueda sin tilde");
+        Exigir(tabla.Rows.Count == 1 && inicio.BuscarCopiaSeleccionada() != null, "búsqueda sin tilde");
         ((RadioButton)Buscar("rbLectores")).Checked = true;
         filtro.SelectedIndex = 1;
-        Exigir(tabla.Rows.Count == 2 && !accion.Visible, "lectores sin préstamo");
+        Exigir(tabla.Rows.Count == 2, "lectores sin préstamo");
         buscar.Text = "00000013";
         Exigir(tabla.Rows.Count == 1 && tabla.CurrentRow?.Tag is BECliente_327LG, "DNI");
         idiomas.CambiarIdioma_327LG("english");
         Exigir(filtro.SelectedIndex == 1 && tabla.Columns[0].HeaderText == "Reader" && tabla.Rows.Count == 1, "idioma");
         idiomas.CambiarIdioma_327LG("spanish");
         ((RadioButton)Buscar("rbCatalogo")).Checked = true;
+        // El operador puede elegir una fila entre varias o buscar una coincidencia única.
+        tabla.CurrentCell = tabla.Rows.Cast<DataGridViewRow>().Single(f =>
+            f.Tag is BELibro_327LG libro && libro.ISBN_327LG == "0000000000004").Cells[0];
+        Exigir(inicio.BuscarCopiaSeleccionada()?.ISBN_327LG == "0000000000004", "selección manual en el catálogo");
         buscar.Text = "algoritmos";
-        accion.PerformClick();
+        altaMenu.PerformClick();
         using var alta = principal.MdiChildren.OfType<FormRegistrarPrestamo_327LG>().Single();
         Exigir(alta.Controls.Find("txtTitulo", true).Single().Text == "La casa de los algoritmos", "libro sugerido");
         var clientes = (DataGridView)alta.Controls.Find("dgvClientes", true).Single();
@@ -70,10 +88,10 @@ internal static class VerificacionInterfaz
         Exigir(tabla.Rows.Count == 2, "préstamos activos");
         filtro.SelectedIndex = 1;
         buscar.Text = "Bruno";
-        Exigir(tabla.Rows.Count == 1 && !accion.Enabled, "devolución cerrada");
+        Exigir(tabla.Rows.Count == 1 && inicio.PrestamoSeleccionado == null, "devolución cerrada");
         buscar.Text = "Cora";
         var prestamo = (BEPrestamo_327LG)tabla.CurrentRow!.Tag!;
-        accion.PerformClick();
+        devolverMenu.PerformClick();
         using var devolver = principal.MdiChildren.OfType<FormRegDevolucion_327LG>().Single();
         var pendientes = (DataGridView)devolver.Controls.Find("dgvPrestamos", true).Single();
         Exigir(pendientes.Rows.Count == 2 && pendientes.SelectedRows.Count == 1 &&
@@ -81,7 +99,7 @@ internal static class VerificacionInterfaz
         prestamos.RegistrarDevolucion_327LG(prestamo, Estado_327LG.Disponible);
         devolver.Close();
         Exigir(estado.Text.Contains("5 de 6") && buscar.Text == "Cora" && filtro.SelectedIndex == 1 &&
-            tabla.Rows.Count == 1 && !accion.Enabled, "devolución e historial");
+            tabla.Rows.Count == 1 && inicio.PrestamoSeleccionado == null, "devolución e historial");
 
         // Un título con una sola copia debe desaparecer al filtrar por disponibilidad.
         var unica = inventario.ObtenerEjemplares("0000000000003").Single();
@@ -89,13 +107,13 @@ internal static class VerificacionInterfaz
         inicio.Actualizar_327LG();
         ((RadioButton)Buscar("rbCatalogo")).Checked = true;
         buscar.Text = unica.ISBN_327LG;
-        Exigir(tabla.Rows.Count == 1 && !accion.Enabled, "título sin copias libres");
+        Exigir(tabla.Rows.Count == 1 && inicio.BuscarCopiaSeleccionada() == null, "título sin copias libres");
         filtro.SelectedIndex = 1;
-        Exigir(tabla.Rows.Count == 0 && !accion.Enabled, "filtrar por disponibilidad");
+        Exigir(tabla.Rows.Count == 0 && tabla.CurrentRow == null, "filtrar por disponibilidad");
         var pendiente = prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single(p => p.Activo_327LG);
         prestamos.RegistrarDevolucion_327LG(pendiente, Estado_327LG.Disponible);
         inicio.Actualizar_327LG();
-        Exigir(tabla.Rows.Count == 1 && accion.Enabled, "recuperar disponibilidad");
+        Exigir(tabla.Rows.Count == 1 && inicio.BuscarCopiaSeleccionada() != null, "recuperar disponibilidad");
     }
 
     internal static void ComprobarUsuarios(Form usuarios)

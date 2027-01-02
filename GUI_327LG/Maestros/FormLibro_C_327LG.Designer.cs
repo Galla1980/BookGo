@@ -54,9 +54,9 @@ namespace GUI_327LG
             // dgvLibro_C
             //
             dgvLibro_C.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvLibro_C.Location = new Point(12, 83);
+            dgvLibro_C.Location = new Point(12, 70);
             dgvLibro_C.Name = "dgvLibro_C";
-            dgvLibro_C.Size = new Size(963, 246);
+            dgvLibro_C.Size = new Size(1100, 210);
             dgvLibro_C.TabIndex = 0;
             //
             // lblTitulo
@@ -233,7 +233,7 @@ namespace GUI_327LG
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(987, 449);
+            ClientSize = new Size(1124, 449);
             Controls.Add(chkFecha);
             Controls.Add(btnActivar);
             Controls.Add(btnLimpiar);

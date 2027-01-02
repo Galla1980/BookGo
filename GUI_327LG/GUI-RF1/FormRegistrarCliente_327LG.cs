@@ -23,6 +23,7 @@ namespace GUI_327LG.GUIRF1
             this.bllCliente_327LG = bllCliente_327LG;
             this.bllSerializacion_327LG = bllSerializacion_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnRegistrar);
             LM_327LG.AgregarObservador_327LG(this);
             dgvClientes.MultiSelect = false;
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -53,6 +54,7 @@ namespace GUI_327LG.GUIRF1
             dgvClientes.Columna("DNI").FillWeight = 20;
             dgvClientes.Columna("Nombre").FillWeight = 20;
             dgvClientes.Columna("Apellido").FillWeight = 20;
+            dgvClientes.Columna("Email").Visible = chkDesencriptar.Checked;
             dgvClientes.Columna("Email").FillWeight = 50;
             dgvClientes.Columna("Direccion").FillWeight = 30;
             dgvClientes.Columna("Telefono").FillWeight = 30;
@@ -113,10 +115,10 @@ namespace GUI_327LG.GUIRF1
         private static bool ErrorCorreo(Exception ex) => ex is InvalidOperationException or
             FormatException or System.Security.Cryptography.CryptographicException or ArgumentException;
 
-        private void AvisarCorreo() => MessageBox.Show(this,
+        private void AvisarCorreo() => MessageBoxPersonalizado.Show(
             LM_327LG.Idioma_327LG == "english" ? "Cannot read email. Check the key and migration settings."
                 : "No se pudo leer el correo. Revisá la clave y la configuración de migración.",
-            "Book&Go", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            "Book&Go", LM_327LG.Idioma_327LG == "english" ? "OK" : "Aceptar", MessageBoxIcon.Warning);
 
         private bool LeerCorreoSeleccionado()
         {

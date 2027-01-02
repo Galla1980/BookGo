@@ -21,6 +21,7 @@ namespace GUI_327LG.GUI_RF2
             this.bllOrdenCompra_327LG = bllOrdenCompra_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnGenerarOrden);
             dgvSolicitudes.ConfigurarSeleccion();
             dgvLibros.ConfigurarSeleccion();
             dgvLibros.Columns[6].DefaultCellStyle.Format = "C2";
@@ -28,36 +29,16 @@ namespace GUI_327LG.GUI_RF2
             LM_327LG.AgregarObservador_327LG(this);
         }
 
-        private void SetEnabled(Control control, bool enabled)
-        {
-            control.Enabled = enabled;
-            if (enabled)
-            {
-                control.BackColor = Color.White;
-                control.ForeColor = Color.Black;
-            }
-            else
-            {
-                control.BackColor = Color.FromArgb(200, 200, 200);
-                control.ForeColor = Color.DarkGray;
-            }
-        }
 
         private void FormGenerarOrdenCompra_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             CargarGrillaSolicitudes();
-            SetEnabled(txtCantidad, false);
-            SetEnabled(txtPrecioUnit, false);
-            SetEnabled(btnActualizar, false);
-            SetEnabled(btnEliminar, false);
-            SetEnabled(btnCancelar, false);
-            SetEnabled(btnGenerarOrden, false);
+            txtCantidad.Enabled = false;
+            txtPrecioUnit.Enabled = false;
+            btnActualizar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnCancelar.Enabled = false;
+            btnGenerarOrden.Enabled = false;
             Actualizar_327LG();
         }
 
@@ -171,14 +152,14 @@ namespace GUI_327LG.GUI_RF2
                     dgvLibros.Rows.Add(libro.ISBN_327LG, libro.titulo_327LG, libro.autor_327LG,
                         libro.edicion_327LG, libro.editorial_327LG, "0", 0, 0);
                 }
-                SetEnabled(txtCantidad, true);
-                SetEnabled(txtPrecioUnit, true);
-                SetEnabled(btnActualizar, true);
-                SetEnabled(btnEliminar, true);
-                SetEnabled(btnCancelar, true);
-                SetEnabled(btnSeleccionar, false);
-                SetEnabled(btnGenerarOrden, true);
-                SetEnabled(dgvSolicitudes, false);
+                txtCantidad.Enabled = true;
+                txtPrecioUnit.Enabled = true;
+                btnActualizar.Enabled = true;
+                btnEliminar.Enabled = true;
+                btnCancelar.Enabled = true;
+                btnSeleccionar.Enabled = false;
+                btnGenerarOrden.Enabled = true;
+                dgvSolicitudes.Enabled = false;
                 dgvLibros.Columna("Titulo").FillWeight = 200;
                 dgvLibros.Columna("Autor").FillWeight = 150;
                 dgvLibros.Columna("Editorial").FillWeight = 120;
@@ -197,14 +178,14 @@ namespace GUI_327LG.GUI_RF2
                 LM_327LG.CargarFormulario_327LG("FormGenerarOrdenCompra_327LG");
                 if (MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cancelar"), LM_327LG.ObtenerString("messagebox.titulo.cancelar"), LM_327LG.ObtenerString("messagebox.button.aceptar"), LM_327LG.ObtenerString("messagebox.button.cancelar"), MessageBoxIcon.Warning) == DialogResult.Yes)
                 {
-                    SetEnabled(txtCantidad, false);
-                    SetEnabled(txtPrecioUnit, false);
-                    SetEnabled(btnActualizar, false);
-                    SetEnabled(btnEliminar, false);
-                    SetEnabled(btnCancelar, false);
-                    SetEnabled(btnSeleccionar, true);
-                    SetEnabled(btnGenerarOrden, false);
-                    SetEnabled(dgvSolicitudes, true);
+                    txtCantidad.Enabled = false;
+                    txtPrecioUnit.Enabled = false;
+                    btnActualizar.Enabled = false;
+                    btnEliminar.Enabled = false;
+                    btnCancelar.Enabled = false;
+                    btnSeleccionar.Enabled = true;
+                    btnGenerarOrden.Enabled = false;
+                    dgvSolicitudes.Enabled = true;
 
                     txtPrecioUnit.Clear();
                     txtCantidad.Clear();
@@ -242,18 +223,18 @@ namespace GUI_327LG.GUI_RF2
                 var aviso = LM_327LG.Idioma_327LG == "english"
                     ? $"Simulate an order for ARS {monto:N2}? No payment will be made."
                     : $"¿Simular la compra por $ {monto:N2}? No se realizará ningún pago.";
-                if (MessageBox.Show(this, aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                if (!MessageBoxPersonalizado.ConfirmarDemo(aviso, LM_327LG.Idioma_327LG == "english"))
                     return;
                 bllOrdenCompra_327LG.GenerarOrdenCompra_327LG(nroSolicitud, solicitud.Distribuidor_327LG, detalles);
                 MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.orden_compra_generada"), LM_327LG.ObtenerString("messagebox.titulo.exito"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-                SetEnabled(txtCantidad, false);
-                SetEnabled(txtPrecioUnit, false);
-                SetEnabled(btnActualizar, false);
-                SetEnabled(btnEliminar, false);
-                SetEnabled(btnCancelar, false);
-                SetEnabled(btnSeleccionar, true);
-                SetEnabled(btnGenerarOrden, false);
-                SetEnabled(dgvSolicitudes, true);
+                txtCantidad.Enabled = false;
+                txtPrecioUnit.Enabled = false;
+                btnActualizar.Enabled = false;
+                btnEliminar.Enabled = false;
+                btnCancelar.Enabled = false;
+                btnSeleccionar.Enabled = true;
+                btnGenerarOrden.Enabled = false;
+                dgvSolicitudes.Enabled = true;
 
                 txtPrecioUnit.Clear();
                 txtCantidad.Clear();

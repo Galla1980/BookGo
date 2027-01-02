@@ -184,9 +184,9 @@ namespace GUI_327LG.GUI_RF2
             // btnRegistrar
             //
             btnRegistrar.Font = new Font("Segoe UI", 11F);
-            btnRegistrar.Location = new Point(522, 422);
+            btnRegistrar.Location = new Point(491, 422);
             btnRegistrar.Name = "btnRegistrar";
-            btnRegistrar.Size = new Size(134, 56);
+            btnRegistrar.Size = new Size(202, 43);
             btnRegistrar.TabIndex = 11;
             btnRegistrar.Text = "Registrar recepción";
             btnRegistrar.UseVisualStyleBackColor = true;
@@ -219,7 +219,7 @@ namespace GUI_327LG.GUI_RF2
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1184, 490);
+            ClientSize = new Size(1184, 483);
             Controls.Add(rdoPendientes);
             Controls.Add(rdoTodas);
             Controls.Add(btnRegistrar);

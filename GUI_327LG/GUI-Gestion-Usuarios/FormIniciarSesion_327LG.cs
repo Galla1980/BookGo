@@ -22,6 +22,7 @@ namespace GUI_327LG
             this.LM_327LG = LM_327LG;
             this.sesion = sesion;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblIniciarSesion, btnIniciarSesion);
             txtUsuario.Text = "demo";
             txtContraseña.Text = BookGo.Demo.SesionDemo.Clave;
             LM_327LG.AgregarObservador_327LG(this);
@@ -32,7 +33,6 @@ namespace GUI_327LG
         {
             LM_327LG.CargarFormulario_327LG("FormIniciarSesion_327LG");
             lblIniciarSesion.Text = LM_327LG.ObtenerString("label.lblTitulo");
-            lblIniciarSesion.Left = (this.ClientSize.Width - lblIniciarSesion.Width) / 2;
             lblUsuario.Text = LM_327LG.ObtenerString("label.lblUsuario");
             lblContraseña.Text = LM_327LG.ObtenerString("label.lblContrasena");
             btnIniciarSesion.Text = LM_327LG.ObtenerString("button.btnIniciarSesion");
@@ -98,37 +98,6 @@ namespace GUI_327LG
 
         private void FormIniciarSesion_Load(object sender, EventArgs e)
         {
-            // Fondo del formulario principal
-            this.BackColor = ColorTranslator.FromHtml("#0c7689");
-            // Labels
-            lblIniciarSesion.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
-
-            // CheckBox
-            chkVerContraseña.ForeColor = Color.White;
-            chkVerContraseña.BackColor = Color.Transparent;
-
-            // TextBoxes
-            txtUsuario.BackColor = Color.White;
-            txtUsuario.ForeColor = Color.Black;
-            txtContraseña.BackColor = Color.White;
-            txtContraseña.ForeColor = Color.Black;
-
-            // Botón Iniciar sesión
-            btnIniciarSesion.BackColor = ColorTranslator.FromHtml("#4cb2c7");
-            btnIniciarSesion.ForeColor = Color.White;
-            btnIniciarSesion.FlatStyle = FlatStyle.Flat;
-            btnIniciarSesion.FlatAppearance.BorderSize = 0;
-
-            // Botón Salir (gris claro)
-            btnSalir.BackColor = ColorTranslator.FromHtml("#cccccc");
-            btnSalir.ForeColor = Color.Black;
-            btnSalir.FlatStyle = FlatStyle.Flat;
-            btnSalir.FlatAppearance.BorderSize = 0;
             Actualizar_327LG();
         }
 

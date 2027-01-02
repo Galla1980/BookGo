@@ -37,6 +37,7 @@ namespace GUI_327LG.GUIRF1
             this.bllPrestamo_327LG = bllPrestamo_327LG;
             this.ventanas = ventanas;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTituloForm, btnRegistrarPrestamo);
 
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -50,7 +51,7 @@ namespace GUI_327LG.GUIRF1
 
         private void FormRegistrarPrestamo_327LG_Load(object sender, EventArgs e)
         {
-            EstiloDemo.Aplicar(this, dgvClientes, btnRegistrarPrestamo);
+
             int unidad(int px) => px * DeviceDpi / 96;
             lblLibroSel.Top = unidad(320);
             (Label etiqueta, TextBox campo, int x, int ancho)[] campos =
@@ -180,7 +181,7 @@ namespace GUI_327LG.GUIRF1
                     ? $"Register this loan and simulate a deposit of ARS {importe}? No payment will be made."
                     : $"¿Registrar el préstamo y simular una seña de ${importe}? No se realizará ningún cobro.";
                 string resumen = $"{clienteSeleccionado.Nombre_327LG} {clienteSeleccionado.Apellido_327LG} · {ejemplarPrestamo.libro_327LG.titulo_327LG}";
-                if (MessageBox.Show(this, resumen + Environment.NewLine + aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                if (!MessageBoxPersonalizado.ConfirmarDemo(resumen + Environment.NewLine + aviso, ingles))
                     return;
                 bllPrestamo_327LG.RegistrarPrestamo_327LG(clienteSeleccionado, ejemplarPrestamo);
                 LM_327LG.CargarFormulario_327LG("FormRegistrarPrestamo_327LG");
@@ -199,7 +200,6 @@ namespace GUI_327LG.GUIRF1
             //strings de labels
             HabilitarLibroSeleccionado_327LG(ejemplarPrestamo != null);
             lblTituloForm.Text = LM_327LG.ObtenerString("label.lblTitulo");
-            Text = "Book&Go  ·  " + lblTituloForm.Text;
             lblClientes.Text = LM_327LG.ObtenerString("label.lblClientes");
             //lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNI");
             //string de datagridview

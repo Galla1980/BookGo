@@ -56,9 +56,9 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             // dgvEventos
             //
             dgvEventos.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvEventos.Location = new Point(12, 59);
+            dgvEventos.Location = new Point(12, 64);
             dgvEventos.Name = "dgvEventos";
-            dgvEventos.Size = new Size(728, 223);
+            dgvEventos.Size = new Size(966, 223);
             dgvEventos.TabIndex = 0;
             dgvEventos.SelectionChanged += dgvEventos_SelectionChanged;
             //
@@ -258,7 +258,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(758, 556);
+            ClientSize = new Size(990, 556);
             Controls.Add(chkFiltrarFecha);
             Controls.Add(btnImprimir);
             Controls.Add(btnAplicar);

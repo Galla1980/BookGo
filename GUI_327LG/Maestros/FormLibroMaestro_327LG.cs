@@ -18,6 +18,7 @@ namespace GUI_327LG.Maestros
             this.bllLibro_327LG = bllLibro_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTituloForm, btnCargarLibro);
             LM_327LG.AgregarObservador_327LG(this);
             dgvLibros.ConfigurarSeleccion();
             Actualizar_327LG();
@@ -64,11 +65,9 @@ namespace GUI_327LG.Maestros
 
         private void FormLibroMaestro_327LG_Load(object sender, EventArgs e)
         {
-            EstiloDemo.Aplicar(this, dgvLibros, btnCargarLibro);
+
             CargarGrilla();
             ModoConsulta();
-            lblTituloForm.Left = (ClientSize.Width - lblTituloForm.Width) / 2;
-            Text = "Book&Go  ·  " + lblTituloForm.Text;
         }
 
         private void CargarGrilla()

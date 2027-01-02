@@ -31,6 +31,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             this.bllUsuario = bllUsuario;
             this.formPadre = formPadre;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnRecalcular);
             btnRestaurar.Visible = false;
             LM_327LG.AgregarObservador_327LG(this);
             LM_327LG.CargarFormulario_327LG("FormRepararDigito_327LG");
@@ -51,12 +52,6 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         private void FormRepararDigito_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
 
             var inconsistencias = bllDigitoVerificador.CompararDigito_327LG();
 

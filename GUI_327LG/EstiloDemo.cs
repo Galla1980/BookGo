@@ -2,61 +2,129 @@ namespace GUI_327LG;
 
 internal static class EstiloDemo
 {
-    public static void Aplicar(Form form, DataGridView tabla, Button accion)
+    private static readonly Color Petroleo = Color.FromArgb(5, 91, 107);
+    private static readonly Color Tinta = Color.FromArgb(24, 46, 52);
+    private static readonly Color Linea = Color.FromArgb(194, 211, 214);
+    private static readonly Color Fondo = Color.FromArgb(231, 238, 238);
+    private static readonly Color Seleccion = Color.FromArgb(215, 235, 236);
+
+    public static void PrepararMenu(MenuStrip menu)
     {
-        Color tinta = Color.FromArgb(14, 44, 61);
-        Color mar = Color.FromArgb(5, 91, 107);
-        Color linea = Color.FromArgb(218, 231, 234);
-        form.BackColor = Color.White;
-        form.ShowIcon = false;
-        form.ForeColor = tinta;
-        foreach (Control c in form.Controls)
+        menu.BackColor = Color.FromArgb(242, 246, 246);
+        menu.ForeColor = Petroleo;
+        menu.Font = new Font("Segoe UI Semibold", 10F);
+        menu.RenderMode = ToolStripRenderMode.System;
+    }
+
+    // Los formularios mantienen sus eventos y su distribución. Recién en Load están las grillas cargadas.
+    public static void Configurar(Form ventana, Label titulo, Button? principal = null)
+    {
+        ventana.ShowIcon = false;
+        ventana.BackColor = Color.White;
+        ventana.ForeColor = Tinta;
+        ventana.Text = "Book&Go";
+        ventana.Load += (_, _) =>
         {
-            if (c is Label || c is CheckBox)
+            ventana.SuspendLayout();
+            PrepararControles(ventana, principal);
+            titulo.AutoSize = false;
+            titulo.SetBounds(0, 0, ventana.ClientSize.Width, 48 * ventana.DeviceDpi / 96);
+            titulo.Padding = new Padding(14 * ventana.DeviceDpi / 96, 0, 0, 0);
+            titulo.TextAlign = ContentAlignment.MiddleLeft;
+            titulo.Font = new Font("Segoe UI Semibold", 15F);
+            titulo.BackColor = Petroleo;
+            titulo.ForeColor = Color.White;
+            titulo.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            titulo.SendToBack();
+            ventana.AutoScroll = true;
+            ventana.AutoScrollMinSize = ventana.ClientSize;
+            if (ventana.Parent is MdiClient espacio)
             {
-                c.ForeColor = tinta;
-                c.Font = new Font("Segoe UI Semibold", c.Name == "lblTituloForm" ? 17f : 9.5f);
+                ventana.Size = new Size(Math.Min(ventana.Width, espacio.ClientSize.Width),
+                    Math.Min(ventana.Height, espacio.ClientSize.Height));
+                ventana.Location = new Point(Math.Max(0, (espacio.ClientSize.Width - ventana.Width) / 2),
+                    Math.Max(0, (espacio.ClientSize.Height - ventana.Height) / 2));
             }
-            if (c is Button b)
+            ventana.ResumeLayout();
+        };
+    }
+
+    private static void PrepararControles(Control contenedor, Button? principal)
+    {
+        foreach (Control control in contenedor.Controls)
+        {
+            switch (control)
             {
-                b.UseVisualStyleBackColor = false;
-                b.FlatStyle = FlatStyle.Flat;
-                b.FlatAppearance.BorderColor = linea;
-                b.BackColor = b == accion ? mar : Color.White;
-                b.ForeColor = b == accion ? Color.White : tinta;
-                b.Font = new Font("Segoe UI Semibold", b.Height < 32 ? 8.5f : 10.5f);
+                case Button boton:
+                    PrepararBoton(boton, boton == principal);
+                    break;
+                case Label or CheckBox or RadioButton:
+                    control.ForeColor = Tinta;
+                    control.Font = new Font("Segoe UI Semibold", 9.5F);
+                    break;
+                case DataGridView tabla:
+                    PrepararGrilla(tabla);
+                    break;
+                case TreeView or ListBox:
+                    control.ForeColor = Tinta;
+                    control.Font = new Font("Segoe UI", 10F);
+                    break;
+                case GroupBox or Panel:
+                    PrepararControles(control, principal);
+                    break;
             }
         }
-        PrepararGrilla(tabla);
+    }
+
+    public static void PrepararBoton(Button boton, bool principal)
+    {
+        boton.UseVisualStyleBackColor = false;
+        boton.FlatStyle = FlatStyle.Flat;
+        boton.FlatAppearance.BorderSize = 1;
+        boton.Cursor = Cursors.Hand;
+        boton.Font = new Font("Segoe UI Semibold", boton.Height < 33 * boton.DeviceDpi / 96 ? 9F : 10F);
+        void ActualizarColor()
+        {
+            boton.BackColor = !boton.Enabled ? Fondo : principal ? Petroleo : Color.White;
+            boton.ForeColor = principal && boton.Enabled ? Color.White : Tinta;
+            boton.FlatAppearance.BorderColor = principal && boton.Enabled ? Petroleo : Linea;
+            boton.FlatAppearance.MouseOverBackColor = principal ? Color.FromArgb(7, 111, 127) : Fondo;
+        }
+        boton.EnabledChanged += (_, _) => ActualizarColor();
+        ActualizarColor();
     }
 
     public static void PrepararGrilla(DataGridView tabla)
     {
-        Color tinta = Color.FromArgb(24, 46, 52);
-        Color linea = Color.FromArgb(207, 220, 222);
-        Color fondo = Color.FromArgb(231, 238, 238);
         tabla.EnableHeadersVisualStyles = false;
         tabla.RowHeadersVisible = false;
         tabla.BorderStyle = BorderStyle.None;
-        tabla.GridColor = linea;
+        tabla.GridColor = Linea;
         tabla.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
         tabla.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         tabla.BackgroundColor = Color.White;
-        tabla.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
         tabla.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
         tabla.ColumnHeadersHeight = 40 * tabla.DeviceDpi / 96;
         tabla.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
         {
-            Font = new Font("Segoe UI Semibold", 9.5f), BackColor = fondo, ForeColor = tinta,
-            SelectionBackColor = fondo, SelectionForeColor = tinta, Padding = new Padding(4,0,0,0)
+            Font = new Font("Segoe UI Semibold", 9.5F), BackColor = Fondo, ForeColor = Tinta,
+            SelectionBackColor = Fondo, SelectionForeColor = Tinta, Padding = new Padding(4, 0, 0, 0)
         };
-        tabla.DefaultCellStyle = new DataGridViewCellStyle
-        {
-            Font = new Font("Segoe UI", 10F), ForeColor = tinta, BackColor = Color.White,
-            SelectionBackColor = Color.FromArgb(215, 235, 236), SelectionForeColor = tinta,
-            Padding = new Padding(4,0,0,0)
-        };
+        var estilo = tabla.DefaultCellStyle;
+        estilo.Font = new Font("Segoe UI", 10F);
+        estilo.ForeColor = Tinta;
+        estilo.BackColor = Color.White;
+        estilo.SelectionBackColor = Seleccion;
+        estilo.SelectionForeColor = Tinta;
+        estilo.Padding = new Padding(4, 0, 0, 0);
         tabla.RowTemplate.Height = 33 * tabla.DeviceDpi / 96;
-        foreach (DataGridViewRow row in tabla.Rows) row.Height = tabla.RowTemplate.Height;
+        tabla.RowTemplate.MinimumHeight = tabla.RowTemplate.Height;
+        void AjustarFilas()
+        {
+            foreach (DataGridViewRow fila in tabla.Rows)
+                if (fila.Height != tabla.RowTemplate.Height) fila.Height = tabla.RowTemplate.Height;
+        }
+        tabla.DataBindingComplete += (_, _) => AjustarFilas();
+        AjustarFilas();
     }
 }

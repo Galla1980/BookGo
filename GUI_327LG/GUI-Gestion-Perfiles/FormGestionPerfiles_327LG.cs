@@ -32,6 +32,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             this.LM_327LG = LM_327LG;
             this.sesion = sesion;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnAgregarPerfil);
 
 
             LM_327LG.AgregarObservador_327LG(this);
@@ -40,12 +41,6 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
         }
         private void FormGestionPerfiles_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             CargarGrillas_327LG();
         }
 

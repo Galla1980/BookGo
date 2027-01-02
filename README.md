@@ -22,13 +22,15 @@ Abrí **Usuario → Iniciar sesión** y confirmá los datos precargados. La demo
 
 ## Un préstamo paso a paso
 
+Las pestañas del inicio sirven para consultar datos. Las operaciones se abren desde el menú superior. Si elegís una fila o la búsqueda deja un único resultado, el formulario correspondiente toma esa selección. También podés abrirlo sin elegir una fila.
+
 **1 · Buscá un libro.** En **Catálogo**, usá **Ctrl + F** y escribí "algoritmos". Seleccioná *La casa de los algoritmos*. La columna **Disponibles** muestra cuántas copias se pueden prestar. Para editar las fichas, usá [el catálogo de Maestros](docs/capturas/catalogo.png).
 
-**2 · Registrá el préstamo.** Pulsá **Nuevo préstamo**. El formulario propone una copia disponible del libro. Elegí la fila de Cora Prueba, pulsá **Registrar préstamo** y confirmá la seña simulada. Al volver al inicio quedan cuatro de los seis ejemplares disponibles.
+**2 · Registrá el préstamo.** En la barra superior, elegí **Préstamos → Registrar préstamo**. El formulario propone una copia disponible del libro. Elegí la fila de Cora Prueba, pulsá **Registrar préstamo** y confirmá la seña simulada. Al volver al inicio quedan cuatro de los seis ejemplares disponibles.
 
 ![Cora Prueba y un ejemplar de La casa de los algoritmos en el formulario de préstamo](docs/capturas/prestamos.png)
 
-**3 · Devolvé el ejemplar.** En la [pestaña Préstamos](docs/capturas/movimientos.png), buscá a Cora y pulsá **Registrar devolución**. Revisá la fila seleccionada, dejá el estado en **Disponible** y confirmá con **Registrar devolución**. El total vuelve a cinco. Elegí **Todo el historial** para consultar el préstamo cerrado.
+**3 · Devolvé el ejemplar.** En la [pestaña Préstamos](docs/capturas/movimientos.png), buscá a Cora. En la barra superior, elegí **Préstamos → Registrar devolución**. Revisá la fila seleccionada, dejá el estado en **Disponible** y confirmá con **Registrar devolución**. El total vuelve a cinco. Elegí **Todo el historial** para consultar el préstamo cerrado.
 
 ![Formulario de devolución con el préstamo activo de Alba al inicio de la demo](docs/capturas/devoluciones.png)
 

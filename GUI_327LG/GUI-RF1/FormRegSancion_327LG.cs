@@ -22,6 +22,7 @@ namespace GUI_327LG.GUIRF1
         {
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTituloForm, btnRegistrarSancion);
         }
 
         public void Actualizar_327LG()
@@ -31,12 +32,6 @@ namespace GUI_327LG.GUIRF1
         private void FormRegSancion_327LG_Load(object sender, EventArgs e)
         {
             txtRazon.Text = razon;
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
         }
 
         private void btnRegistrarSancion_Click(object sender, EventArgs e)

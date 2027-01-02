@@ -67,10 +67,10 @@ namespace GUI_327LG.GUI_RF2
             dgvLibros.AllowUserToAddRows = false;
             dgvLibros.AllowUserToDeleteRows = false;
             dgvLibros.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvLibros.Location = new Point(12, 102);
+            dgvLibros.Location = new Point(14, 85);
             dgvLibros.Name = "dgvLibros";
             dgvLibros.ReadOnly = true;
-            dgvLibros.Size = new Size(865, 216);
+            dgvLibros.Size = new Size(802, 154);
             dgvLibros.TabIndex = 0;
             dgvLibros.DataBindingComplete += dgvLibros_DataBindingComplete;
             //
@@ -79,17 +79,17 @@ namespace GUI_327LG.GUI_RF2
             dgvDistribuidores.AllowUserToAddRows = false;
             dgvDistribuidores.AllowUserToDeleteRows = false;
             dgvDistribuidores.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvDistribuidores.Location = new Point(12, 428);
+            dgvDistribuidores.Location = new Point(14, 337);
             dgvDistribuidores.Name = "dgvDistribuidores";
             dgvDistribuidores.ReadOnly = true;
-            dgvDistribuidores.Size = new Size(865, 216);
+            dgvDistribuidores.Size = new Size(802, 134);
             dgvDistribuidores.TabIndex = 1;
             //
             // lblEjemplares
             //
             lblEjemplares.AutoSize = true;
             lblEjemplares.Font = new Font("Segoe UI", 14F);
-            lblEjemplares.Location = new Point(12, 73);
+            lblEjemplares.Location = new Point(14, 60);
             lblEjemplares.Name = "lblEjemplares";
             lblEjemplares.Size = new Size(207, 25);
             lblEjemplares.TabIndex = 2;
@@ -99,7 +99,7 @@ namespace GUI_327LG.GUI_RF2
             //
             lblDistribuidores.AutoSize = true;
             lblDistribuidores.Font = new Font("Segoe UI", 14F);
-            lblDistribuidores.Location = new Point(12, 400);
+            lblDistribuidores.Location = new Point(14, 313);
             lblDistribuidores.Name = "lblDistribuidores";
             lblDistribuidores.Size = new Size(175, 25);
             lblDistribuidores.TabIndex = 3;
@@ -118,9 +118,9 @@ namespace GUI_327LG.GUI_RF2
             // btnAgregarLibro
             //
             btnAgregarLibro.Font = new Font("Segoe UI", 10F);
-            btnAgregarLibro.Location = new Point(898, 102);
+            btnAgregarLibro.Location = new Point(831, 100);
             btnAgregarLibro.Name = "btnAgregarLibro";
-            btnAgregarLibro.Size = new Size(187, 66);
+            btnAgregarLibro.Size = new Size(146, 43);
             btnAgregarLibro.TabIndex = 5;
             btnAgregarLibro.Text = "Agregar libro a solicitud ------->";
             btnAgregarLibro.UseVisualStyleBackColor = true;
@@ -129,9 +129,9 @@ namespace GUI_327LG.GUI_RF2
             // btnAgregarDistribuidor
             //
             btnAgregarDistribuidor.Font = new Font("Segoe UI", 10F);
-            btnAgregarDistribuidor.Location = new Point(898, 428);
+            btnAgregarDistribuidor.Location = new Point(831, 349);
             btnAgregarDistribuidor.Name = "btnAgregarDistribuidor";
-            btnAgregarDistribuidor.Size = new Size(187, 68);
+            btnAgregarDistribuidor.Size = new Size(146, 44);
             btnAgregarDistribuidor.TabIndex = 6;
             btnAgregarDistribuidor.Text = "Agregar distribuidor a solicitud \r\n------->";
             btnAgregarDistribuidor.UseVisualStyleBackColor = true;
@@ -142,9 +142,9 @@ namespace GUI_327LG.GUI_RF2
             lstLibros.FormattingEnabled = true;
             lstLibros.HorizontalScrollbar = true;
             lstLibros.ItemHeight = 15;
-            lstLibros.Location = new Point(1106, 101);
+            lstLibros.Location = new Point(992, 85);
             lstLibros.Name = "lstLibros";
-            lstLibros.Size = new Size(379, 214);
+            lstLibros.Size = new Size(235, 154);
             lstLibros.TabIndex = 7;
             //
             // lstDistribuidores
@@ -152,16 +152,16 @@ namespace GUI_327LG.GUI_RF2
             lstDistribuidores.FormattingEnabled = true;
             lstDistribuidores.HorizontalScrollbar = true;
             lstDistribuidores.ItemHeight = 15;
-            lstDistribuidores.Location = new Point(1106, 428);
+            lstDistribuidores.Location = new Point(992, 337);
             lstDistribuidores.Name = "lstDistribuidores";
-            lstDistribuidores.Size = new Size(379, 214);
+            lstDistribuidores.Size = new Size(235, 134);
             lstDistribuidores.TabIndex = 8;
             //
             // lblLibroSeleccionado
             //
             lblLibroSeleccionado.AutoSize = true;
             lblLibroSeleccionado.Font = new Font("Segoe UI", 14F);
-            lblLibroSeleccionado.Location = new Point(1106, 73);
+            lblLibroSeleccionado.Location = new Point(992, 60);
             lblLibroSeleccionado.Name = "lblLibroSeleccionado";
             lblLibroSeleccionado.Size = new Size(190, 25);
             lblLibroSeleccionado.TabIndex = 9;
@@ -171,7 +171,7 @@ namespace GUI_327LG.GUI_RF2
             //
             lblDistribuidorSeleccionado.AutoSize = true;
             lblDistribuidorSeleccionado.Font = new Font("Segoe UI", 14F);
-            lblDistribuidorSeleccionado.Location = new Point(1102, 400);
+            lblDistribuidorSeleccionado.Location = new Point(992, 313);
             lblDistribuidorSeleccionado.Name = "lblDistribuidorSeleccionado";
             lblDistribuidorSeleccionado.Size = new Size(257, 25);
             lblDistribuidorSeleccionado.TabIndex = 10;
@@ -180,9 +180,9 @@ namespace GUI_327LG.GUI_RF2
             // btnGenerarSolicitud
             //
             btnGenerarSolicitud.Font = new Font("Segoe UI", 12F);
-            btnGenerarSolicitud.Location = new Point(656, 712);
+            btnGenerarSolicitud.Location = new Point(1005, 512);
             btnGenerarSolicitud.Name = "btnGenerarSolicitud";
-            btnGenerarSolicitud.Size = new Size(221, 55);
+            btnGenerarSolicitud.Size = new Size(222, 43);
             btnGenerarSolicitud.TabIndex = 11;
             btnGenerarSolicitud.Text = "Generar solicitud";
             btnGenerarSolicitud.UseVisualStyleBackColor = true;
@@ -191,9 +191,9 @@ namespace GUI_327LG.GUI_RF2
             // btnQuitarDistribuidor
             //
             btnQuitarDistribuidor.Font = new Font("Segoe UI", 10F);
-            btnQuitarDistribuidor.Location = new Point(898, 576);
+            btnQuitarDistribuidor.Location = new Point(831, 409);
             btnQuitarDistribuidor.Name = "btnQuitarDistribuidor";
-            btnQuitarDistribuidor.Size = new Size(187, 68);
+            btnQuitarDistribuidor.Size = new Size(146, 44);
             btnQuitarDistribuidor.TabIndex = 12;
             btnQuitarDistribuidor.Text = "Quitar distribuidor de la solicitud\r\n<-------";
             btnQuitarDistribuidor.UseVisualStyleBackColor = true;
@@ -202,9 +202,9 @@ namespace GUI_327LG.GUI_RF2
             // btnQuitarLibro
             //
             btnQuitarLibro.Font = new Font("Segoe UI", 10F);
-            btnQuitarLibro.Location = new Point(898, 248);
+            btnQuitarLibro.Location = new Point(831, 166);
             btnQuitarLibro.Name = "btnQuitarLibro";
-            btnQuitarLibro.Size = new Size(187, 68);
+            btnQuitarLibro.Size = new Size(146, 43);
             btnQuitarLibro.TabIndex = 13;
             btnQuitarLibro.Text = "Quitar libro de la solicitud\r\n<-------";
             btnQuitarLibro.UseVisualStyleBackColor = true;
@@ -212,38 +212,38 @@ namespace GUI_327LG.GUI_RF2
             //
             // txtISBN
             //
-            txtISBN.Location = new Point(12, 353);
+            txtISBN.Location = new Point(14, 265);
             txtISBN.Name = "txtISBN";
-            txtISBN.Size = new Size(100, 23);
+            txtISBN.Size = new Size(121, 23);
             txtISBN.TabIndex = 14;
             //
             // txtTitulo
             //
-            txtTitulo.Location = new Point(132, 354);
+            txtTitulo.Location = new Point(149, 265);
             txtTitulo.Name = "txtTitulo";
-            txtTitulo.Size = new Size(100, 23);
+            txtTitulo.Size = new Size(121, 23);
             txtTitulo.TabIndex = 15;
             //
             // txtAutor
             //
-            txtAutor.Location = new Point(248, 353);
+            txtAutor.Location = new Point(284, 265);
             txtAutor.Name = "txtAutor";
-            txtAutor.Size = new Size(100, 23);
+            txtAutor.Size = new Size(121, 23);
             txtAutor.TabIndex = 16;
             //
             // txtEditorial
             //
-            txtEditorial.Location = new Point(363, 354);
+            txtEditorial.Location = new Point(419, 265);
             txtEditorial.Name = "txtEditorial";
-            txtEditorial.Size = new Size(100, 23);
+            txtEditorial.Size = new Size(121, 23);
             txtEditorial.TabIndex = 17;
             //
             // btnFiltrarLibros
             //
             btnFiltrarLibros.Font = new Font("Segoe UI", 9F);
-            btnFiltrarLibros.Location = new Point(590, 352);
+            btnFiltrarLibros.Location = new Point(688, 261);
             btnFiltrarLibros.Name = "btnFiltrarLibros";
-            btnFiltrarLibros.Size = new Size(91, 23);
+            btnFiltrarLibros.Size = new Size(128, 32);
             btnFiltrarLibros.TabIndex = 18;
             btnFiltrarLibros.Text = "Filtrar";
             btnFiltrarLibros.UseVisualStyleBackColor = true;
@@ -252,7 +252,7 @@ namespace GUI_327LG.GUI_RF2
             // lblISBN
             //
             lblISBN.AutoSize = true;
-            lblISBN.Location = new Point(12, 335);
+            lblISBN.Location = new Point(14, 246);
             lblISBN.Name = "lblISBN";
             lblISBN.Size = new Size(32, 15);
             lblISBN.TabIndex = 19;
@@ -261,7 +261,7 @@ namespace GUI_327LG.GUI_RF2
             // lblTitulo
             //
             lblTitulo.AutoSize = true;
-            lblTitulo.Location = new Point(132, 336);
+            lblTitulo.Location = new Point(149, 246);
             lblTitulo.Name = "lblTitulo";
             lblTitulo.Size = new Size(38, 15);
             lblTitulo.TabIndex = 20;
@@ -270,7 +270,7 @@ namespace GUI_327LG.GUI_RF2
             // lblAutor
             //
             lblAutor.AutoSize = true;
-            lblAutor.Location = new Point(248, 336);
+            lblAutor.Location = new Point(284, 246);
             lblAutor.Name = "lblAutor";
             lblAutor.Size = new Size(37, 15);
             lblAutor.TabIndex = 21;
@@ -279,7 +279,7 @@ namespace GUI_327LG.GUI_RF2
             // lblEditorial
             //
             lblEditorial.AutoSize = true;
-            lblEditorial.Location = new Point(363, 336);
+            lblEditorial.Location = new Point(419, 246);
             lblEditorial.Name = "lblEditorial";
             lblEditorial.Size = new Size(50, 15);
             lblEditorial.TabIndex = 22;
@@ -288,7 +288,7 @@ namespace GUI_327LG.GUI_RF2
             // lblEmpresa
             //
             lblEmpresa.AutoSize = true;
-            lblEmpresa.Location = new Point(132, 664);
+            lblEmpresa.Location = new Point(149, 484);
             lblEmpresa.Name = "lblEmpresa";
             lblEmpresa.Size = new Size(52, 15);
             lblEmpresa.TabIndex = 29;
@@ -297,7 +297,7 @@ namespace GUI_327LG.GUI_RF2
             // lblCUIT
             //
             lblCUIT.AutoSize = true;
-            lblCUIT.Location = new Point(12, 663);
+            lblCUIT.Location = new Point(14, 484);
             lblCUIT.Name = "lblCUIT";
             lblCUIT.Size = new Size(33, 15);
             lblCUIT.TabIndex = 28;
@@ -306,9 +306,9 @@ namespace GUI_327LG.GUI_RF2
             // btnFiltrarDistribuidor
             //
             btnFiltrarDistribuidor.Font = new Font("Segoe UI", 9F);
-            btnFiltrarDistribuidor.Location = new Point(238, 682);
+            btnFiltrarDistribuidor.Location = new Point(421, 501);
             btnFiltrarDistribuidor.Name = "btnFiltrarDistribuidor";
-            btnFiltrarDistribuidor.Size = new Size(91, 23);
+            btnFiltrarDistribuidor.Size = new Size(120, 32);
             btnFiltrarDistribuidor.TabIndex = 27;
             btnFiltrarDistribuidor.Text = "Filtrar";
             btnFiltrarDistribuidor.UseVisualStyleBackColor = true;
@@ -316,22 +316,22 @@ namespace GUI_327LG.GUI_RF2
             //
             // txtEmpresa
             //
-            txtEmpresa.Location = new Point(132, 682);
+            txtEmpresa.Location = new Point(149, 505);
             txtEmpresa.Name = "txtEmpresa";
-            txtEmpresa.Size = new Size(100, 23);
+            txtEmpresa.Size = new Size(257, 23);
             txtEmpresa.TabIndex = 24;
             //
             // txtCUIT
             //
-            txtCUIT.Location = new Point(12, 681);
+            txtCUIT.Location = new Point(14, 505);
             txtCUIT.Name = "txtCUIT";
-            txtCUIT.Size = new Size(100, 23);
+            txtCUIT.Size = new Size(121, 23);
             txtCUIT.TabIndex = 23;
             //
             // lblEdicion
             //
             lblEdicion.AutoSize = true;
-            lblEdicion.Location = new Point(479, 336);
+            lblEdicion.Location = new Point(554, 246);
             lblEdicion.Name = "lblEdicion";
             lblEdicion.Size = new Size(50, 15);
             lblEdicion.TabIndex = 31;
@@ -339,16 +339,16 @@ namespace GUI_327LG.GUI_RF2
             //
             // txtEdicion
             //
-            txtEdicion.Location = new Point(479, 354);
+            txtEdicion.Location = new Point(554, 265);
             txtEdicion.Name = "txtEdicion";
-            txtEdicion.Size = new Size(100, 23);
+            txtEdicion.Size = new Size(121, 23);
             txtEdicion.TabIndex = 30;
             //
             // FormSolicitarCotizacion_327LG
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1497, 796);
+            ClientSize = new Size(1242, 573);
             Controls.Add(lblEdicion);
             Controls.Add(txtEdicion);
             Controls.Add(lblEmpresa);

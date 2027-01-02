@@ -40,9 +40,9 @@ namespace GUI_327LG
             //
             // btnSalir
             //
-            btnSalir.Location = new Point(230, 168);
+            btnSalir.Location = new Point(280, 171);
             btnSalir.Name = "btnSalir";
-            btnSalir.Size = new Size(116, 31);
+            btnSalir.Size = new Size(110, 38);
             btnSalir.TabIndex = 15;
             btnSalir.Text = "Salir";
             btnSalir.UseVisualStyleBackColor = true;
@@ -63,7 +63,7 @@ namespace GUI_327LG
             //
             lblContraseña.AutoSize = true;
             lblContraseña.BackColor = Color.Transparent;
-            lblContraseña.Location = new Point(81, 112);
+            lblContraseña.Location = new Point(28, 120);
             lblContraseña.Name = "lblContraseña";
             lblContraseña.Size = new Size(67, 15);
             lblContraseña.TabIndex = 13;
@@ -74,7 +74,7 @@ namespace GUI_327LG
             lblUsuario.AutoSize = true;
             lblUsuario.BackColor = Color.Transparent;
             lblUsuario.ForeColor = SystemColors.ControlText;
-            lblUsuario.Location = new Point(101, 67);
+            lblUsuario.Location = new Point(28, 76);
             lblUsuario.Name = "lblUsuario";
             lblUsuario.Size = new Size(47, 15);
             lblUsuario.TabIndex = 12;
@@ -84,7 +84,7 @@ namespace GUI_327LG
             //
             chkVerContraseña.AutoSize = true;
             chkVerContraseña.BackColor = Color.Transparent;
-            chkVerContraseña.Location = new Point(276, 114);
+            chkVerContraseña.Location = new Point(342, 118);
             chkVerContraseña.Name = "chkVerContraseña";
             chkVerContraseña.Size = new Size(42, 19);
             chkVerContraseña.TabIndex = 11;
@@ -94,24 +94,24 @@ namespace GUI_327LG
             //
             // txtContraseña
             //
-            txtContraseña.Location = new Point(154, 112);
+            txtContraseña.Location = new Point(140, 117);
             txtContraseña.Name = "txtContraseña";
             txtContraseña.PasswordChar = '●';
-            txtContraseña.Size = new Size(116, 23);
+            txtContraseña.Size = new Size(190, 23);
             txtContraseña.TabIndex = 10;
             //
             // txtUsuario
             //
-            txtUsuario.Location = new Point(154, 67);
+            txtUsuario.Location = new Point(140, 73);
             txtUsuario.Name = "txtUsuario";
-            txtUsuario.Size = new Size(116, 23);
+            txtUsuario.Size = new Size(190, 23);
             txtUsuario.TabIndex = 9;
             //
             // btnIniciarSesion
             //
-            btnIniciarSesion.Location = new Point(81, 168);
+            btnIniciarSesion.Location = new Point(140, 171);
             btnIniciarSesion.Name = "btnIniciarSesion";
-            btnIniciarSesion.Size = new Size(116, 31);
+            btnIniciarSesion.Size = new Size(128, 38);
             btnIniciarSesion.TabIndex = 8;
             btnIniciarSesion.Text = "Iniciar sesión";
             btnIniciarSesion.UseVisualStyleBackColor = true;

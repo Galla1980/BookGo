@@ -21,6 +21,16 @@ namespace GUI_327LG.GUIRF1
             this.LM_327LG = LM_327LG;
             this.bllEjemplar_327LG = bllEjemplar_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblLibros, btnTomarPrestado);
+            Load += (_, _) =>
+            {
+                lblLibros.Width = lblLibroSel.Left;
+                lblLibroSel.AutoSize = false;
+                lblLibroSel.SetBounds(lblLibros.Right, 0, ClientSize.Width - lblLibros.Width, lblLibros.Height);
+                lblLibroSel.TextAlign = ContentAlignment.MiddleLeft;
+                lblLibroSel.BackColor = lblLibros.BackColor;
+                lblLibroSel.ForeColor = Color.White;
+            };
             dgvLibro.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvLibro.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvLibro.MultiSelect = false;
@@ -29,22 +39,15 @@ namespace GUI_327LG.GUIRF1
 
         private void FormSeleccionarLibro_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             dgvLibro.DataSource = bllLibro_327LG.ObtenerLibros_327LG();
             Actualizar_327LG();
-            dgvLibro.Columna("ISBN_327LG").FillWeight = 20;
-            dgvLibro.Columna("Editorial_327LG").FillWeight = 15;
-            dgvLibro.Columna("Edicion_327LG").FillWeight = 15;
-            dgvLibro.Columna("Titulo_327LG").FillWeight = 50;
-            dgvLibro.Columna("Autor_327LG").FillWeight = 20;
-            dgvLibro.Columna("Editorial_327LG").FillWeight = 15;
-            dgvLibro.Columna("Edicion_327LG").FillWeight = 15;
+            dgvLibro.Columna("ISBN_327LG").FillWeight = 122;
+            dgvLibro.Columna("Editorial_327LG").FillWeight = 132;
+            dgvLibro.Columna("Edicion_327LG").FillWeight = 80;
+            dgvLibro.Columna("Titulo_327LG").FillWeight = 224;
+            dgvLibro.Columna("Autor_327LG").FillWeight = 112;
+            dgvLibro.Columna("Editorial_327LG").FillWeight = 132;
+            dgvLibro.Columna("Edicion_327LG").FillWeight = 80;
             dgvLibro.Columna("Eliminado_327LG").Visible = false;
         }
 

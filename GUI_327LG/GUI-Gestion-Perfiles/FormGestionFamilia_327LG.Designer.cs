@@ -65,17 +65,17 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // tvwFamilias
             //
-            tvwFamilias.Location = new Point(151, 119);
+            tvwFamilias.Location = new Point(215, 119);
             tvwFamilias.Name = "tvwFamilias";
-            tvwFamilias.Size = new Size(250, 334);
+            tvwFamilias.Size = new Size(230, 334);
             tvwFamilias.TabIndex = 2;
             tvwFamilias.AfterSelect += tvwFamilias_AfterSelect;
             //
             // btnAgregarFam
             //
-            btnAgregarFam.Location = new Point(301, 478);
+            btnAgregarFam.Location = new Point(390, 486);
             btnAgregarFam.Name = "btnAgregarFam";
-            btnAgregarFam.Size = new Size(100, 40);
+            btnAgregarFam.Size = new Size(168, 38);
             btnAgregarFam.TabIndex = 3;
             btnAgregarFam.Text = "Agregar Familia";
             btnAgregarFam.UseVisualStyleBackColor = true;
@@ -83,15 +83,15 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // txtNombreFam
             //
-            txtNombreFam.Location = new Point(151, 488);
+            txtNombreFam.Location = new Point(215, 493);
             txtNombreFam.Name = "txtNombreFam";
-            txtNombreFam.Size = new Size(106, 23);
+            txtNombreFam.Size = new Size(160, 23);
             txtNombreFam.TabIndex = 4;
             //
             // lblNombreFam
             //
             lblNombreFam.AutoSize = true;
-            lblNombreFam.Location = new Point(151, 470);
+            lblNombreFam.Location = new Point(215, 469);
             lblNombreFam.Name = "lblNombreFam";
             lblNombreFam.Size = new Size(106, 15);
             lblNombreFam.TabIndex = 5;
@@ -99,9 +99,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnAsignarPermiso
             //
-            btnAsignarPermiso.Location = new Point(22, 119);
+            btnAsignarPermiso.Location = new Point(16, 119);
             btnAsignarPermiso.Name = "btnAsignarPermiso";
-            btnAsignarPermiso.Size = new Size(100, 40);
+            btnAsignarPermiso.Size = new Size(178, 40);
             btnAsignarPermiso.TabIndex = 6;
             btnAsignarPermiso.Text = "Asignar permiso";
             btnAsignarPermiso.UseVisualStyleBackColor = true;
@@ -109,9 +109,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnAsignarFam
             //
-            btnAsignarFam.Location = new Point(22, 180);
+            btnAsignarFam.Location = new Point(16, 171);
             btnAsignarFam.Name = "btnAsignarFam";
-            btnAsignarFam.Size = new Size(100, 40);
+            btnAsignarFam.Size = new Size(178, 40);
             btnAsignarFam.TabIndex = 7;
             btnAsignarFam.Text = "Asignar familia";
             btnAsignarFam.UseVisualStyleBackColor = true;
@@ -119,9 +119,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnEliminarFam
             //
-            btnEliminarFam.Location = new Point(22, 250);
+            btnEliminarFam.Location = new Point(16, 223);
             btnEliminarFam.Name = "btnEliminarFam";
-            btnEliminarFam.Size = new Size(100, 40);
+            btnEliminarFam.Size = new Size(178, 40);
             btnEliminarFam.TabIndex = 8;
             btnEliminarFam.Text = "Eliminar familia";
             btnEliminarFam.UseVisualStyleBackColor = true;
@@ -129,9 +129,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // btnEliminarComp
             //
-            btnEliminarComp.Location = new Point(22, 316);
+            btnEliminarComp.Location = new Point(16, 275);
             btnEliminarComp.Name = "btnEliminarComp";
-            btnEliminarComp.Size = new Size(100, 40);
+            btnEliminarComp.Size = new Size(178, 40);
             btnEliminarComp.TabIndex = 9;
             btnEliminarComp.Text = "Eliminar componente";
             btnEliminarComp.UseVisualStyleBackColor = true;
@@ -139,9 +139,9 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             // tvwFamSel
             //
-            tvwFamSel.Location = new Point(437, 119);
+            tvwFamSel.Location = new Point(473, 119);
             tvwFamSel.Name = "tvwFamSel";
-            tvwFamSel.Size = new Size(250, 334);
+            tvwFamSel.Size = new Size(230, 334);
             tvwFamSel.TabIndex = 10;
             tvwFamSel.AfterSelect += tvwFamSel_AfterSelect;
             //
@@ -149,7 +149,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             lblFamilias.AutoSize = true;
             lblFamilias.Font = new Font("Segoe UI", 12F);
-            lblFamilias.Location = new Point(151, 85);
+            lblFamilias.Location = new Point(215, 85);
             lblFamilias.Name = "lblFamilias";
             lblFamilias.Size = new Size(98, 21);
             lblFamilias.TabIndex = 11;
@@ -159,7 +159,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             //
             lblFamAgregar.AutoSize = true;
             lblFamAgregar.Font = new Font("Segoe UI", 12F);
-            lblFamAgregar.Location = new Point(437, 85);
+            lblFamAgregar.Location = new Point(473, 85);
             lblFamAgregar.Name = "lblFamAgregar";
             lblFamAgregar.Size = new Size(132, 21);
             lblFamAgregar.TabIndex = 12;

@@ -43,9 +43,9 @@ namespace GUI_327LG
             //
             // btnSalir
             //
-            btnSalir.Location = new Point(224, 228);
+            btnSalir.Location = new Point(315, 222);
             btnSalir.Name = "btnSalir";
-            btnSalir.Size = new Size(116, 31);
+            btnSalir.Size = new Size(104, 38);
             btnSalir.TabIndex = 23;
             btnSalir.Text = "Salir";
             btnSalir.UseVisualStyleBackColor = true;
@@ -64,7 +64,7 @@ namespace GUI_327LG
             // lblNuevaContraseña
             //
             lblNuevaContraseña.AutoSize = true;
-            lblNuevaContraseña.Location = new Point(116, 132);
+            lblNuevaContraseña.Location = new Point(22, 119);
             lblNuevaContraseña.Name = "lblNuevaContraseña";
             lblNuevaContraseña.Size = new Size(102, 15);
             lblNuevaContraseña.TabIndex = 21;
@@ -73,7 +73,7 @@ namespace GUI_327LG
             // lblContraseñaAct
             //
             lblContraseñaAct.AutoSize = true;
-            lblContraseñaAct.Location = new Point(116, 89);
+            lblContraseñaAct.Location = new Point(22, 77);
             lblContraseñaAct.Name = "lblContraseñaAct";
             lblContraseñaAct.Size = new Size(102, 15);
             lblContraseñaAct.TabIndex = 20;
@@ -82,7 +82,7 @@ namespace GUI_327LG
             // chkConfContraseña
             //
             chkConfContraseña.AutoSize = true;
-            chkConfContraseña.Location = new Point(346, 171);
+            chkConfContraseña.Location = new Point(364, 160);
             chkConfContraseña.Name = "chkConfContraseña";
             chkConfContraseña.Size = new Size(42, 19);
             chkConfContraseña.TabIndex = 19;
@@ -92,25 +92,25 @@ namespace GUI_327LG
             //
             // txtNuevaContraseña
             //
-            txtNuevaContraseña.Location = new Point(224, 129);
+            txtNuevaContraseña.Location = new Point(190, 116);
             txtNuevaContraseña.Name = "txtNuevaContraseña";
             txtNuevaContraseña.PasswordChar = '●';
-            txtNuevaContraseña.Size = new Size(116, 23);
+            txtNuevaContraseña.Size = new Size(162, 23);
             txtNuevaContraseña.TabIndex = 18;
             //
             // txtContraseñaAct
             //
-            txtContraseñaAct.Location = new Point(224, 86);
+            txtContraseñaAct.Location = new Point(190, 74);
             txtContraseñaAct.Name = "txtContraseñaAct";
             txtContraseñaAct.PasswordChar = '●';
-            txtContraseñaAct.Size = new Size(116, 23);
+            txtContraseñaAct.Size = new Size(162, 23);
             txtContraseñaAct.TabIndex = 17;
             //
             // btnCambiarContraseña
             //
-            btnCambiarContraseña.Location = new Point(94, 228);
+            btnCambiarContraseña.Location = new Point(133, 222);
             btnCambiarContraseña.Name = "btnCambiarContraseña";
-            btnCambiarContraseña.Size = new Size(124, 31);
+            btnCambiarContraseña.Size = new Size(170, 38);
             btnCambiarContraseña.TabIndex = 16;
             btnCambiarContraseña.Text = "Cambiar contraseña";
             btnCambiarContraseña.UseVisualStyleBackColor = true;
@@ -118,16 +118,16 @@ namespace GUI_327LG
             //
             // txtConfContraseña
             //
-            txtConfContraseña.Location = new Point(224, 169);
+            txtConfContraseña.Location = new Point(190, 158);
             txtConfContraseña.Name = "txtConfContraseña";
             txtConfContraseña.PasswordChar = '●';
-            txtConfContraseña.Size = new Size(116, 23);
+            txtConfContraseña.Size = new Size(162, 23);
             txtConfContraseña.TabIndex = 24;
             //
             // lblConfContraseña
             //
             lblConfContraseña.AutoSize = true;
-            lblConfContraseña.Location = new Point(96, 172);
+            lblConfContraseña.Location = new Point(22, 161);
             lblConfContraseña.Name = "lblConfContraseña";
             lblConfContraseña.Size = new Size(122, 15);
             lblConfContraseña.TabIndex = 25;
@@ -136,7 +136,7 @@ namespace GUI_327LG
             // chkContraseñaActual
             //
             chkContraseñaActual.AutoSize = true;
-            chkContraseñaActual.Location = new Point(346, 88);
+            chkContraseñaActual.Location = new Point(364, 76);
             chkContraseñaActual.Name = "chkContraseñaActual";
             chkContraseñaActual.Size = new Size(42, 19);
             chkContraseñaActual.TabIndex = 26;
@@ -164,7 +164,6 @@ namespace GUI_327LG
             StartPosition = FormStartPosition.CenterScreen;
             Text = "FormCambiarContraseña";
             FormClosed += FormCambiarContraseña_327LG_FormClosed;
-            Load += FormCambiarContraseña_Load;
             ResumeLayout(false);
             PerformLayout();
         }

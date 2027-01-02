@@ -17,6 +17,7 @@ namespace GUI_327LG
             this.bllLibro_C_327LG = bllLibro_C_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnFiltrar);
             LM_327LG.AgregarObservador_327LG(this);
             dgvLibro_C.ConfigurarSeleccion();
         }
@@ -43,16 +44,17 @@ namespace GUI_327LG
                            Activo = cambio.Activo_327LG
                        };
             dgvLibro_C.DataSource = linq.ToList();
-            dgvLibro_C.Columna("IdCambio").FillWeight = 80;
-            dgvLibro_C.Columna("ISBN").FillWeight = 100;
-            dgvLibro_C.Columna("Fecha").FillWeight = 100;
-            dgvLibro_C.Columna("Hora").FillWeight = 80;
-            dgvLibro_C.Columna("Titulo").FillWeight = 200;
-            dgvLibro_C.Columna("Autor").FillWeight = 150;
-            dgvLibro_C.Columna("Editorial").FillWeight = 120;
+            dgvLibro_C.Columna("IdCambio").FillWeight = 100;
+            dgvLibro_C.Columna("ISBN").FillWeight = 130;
+            dgvLibro_C.Columna("Fecha").FillWeight = 102;
+            dgvLibro_C.Columna("Fecha").DefaultCellStyle.Format = "dd/MM/yyyy";
+            dgvLibro_C.Columna("Hora").FillWeight = 82;
+            dgvLibro_C.Columna("Titulo").FillWeight = 221;
+            dgvLibro_C.Columna("Autor").FillWeight = 107;
+            dgvLibro_C.Columna("Editorial").FillWeight = 129;
             dgvLibro_C.Columna("Edicion").FillWeight = 80;
-            dgvLibro_C.Columna("Eliminado").FillWeight = 80;
-            dgvLibro_C.Columna("Activo").FillWeight = 80;
+            dgvLibro_C.Columna("Eliminado").FillWeight = 100;
+            dgvLibro_C.Columna("Activo").FillWeight = 72;
 
             Actualizar_327LG();
         }

@@ -60,7 +60,7 @@ namespace GUI_327LG.GUIRF1
             //
             lblDescripcion.AutoSize = true;
             lblDescripcion.Font = new Font("Segoe UI", 12F);
-            lblDescripcion.Location = new Point(12, 164);
+            lblDescripcion.Location = new Point(12, 139);
             lblDescripcion.Name = "lblDescripcion";
             lblDescripcion.Size = new Size(94, 21);
             lblDescripcion.TabIndex = 3;
@@ -68,18 +68,18 @@ namespace GUI_327LG.GUIRF1
             //
             // txtDescripcion
             //
-            txtDescripcion.Location = new Point(12, 188);
+            txtDescripcion.Location = new Point(12, 162);
             txtDescripcion.Multiline = true;
             txtDescripcion.Name = "txtDescripcion";
-            txtDescripcion.Size = new Size(303, 141);
+            txtDescripcion.Size = new Size(311, 138);
             txtDescripcion.TabIndex = 4;
             //
             // btnRegistrarSancion
             //
             btnRegistrarSancion.Font = new Font("Segoe UI", 14F);
-            btnRegistrarSancion.Location = new Point(97, 363);
+            btnRegistrarSancion.Location = new Point(143, 324);
             btnRegistrarSancion.Name = "btnRegistrarSancion";
-            btnRegistrarSancion.Size = new Size(141, 66);
+            btnRegistrarSancion.Size = new Size(180, 42);
             btnRegistrarSancion.TabIndex = 6;
             btnRegistrarSancion.Text = "Registrar sanción";
             btnRegistrarSancion.UseVisualStyleBackColor = true;
@@ -90,14 +90,14 @@ namespace GUI_327LG.GUIRF1
             txtRazon.Enabled = false;
             txtRazon.Location = new Point(12, 91);
             txtRazon.Name = "txtRazon";
-            txtRazon.Size = new Size(100, 23);
+            txtRazon.Size = new Size(311, 23);
             txtRazon.TabIndex = 7;
             //
             // FormRegSancion_327LG
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(333, 441);
+            ClientSize = new Size(337, 382);
             Controls.Add(txtRazon);
             Controls.Add(btnRegistrarSancion);
             Controls.Add(txtDescripcion);

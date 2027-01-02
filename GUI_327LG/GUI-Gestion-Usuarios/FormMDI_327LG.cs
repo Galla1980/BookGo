@@ -42,8 +42,8 @@ namespace GUI_327LG
             backUpRestoreToolStripMenuItem.Visible = false;
             ayudaItem.Visible = false;
             Text = "Book&Go | DEMO · Solo datos ficticios";
-            mnsPestañas.BackColor = ColorTranslator.FromHtml("#EAEAEA");
-            mnsPestañas.ForeColor = ColorTranslator.FromHtml("#055b6b");
+            EstiloDemo.PrepararMenu(mnsPestañas);
+            EstiloDemo.PrepararMenu(mnsIdioma);
             LM_327LG.AgregarObservador_327LG(this);
             LM_327LG.CambiarIdioma_327LG("spanish");
             Actualizar_327LG();
@@ -239,9 +239,9 @@ namespace GUI_327LG
                 generarOrdenCompraToolStripMenuItem.Enabled = false;
                 CerrarFormularios();
                 CargarIdioma_327LG();
-
             }
-
+            // El mismo formulario también está en Maestros. Conservarlo en Reposición para quien solo tenga ese permiso.
+            registrarDistribuidorToolStripMenuItem.Visible = !maestroItem.Enabled;
         }
 
         private void iniciarSesiónItem_Click(object sender, EventArgs e)
@@ -254,7 +254,7 @@ namespace GUI_327LG
             AbrirFormulario_327LG<FormGestionUsuarios_327LG>();
         }
 
-        internal void AbrirFormulario_327LG<T>(Action<T>? preparar = null) where T : Form
+        private void AbrirFormulario_327LG<T>(Action<T>? preparar = null) where T : Form
         {
             var form = MdiChildren.OfType<T>().FirstOrDefault();
             if (form != null)
@@ -310,7 +310,7 @@ namespace GUI_327LG
             }
             else
             {
-                MessageBox.Show("Idioma no soportado", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBoxPersonalizado.Show("Idioma no soportado", "Error", "Aceptar", MessageBoxIcon.Error);
             }
 
         }
@@ -335,12 +335,36 @@ namespace GUI_327LG
 
         private void registrarPrestamoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            AbrirFormulario_327LG<FormRegistrarPrestamo_327LG>();
+            if (!BibliotecaHabilitada) return;
+            try
+            {
+                var copia = ActiveMdiChild == menuPrincipal_327LG ? menuPrincipal_327LG?.BuscarCopiaSeleccionada() : null;
+                AbrirFormulario_327LG<FormRegistrarPrestamo_327LG>(form =>
+                {
+                    if (copia != null) form.SeleccionarEjemplar(copia);
+                });
+            }
+            catch (Exception ex)
+            {
+                Errores.Mostrar(ex, LM_327LG);
+            }
         }
 
         private void registrarDevoluciónItem_Click(object sender, EventArgs e)
         {
-            AbrirFormulario_327LG<FormRegDevolucion_327LG>();
+            if (!BibliotecaHabilitada) return;
+            try
+            {
+                int? numero = ActiveMdiChild == menuPrincipal_327LG ? menuPrincipal_327LG?.PrestamoSeleccionado : null;
+                AbrirFormulario_327LG<FormRegDevolucion_327LG>(form =>
+                {
+                    if (numero.HasValue) form.SeleccionarPrestamo(numero.Value);
+                });
+            }
+            catch (Exception ex)
+            {
+                Errores.Mostrar(ex, LM_327LG);
+            }
         }
 
         private void librosItem_Click(object sender, EventArgs e)

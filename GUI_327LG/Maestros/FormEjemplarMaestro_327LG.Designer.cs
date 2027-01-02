@@ -43,10 +43,10 @@ namespace GUI_327LG.Maestros
             dgvLibros.AllowUserToAddRows = false;
             dgvLibros.AllowUserToDeleteRows = false;
             dgvLibros.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvLibros.Location = new Point(12, 106);
+            dgvLibros.Location = new Point(12, 94);
             dgvLibros.Name = "dgvLibros";
             dgvLibros.ReadOnly = true;
-            dgvLibros.Size = new Size(558, 201);
+            dgvLibros.Size = new Size(700, 201);
             dgvLibros.TabIndex = 0;
             //
             // lblTituloForm
@@ -62,9 +62,9 @@ namespace GUI_327LG.Maestros
             // btnAgregarEjemplar
             //
             btnAgregarEjemplar.Font = new Font("Segoe UI", 12F);
-            btnAgregarEjemplar.Location = new Point(203, 379);
+            btnAgregarEjemplar.Location = new Point(510, 324);
             btnAgregarEjemplar.Name = "btnAgregarEjemplar";
-            btnAgregarEjemplar.Size = new Size(156, 39);
+            btnAgregarEjemplar.Size = new Size(202, 40);
             btnAgregarEjemplar.TabIndex = 2;
             btnAgregarEjemplar.Text = "Agregar ejemplares";
             btnAgregarEjemplar.UseVisualStyleBackColor = true;
@@ -74,7 +74,7 @@ namespace GUI_327LG.Maestros
             //
             lblLibros.AutoSize = true;
             lblLibros.Font = new Font("Segoe UI", 15F);
-            lblLibros.Location = new Point(12, 75);
+            lblLibros.Location = new Point(12, 68);
             lblLibros.Name = "lblLibros";
             lblLibros.Size = new Size(69, 28);
             lblLibros.TabIndex = 3;
@@ -82,18 +82,18 @@ namespace GUI_327LG.Maestros
             //
             // nudCant
             //
-            nudCant.Location = new Point(203, 341);
+            nudCant.Location = new Point(16, 340);
             nudCant.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             nudCant.Name = "nudCant";
             nudCant.ReadOnly = true;
-            nudCant.Size = new Size(156, 23);
+            nudCant.Size = new Size(152, 23);
             nudCant.TabIndex = 4;
             nudCant.Value = new decimal(new int[] { 1, 0, 0, 0 });
             //
             // lblCantidad
             //
             lblCantidad.AutoSize = true;
-            lblCantidad.Location = new Point(203, 323);
+            lblCantidad.Location = new Point(16, 317);
             lblCantidad.Name = "lblCantidad";
             lblCantidad.Size = new Size(55, 15);
             lblCantidad.TabIndex = 5;
@@ -103,7 +103,7 @@ namespace GUI_327LG.Maestros
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(582, 450);
+            ClientSize = new Size(724, 386);
             Controls.Add(lblCantidad);
             Controls.Add(nudCant);
             Controls.Add(lblLibros);

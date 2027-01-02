@@ -21,13 +21,13 @@
 
     "dataGridView":
     {
-      "idCambio": "IdCambio",
+      "idCambio": "Cambio",
       "Fecha": "Fecha",
       "Hora": "Hora",
-      "Titulo": "Titulo",
+      "Titulo": "Título",
       "Autor": "Autor",
       "Editorial": "Editorial",
-      "Edicion": "Edicion",
+      "Edicion": "Edición",
       "Eliminado": "Eliminado",
       "Activo": "Activo"
     },

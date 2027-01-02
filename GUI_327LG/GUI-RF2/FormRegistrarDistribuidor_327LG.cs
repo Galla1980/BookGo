@@ -19,45 +19,26 @@ namespace GUI_327LG.GUI_RF2
             this.distribuidores = distribuidores;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnRegistrar);
             LM_327LG.AgregarObservador_327LG(this);
             dgvDistribuidores.ConfigurarSeleccion();
         }
         private void FormRegistrarDistribuidor_327LG_Load(object sender, EventArgs e)
         {
             CargarGrilla();
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             ModoConsulta_327LG();
-        }
-        private void SetEnabled(Control control, bool enabled)
-        {
-            control.Enabled = enabled;
-            if (enabled)
-            {
-                control.BackColor = Color.White;
-                control.ForeColor = Color.Black;
-            }
-            else
-            {
-                control.BackColor = Color.FromArgb(200, 200, 200); // gris claro
-                control.ForeColor = Color.DarkGray;
-            }
         }
 
 
         private void ModoConsulta_327LG()
         {
             modo = "Consultar";
-            SetEnabled(btnAplicar, false);
-            SetEnabled(btnEliminar, true);
-            SetEnabled(btnModificar, true);
-            SetEnabled(btnRegistrar, true);
-            SetEnabled(btnCancelar, false);
-            SetEnabled(txtCuit, true);
+            btnAplicar.Enabled = false;
+            btnEliminar.Enabled = true;
+            btnModificar.Enabled = true;
+            btnRegistrar.Enabled = true;
+            btnCancelar.Enabled = false;
+            txtCuit.Enabled = true;
             txtCuit.Text = string.Empty;
             txtEmpresa.Text = string.Empty;
             txtCorreo.Text = string.Empty;
@@ -101,11 +82,11 @@ namespace GUI_327LG.GUI_RF2
         {
             LM_327LG.CargarFormulario_327LG("FormRegistrarDistribuidor_327LG");
             modo = "Registrar";
-            SetEnabled(btnAplicar, true);
-            SetEnabled(btnCancelar, true);
-            SetEnabled(btnModificar, false);
-            SetEnabled(btnEliminar, false);
-            SetEnabled(btnRegistrar, false);
+            btnAplicar.Enabled = true;
+            btnCancelar.Enabled = true;
+            btnModificar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnRegistrar.Enabled = false;
 
             lblModo.Text = LM_327LG.ObtenerString("label.lblModoRegistrar");
         }
@@ -114,12 +95,12 @@ namespace GUI_327LG.GUI_RF2
         {
             LM_327LG.CargarFormulario_327LG("FormRegistrarDistribuidor_327LG");
             modo = "Modificar";
-            SetEnabled(btnAplicar, true);
-            SetEnabled(btnCancelar, true);
-            SetEnabled(btnModificar, false);
-            SetEnabled(btnEliminar, false);
-            SetEnabled(btnRegistrar, false);
-            SetEnabled(txtCuit, false);
+            btnAplicar.Enabled = true;
+            btnCancelar.Enabled = true;
+            btnModificar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnRegistrar.Enabled = false;
+            txtCuit.Enabled = false;
             lblModo.Text = LM_327LG.ObtenerString("label.lblModoModificar");
             if (dgvDistribuidores.SelectedRows.Count != 0)
             {
@@ -135,11 +116,11 @@ namespace GUI_327LG.GUI_RF2
         {
             LM_327LG.CargarFormulario_327LG("FormRegistrarDistribuidor_327LG");
             modo = "Eliminar";
-            SetEnabled(btnAplicar, true);
-            SetEnabled(btnCancelar, true);
-            SetEnabled(btnModificar, false);
-            SetEnabled(btnEliminar, false);
-            SetEnabled(btnRegistrar, false);
+            btnAplicar.Enabled = true;
+            btnCancelar.Enabled = true;
+            btnModificar.Enabled = false;
+            btnEliminar.Enabled = false;
+            btnRegistrar.Enabled = false;
             lblModo.Text = LM_327LG.ObtenerString("label.lblModoEliminar");
         }
 
@@ -248,11 +229,11 @@ namespace GUI_327LG.GUI_RF2
                            Correo = x.Correo_327LG
                        };
             dgvDistribuidores.DataSource = linq.ToList();
-            dgvDistribuidores.Columna("CUIT").FillWeight = 80;
-            dgvDistribuidores.Columna("Empresa").FillWeight = 150;
-            dgvDistribuidores.Columna("Telefono").FillWeight = 100;
-            dgvDistribuidores.Columna("Direccion").FillWeight = 150;
-            dgvDistribuidores.Columna("Correo").FillWeight = 150;
+            dgvDistribuidores.Columna("CUIT").FillWeight = 102;
+            dgvDistribuidores.Columna("Empresa").FillWeight = 160;
+            dgvDistribuidores.Columna("Telefono").FillWeight = 90;
+            dgvDistribuidores.Columna("Direccion").FillWeight = 110;
+            dgvDistribuidores.Columna("Correo").FillWeight = 168;
 
             Actualizar_327LG();
         }

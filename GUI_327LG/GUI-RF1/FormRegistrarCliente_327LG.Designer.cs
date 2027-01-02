@@ -62,7 +62,7 @@ namespace GUI_327LG.GUIRF1
             // lblNombre
             //
             lblNombre.AutoSize = true;
-            lblNombre.Location = new Point(861, 109);
+            lblNombre.Location = new Point(796, 113);
             lblNombre.Name = "lblNombre";
             lblNombre.Size = new Size(51, 15);
             lblNombre.TabIndex = 0;
@@ -71,7 +71,7 @@ namespace GUI_327LG.GUIRF1
             // lblApellido
             //
             lblApellido.AutoSize = true;
-            lblApellido.Location = new Point(861, 156);
+            lblApellido.Location = new Point(796, 161);
             lblApellido.Name = "lblApellido";
             lblApellido.Size = new Size(51, 15);
             lblApellido.TabIndex = 1;
@@ -80,7 +80,7 @@ namespace GUI_327LG.GUIRF1
             // lblEmail
             //
             lblEmail.AutoSize = true;
-            lblEmail.Location = new Point(861, 204);
+            lblEmail.Location = new Point(796, 209);
             lblEmail.Name = "lblEmail";
             lblEmail.Size = new Size(36, 15);
             lblEmail.TabIndex = 2;
@@ -89,7 +89,7 @@ namespace GUI_327LG.GUIRF1
             // lblDNI
             //
             lblDNI.AutoSize = true;
-            lblDNI.Location = new Point(861, 66);
+            lblDNI.Location = new Point(796, 65);
             lblDNI.Name = "lblDNI";
             lblDNI.Size = new Size(27, 15);
             lblDNI.TabIndex = 3;
@@ -97,30 +97,30 @@ namespace GUI_327LG.GUIRF1
             //
             // txtDNI
             //
-            txtDNI.Location = new Point(861, 84);
+            txtDNI.Location = new Point(796, 84);
             txtDNI.Name = "txtDNI";
-            txtDNI.Size = new Size(100, 23);
+            txtDNI.Size = new Size(174, 23);
             txtDNI.TabIndex = 4;
             //
             // txtNombre
             //
-            txtNombre.Location = new Point(861, 127);
+            txtNombre.Location = new Point(796, 132);
             txtNombre.Name = "txtNombre";
-            txtNombre.Size = new Size(100, 23);
+            txtNombre.Size = new Size(174, 23);
             txtNombre.TabIndex = 5;
             //
             // txtApellido
             //
-            txtApellido.Location = new Point(861, 174);
+            txtApellido.Location = new Point(796, 180);
             txtApellido.Name = "txtApellido";
-            txtApellido.Size = new Size(100, 23);
+            txtApellido.Size = new Size(174, 23);
             txtApellido.TabIndex = 6;
             //
             // txtEmail
             //
-            txtEmail.Location = new Point(861, 222);
+            txtEmail.Location = new Point(796, 228);
             txtEmail.Name = "txtEmail";
-            txtEmail.Size = new Size(100, 23);
+            txtEmail.Size = new Size(174, 23);
             txtEmail.TabIndex = 7;
             //
             // btnRegistrar
@@ -160,7 +160,7 @@ namespace GUI_327LG.GUIRF1
             dgvClientes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvClientes.Location = new Point(12, 84);
             dgvClientes.Name = "dgvClientes";
-            dgvClientes.Size = new Size(843, 200);
+            dgvClientes.Size = new Size(768, 201);
             dgvClientes.TabIndex = 11;
             dgvClientes.SelectionChanged += dgvClientes_SelectionChanged;
             //
@@ -286,7 +286,7 @@ namespace GUI_327LG.GUIRF1
             // lblDireccion
             //
             lblDireccion.AutoSize = true;
-            lblDireccion.Location = new Point(861, 251);
+            lblDireccion.Location = new Point(796, 257);
             lblDireccion.Name = "lblDireccion";
             lblDireccion.Size = new Size(57, 15);
             lblDireccion.TabIndex = 18;
@@ -295,7 +295,7 @@ namespace GUI_327LG.GUIRF1
             // lblTelefono
             //
             lblTelefono.AutoSize = true;
-            lblTelefono.Location = new Point(861, 303);
+            lblTelefono.Location = new Point(796, 305);
             lblTelefono.Name = "lblTelefono";
             lblTelefono.Size = new Size(53, 15);
             lblTelefono.TabIndex = 19;
@@ -303,16 +303,16 @@ namespace GUI_327LG.GUIRF1
             //
             // txtDireccion
             //
-            txtDireccion.Location = new Point(861, 269);
+            txtDireccion.Location = new Point(796, 276);
             txtDireccion.Name = "txtDireccion";
-            txtDireccion.Size = new Size(100, 23);
+            txtDireccion.Size = new Size(174, 23);
             txtDireccion.TabIndex = 20;
             //
             // txtTelefono
             //
-            txtTelefono.Location = new Point(861, 321);
+            txtTelefono.Location = new Point(796, 324);
             txtTelefono.Name = "txtTelefono";
-            txtTelefono.Size = new Size(100, 23);
+            txtTelefono.Size = new Size(174, 23);
             txtTelefono.TabIndex = 21;
             //
             // FormRegistrarCliente_327LG

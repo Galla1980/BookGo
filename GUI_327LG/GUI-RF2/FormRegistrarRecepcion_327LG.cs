@@ -20,6 +20,7 @@ namespace GUI_327LG.GUI_RF2
             this.bllRecepcion_327LG = bllRecepcion_327LG;
             this.LM_327LG = LM_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnRegistrar);
             dgvOrdenesCompra.ConfigurarSeleccion();
             dgvLibros.ConfigurarSeleccion();
             LM_327LG.AgregarObservador_327LG(this);
@@ -28,29 +29,18 @@ namespace GUI_327LG.GUI_RF2
 
         private void FormRegistrarRecepcion_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
-            foreach (RadioButton rdo in this.Controls.OfType<RadioButton>())
-            {
-                rdo.ForeColor = Color.White;
-                rdo.BackColor = Color.Transparent;
-            }
             CargarGrillaOrdenesDeCompra();
             ModoDeseleccionado();
         }
 
         private void ModoDeseleccionado()
         {
-            SetEnabled(btnSeleccionar, true);
-            SetEnabled(btnCancelar, false);
-            SetEnabled(btnActualizar, false);
-            SetEnabled(btnRegistrar, false);
-            SetEnabled(txtCantRecibida, false);
-            SetEnabled(dgvOrdenesCompra, true);
+            btnSeleccionar.Enabled = true;
+            btnCancelar.Enabled = false;
+            btnActualizar.Enabled = false;
+            btnRegistrar.Enabled = false;
+            txtCantRecibida.Enabled = false;
+            dgvOrdenesCompra.Enabled = true;
             rdoPendientes.Enabled = true;
             rdoTodas.Enabled = true;
             dgvLibros.Rows.Clear();
@@ -85,12 +75,12 @@ namespace GUI_327LG.GUI_RF2
                 LM_327LG.CargarFormulario_327LG("FormRegistrarRecepcion_327LG");
                 if (dgvOrdenesCompra.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.seleccionar_orden"));
 
-                SetEnabled(btnCancelar, true);
-                SetEnabled(btnActualizar, true);
-                SetEnabled(btnRegistrar, true);
-                SetEnabled(btnSeleccionar, false);
-                SetEnabled(txtCantRecibida, true);
-                SetEnabled(dgvOrdenesCompra, false);
+                btnCancelar.Enabled = true;
+                btnActualizar.Enabled = true;
+                btnRegistrar.Enabled = true;
+                btnSeleccionar.Enabled = false;
+                txtCantRecibida.Enabled = true;
+                dgvOrdenesCompra.Enabled = false;
                 rdoTodas.Enabled = false;
                 rdoPendientes.Enabled = false;
                 dgvLibros.Rows.Clear();
@@ -201,20 +191,6 @@ namespace GUI_327LG.GUI_RF2
         private void FormRegistrarRecepcion_327LG_FormClosed(object sender, FormClosedEventArgs e)
         {
             LM_327LG.EliminarObservador_327LG(this);
-        }
-        private void SetEnabled(Control control, bool enabled)
-        {
-            control.Enabled = enabled;
-            if (enabled)
-            {
-                control.BackColor = Color.White;
-                control.ForeColor = Color.Black;
-            }
-            else
-            {
-                control.BackColor = Color.FromArgb(200, 200, 200);
-                control.ForeColor = Color.DarkGray;
-            }
         }
 
         private void dgvLibros_SelectionChanged(object sender, EventArgs e)

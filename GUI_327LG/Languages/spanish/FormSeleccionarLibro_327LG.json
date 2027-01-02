@@ -1,8 +1,8 @@
 {
     "label":
     {
-      "lblLibros": "Libros disponibles:",
-      "lblLibroSel": "Libros seleccionado:",
+      "lblLibros": "Libros disponibles",
+      "lblLibroSel": "Libro seleccionado",
       "lblDisponibles": "Disponibles",
       "lblDanados": "Dañados",
       "lblDesaparecidos": "Desaparecidos",
@@ -17,10 +17,10 @@
     {
       "columna":
       {
-        "titulo": "Titulo",
+        "titulo": "Título",
         "autor": "Autor",
         "editorial": "Editorial",
-        "edicion": "Edicion"
+        "edicion": "Edición"
       }
     },
 

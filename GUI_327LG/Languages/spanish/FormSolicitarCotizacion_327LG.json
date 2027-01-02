@@ -8,7 +8,7 @@
       "lblTitulo": "Titulo",
       "lblAutor": "Autor",
       "lblEditorial": "Editorial",
-      "lblEdicion": "Edicion",
+      "lblEdicion": "Edición",
       "lblDistribuidores": "Lista de distribuidores",
       "lblDistribuidorSeleccionado": "Distribuidores seleccionados",
       "lblCUIT": "CUIT",
@@ -24,11 +24,11 @@
     {
 
 
-      "btnAgregarLibro": "Agregar libro a solicitud \n ------->",
-      "btnQuitarLibro": "Quitar libro de la solicitud \n <-------",
+      "btnAgregarLibro": "Agregar libro",
+      "btnQuitarLibro": "Quitar libro",
       "btnFiltrar": "Filtrar",
-      "btnAgregarDistribuidor": "Agregar distribuidor a solicitud \n ------->",
-      "btnQuitarDistribuidor": "Quitar distribuidor de la solicitud \n <-------",
+      "btnAgregarDistribuidor": "Agregar distribuidor",
+      "btnQuitarDistribuidor": "Quitar distribuidor",
       "btnGenerarSolicitud": "Generar solicitud",
       "btnCancelar": "Cancelar"
 
@@ -41,7 +41,7 @@
         "titulo": "Titulo",
         "autor": "Autor",
         "editorial": "Editorial",
-        "edicion": "Edicion",
+        "edicion": "Edición",
         "disponibles": "Disponibles",
         "prestados": "Prestados",
         "cuit": "CUIT",

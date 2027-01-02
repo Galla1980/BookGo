@@ -57,9 +57,9 @@ namespace GUI_327LG.GUI_RF2
             // dgvSolicitudes
             //
             dgvSolicitudes.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvSolicitudes.Location = new Point(12, 117);
+            dgvSolicitudes.Location = new Point(12, 97);
             dgvSolicitudes.Name = "dgvSolicitudes";
-            dgvSolicitudes.Size = new Size(496, 150);
+            dgvSolicitudes.Size = new Size(424, 180);
             dgvSolicitudes.TabIndex = 0;
             //
             // dgvLibros
@@ -68,10 +68,10 @@ namespace GUI_327LG.GUI_RF2
             dgvLibros.AllowUserToDeleteRows = false;
             dgvLibros.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvLibros.Columns.AddRange(new DataGridViewColumn[] { ISBN, Titulo, Autor, Edicion, Editorial, Cantidad, PrecioUnit, Subtotal });
-            dgvLibros.Location = new Point(527, 117);
+            dgvLibros.Location = new Point(453, 97);
             dgvLibros.Name = "dgvLibros";
             dgvLibros.ReadOnly = true;
-            dgvLibros.Size = new Size(790, 150);
+            dgvLibros.Size = new Size(777, 180);
             dgvLibros.TabIndex = 1;
             dgvLibros.SelectionChanged += dgvLibros_SelectionChanged;
             //
@@ -127,7 +127,7 @@ namespace GUI_327LG.GUI_RF2
             //
             lblSolicitudes.AutoSize = true;
             lblSolicitudes.Font = new Font("Segoe UI", 16F);
-            lblSolicitudes.Location = new Point(12, 75);
+            lblSolicitudes.Location = new Point(12, 69);
             lblSolicitudes.Name = "lblSolicitudes";
             lblSolicitudes.Size = new Size(197, 30);
             lblSolicitudes.TabIndex = 2;
@@ -137,7 +137,7 @@ namespace GUI_327LG.GUI_RF2
             //
             lblLibros.AutoSize = true;
             lblLibros.Font = new Font("Segoe UI", 16F);
-            lblLibros.Location = new Point(527, 75);
+            lblLibros.Location = new Point(453, 69);
             lblLibros.Name = "lblLibros";
             lblLibros.Size = new Size(214, 30);
             lblLibros.TabIndex = 3;
@@ -208,9 +208,9 @@ namespace GUI_327LG.GUI_RF2
             // btnGenerarOrden
             //
             btnGenerarOrden.Font = new Font("Segoe UI", 11F);
-            btnGenerarOrden.Location = new Point(603, 394);
+            btnGenerarOrden.Location = new Point(1037, 379);
             btnGenerarOrden.Name = "btnGenerarOrden";
-            btnGenerarOrden.Size = new Size(126, 45);
+            btnGenerarOrden.Size = new Size(193, 43);
             btnGenerarOrden.TabIndex = 11;
             btnGenerarOrden.Text = "Generar orden";
             btnGenerarOrden.UseVisualStyleBackColor = true;
@@ -240,7 +240,7 @@ namespace GUI_327LG.GUI_RF2
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1329, 460);
+            ClientSize = new Size(1242, 438);
             Controls.Add(btnCancelar);
             Controls.Add(btnSeleccionar);
             Controls.Add(btnGenerarOrden);

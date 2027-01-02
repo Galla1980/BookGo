@@ -29,10 +29,10 @@
     }
   },
   "menu_prestamos": {
-    "texto": "Prestamos",
+    "texto": "Préstamos",
     "items":
     {
-      "registrar_prestamo": "Registrar prestamo",
+      "registrar_prestamo": "Registrar préstamo",
       "registrar_devolucion": "Registrar devolución"
     }
   },
@@ -42,7 +42,7 @@
     {
       "registrar_distribuidor": "Registrar distribuidor",
       "solicitar_cotizacion": "Solicitar cotización",
-      "generar_orden_compra": "Generar orden compra",
+      "generar_orden_compra": "Generar orden de compra",
       "registrar_recepcion": "Registrar recepción"
     }
   },

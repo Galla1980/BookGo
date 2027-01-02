@@ -38,9 +38,9 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             // btnRecalcular
             //
             btnRecalcular.Font = new Font("Segoe UI", 16F);
-            btnRecalcular.Location = new Point(151, 152);
+            btnRecalcular.Location = new Point(237, 191);
             btnRecalcular.Name = "btnRecalcular";
-            btnRecalcular.Size = new Size(255, 66);
+            btnRecalcular.Size = new Size(185, 42);
             btnRecalcular.TabIndex = 0;
             btnRecalcular.Text = "Recalcular digito";
             btnRecalcular.UseVisualStyleBackColor = true;
@@ -60,9 +60,9 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             // btnSalir
             //
             btnSalir.Font = new Font("Segoe UI", 16F);
-            btnSalir.Location = new Point(151, 339);
+            btnSalir.Location = new Point(436, 191);
             btnSalir.Name = "btnSalir";
-            btnSalir.Size = new Size(255, 66);
+            btnSalir.Size = new Size(126, 42);
             btnSalir.TabIndex = 2;
             btnSalir.Text = "Salir";
             btnSalir.UseVisualStyleBackColor = true;
@@ -80,10 +80,11 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             //
             // lblInconsistencias
             //
-            lblInconsistencias.AutoSize = true;
-            lblInconsistencias.Location = new Point(151, 89);
+            lblInconsistencias.AutoSize = false;
+            lblInconsistencias.AutoEllipsis = true;
+            lblInconsistencias.Location = new Point(22, 76);
             lblInconsistencias.Name = "lblInconsistencias";
-            lblInconsistencias.Size = new Size(160, 15);
+            lblInconsistencias.Size = new Size(538, 94);
             lblInconsistencias.TabIndex = 4;
             lblInconsistencias.Text = "Inconsistencias en las tablas: ";
             //
@@ -91,7 +92,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(582, 420);
+            ClientSize = new Size(582, 254);
             Controls.Add(lblInconsistencias);
             Controls.Add(lblTitulo);
             Controls.Add(btnSalir);

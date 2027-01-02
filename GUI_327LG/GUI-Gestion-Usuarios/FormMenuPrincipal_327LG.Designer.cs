@@ -14,7 +14,6 @@ partial class FormMenuPrincipal_327LG
     private TextBox txtBuscar;
     private Label lblBuscar;
     private ComboBox cmbFiltro;
-    private Button btnAccion;
     private DataGridView dgvInicio;
     private Label lblDetalle;
     private Label lblEstado;
@@ -112,32 +111,22 @@ partial class FormMenuPrincipal_327LG
         lblBuscar.TextAlign = ContentAlignment.MiddleLeft;
         txtBuscar = new TextBox();
         txtBuscar.Name = "txtBuscar";
-        txtBuscar.Bounds = new Rectangle(30, 191, 536, 32);
+        txtBuscar.Bounds = new Rectangle(30, 191, 771, 32);
         txtBuscar.Font = new Font("Segoe UI", 12F);
         txtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         txtBuscar.TabIndex = 0;
         Label atajo = new Label();
         atajo.Text = "Ctrl + F";
         atajo.TextAlign = ContentAlignment.MiddleCenter;
-        atajo.Bounds = new Rectangle(566, 191, 72, 29);
+        atajo.Bounds = new Rectangle(801, 191, 72, 29);
         atajo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         cmbFiltro = new ComboBox();
         cmbFiltro.Name = "cmbFiltro";
         cmbFiltro.DropDownStyle = ComboBoxStyle.DropDownList;
-        cmbFiltro.Bounds = new Rectangle(638, 191, 197, 32);
+        cmbFiltro.Bounds = new Rectangle(873, 191, 197, 32);
         cmbFiltro.Font = new Font("Segoe UI", 12F);
         cmbFiltro.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         cmbFiltro.TabIndex = 2;
-        btnAccion = new Button();
-        btnAccion.Name = "btnAccion";
-        btnAccion.Bounds = new Rectangle(872, 186, 198, 39);
-        btnAccion.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnAccion.Font = new Font("Segoe UI Semibold", 11F);
-        btnAccion.FlatStyle = FlatStyle.Flat;
-        btnAccion.FlatAppearance.BorderSize = 0;
-        btnAccion.BackColor = BackColor;
-        btnAccion.ForeColor = Color.White;
-        btnAccion.TabIndex = 4;
 
         dgvInicio = new DataGridView();
         dgvInicio.Name = "dgvInicio";
@@ -169,7 +158,7 @@ partial class FormMenuPrincipal_327LG
         lblEstado.Font = new Font("Segoe UI", 10F);
 
         biblioteca.Controls.AddRange(new Control[] { cabecera, pestanas, lblTitulo, lblBuscar, txtBuscar, atajo, cmbFiltro,
-            btnAccion, dgvInicio, lblDetalle, lblEstado });
+            dgvInicio, lblDetalle, lblEstado });
         Controls.AddRange(new Control[] { biblioteca, pic, lblBienvenido });
         biblioteca.ResumeLayout(false);
         biblioteca.PerformLayout();

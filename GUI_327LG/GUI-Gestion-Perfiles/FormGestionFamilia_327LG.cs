@@ -33,6 +33,7 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
             this.bllPermiso_327LG = bllPermiso_327LG;
             this.bllFamilia_327LG = bllFamilia_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnAgregarFam);
 
 
             LM_327LG.AgregarObservador_327LG(this);
@@ -41,12 +42,6 @@ namespace GUI_327LG.GUI_Gestion_Perfiles
         private void FormGestionFamilia_327LG_Load(object sender, EventArgs e)
         {
             LM_327LG.CargarFormulario_327LG("FormGestionFamilia_327LG");
-            this.BackColor = ColorTranslator.FromHtml("#055b6b");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-                label.BackColor = Color.Transparent;
-            }
             CargarGrillas_327LG();
         }
 

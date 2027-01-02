@@ -1,6 +1,5 @@
 using BE_327LG;
 using BLL_327LG;
-using GUI_327LG.GUIRF1;
 using Services_327LG.Observer_327LG;
 using System.Globalization;
 
@@ -47,7 +46,6 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
         txtBuscar.TextChanged += (_, _) => MostrarFilas();
         cmbFiltro.SelectedIndexChanged += (_, _) => MostrarFilas();
         dgvInicio.CurrentCellChanged += (_, _) => MostrarDetalle();
-        btnAccion.Click += AbrirOperacion;
         Load += (_, _) =>
         {
             EstiloDemo.PrepararGrilla(dgvInicio);
@@ -112,13 +110,11 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
         if (reiniciar) txtBuscar.Clear();
         cmbFiltro.Items.Clear();
         dgvInicio.Columns.Clear();
-        btnAccion.Visible = !rbLectores.Checked;
         if (rbCatalogo.Checked)
         {
             lblTitulo.Text = T("Catálogo de libros", "Book catalog");
             lblBuscar.Text = T("Buscar por título, autor o ISBN", "Search by title, author or ISBN");
             cmbFiltro.Items.AddRange([T("Todos los títulos", "All titles"), T("Con disponibilidad", "Available")]);
-            btnAccion.Text = T("Nuevo préstamo", "New loan");
             Columna(T("Título", "Title"), 32);
             Columna(T("Autor", "Author"), 14);
             Columna(T("Editorial", "Publisher"), 20);
@@ -130,7 +126,6 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
             lblTitulo.Text = T("Préstamos y devoluciones", "Loans and returns");
             lblBuscar.Text = T("Buscar por título o lector", "Search by title or reader");
             cmbFiltro.Items.AddRange([T("Solo activos", "Active only"), T("Todo el historial", "All loans")]);
-            btnAccion.Text = T("Registrar devolución", "Register return");
             Columna(T("Título", "Title"), 37);
             Columna(T("Lector", "Reader"), 25);
             Columna(T("Vencimiento", "Due date"), 19);
@@ -209,6 +204,9 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
                 dgvInicio.Rows[fila].Tag = lector;
             }
         }
+        // Una búsqueda exacta puede sugerir una fila. Al entrar al inicio no hay una elección implícita.
+        if (dgvInicio.Rows.Count != 1 || string.IsNullOrWhiteSpace(txtBuscar.Text))
+            dgvInicio.CurrentCell = null;
         cargando = false;
         MostrarDetalle();
     }
@@ -222,11 +220,9 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
     private void MostrarDetalle()
     {
         if (cargando) return;
-        btnAccion.Enabled = false;
         switch (dgvInicio.CurrentRow?.Tag)
         {
             case BELibro_327LG libro:
-                btnAccion.Enabled = ejemplares.Any(e => e.ISBN_327LG == libro.ISBN_327LG && e.Estado_327LG == Estado_327LG.Disponible);
                 var activos = prestamos.Where(p => p.Activo_327LG && p.Ejemplar_327LG.ISBN_327LG == libro.ISBN_327LG)
                     .Select(p => $"{Nombre(p.Cliente_327LG)}  ·  {Vencimiento(p)}").ToList();
                 string detalle = activos.Count > 0 ? T("En préstamo a ", "On loan to ") + string.Join("  /  ", activos)
@@ -234,7 +230,6 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
                 lblDetalle.Text = $"{libro.titulo_327LG}     ·     {detalle}";
                 break;
             case BEPrestamo_327LG p:
-                btnAccion.Enabled = p.Activo_327LG && p.FechaDevolucion_327LG == null;
                 lblDetalle.Text = $"{Nombre(p.Cliente_327LG)}     ·     {p.Ejemplar_327LG.libro_327LG.titulo_327LG}     ·     " +
                     (p.Activo_327LG ? Vencimiento(p) : T("Devuelto", "Returned"));
                 break;
@@ -243,35 +238,23 @@ public partial class FormMenuPrincipal_327LG : Form, IObserverIdioma_327LG
                     ? Vencimiento(actual) : T("Sin préstamos pendientes", "No outstanding loans"));
                 break;
             default:
-                lblDetalle.Text = T("Sin resultados para esta búsqueda.", "No results found.");
+                lblDetalle.Text = dgvInicio.Rows.Count == 0
+                    ? T("Sin resultados para esta búsqueda.", "No results found.")
+                    : T("Seleccioná una fila para ver el detalle.", "Select a row for details.");
                 break;
         }
     }
 
-    private void AbrirOperacion(object? sender, EventArgs e)
+    internal BEEjemplar_327LG? BuscarCopiaSeleccionada()
     {
-        if (MdiParent is not FormMDI_327LG { BibliotecaHabilitada: true } principal) return;
-        try
-        {
-            dgvInicio.Focus();
-            if (dgvInicio.CurrentRow?.Tag is BELibro_327LG libro)
-            {
-                // Consultar otra vez antes de elegir una copia, por si cambió el inventario.
-                var copia = inventario.ObtenerEjemplares(libro.ISBN_327LG)
-                    .FirstOrDefault(e => e.Estado_327LG == Estado_327LG.Disponible);
-                if (copia == null) Actualizar_327LG();
-                else principal.AbrirFormulario_327LG<FormRegistrarPrestamo_327LG>(f => f.SeleccionarEjemplar(copia));
-            }
-            else if (dgvInicio.CurrentRow?.Tag is BEPrestamo_327LG { Activo_327LG: true } prestamo)
-            {
-                principal.AbrirFormulario_327LG<FormRegDevolucion_327LG>(f => f.SeleccionarPrestamo(prestamo.nroPrestamo_327LG));
-            }
-        }
-        catch (Exception ex)
-        {
-            Errores.Mostrar(ex, idiomas);
-        }
+        if (dgvInicio.CurrentRow?.Tag is not BELibro_327LG libro) return null;
+        return inventario.ObtenerEjemplares(libro.ISBN_327LG)
+            .FirstOrDefault(e => e.Estado_327LG == Estado_327LG.Disponible);
     }
+
+    internal int? PrestamoSeleccionado =>
+        dgvInicio.CurrentRow?.Tag is BEPrestamo_327LG { Activo_327LG: true, FechaDevolucion_327LG: null } p
+            ? p.nroPrestamo_327LG : null;
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {

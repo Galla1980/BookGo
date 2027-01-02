@@ -33,6 +33,7 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
             this.LM_327LG = LM_327LG;
             this.bLLEvento_327LG = bLLEvento_327LG;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTitulo, btnAplicar);
             LM_327LG.AgregarObservador_327LG(this);
 
 
@@ -40,12 +41,6 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
 
         private void FormBitacoraEventos_327LG_Load(object sender, EventArgs e)
         {
-            this.BackColor = ColorTranslator.FromHtml("#0c7689");
-            foreach (Label label in this.Controls.OfType<Label>())
-            {
-                label.ForeColor = Color.White;
-            }
-            chkFiltrarFecha.ForeColor = Color.White;
             dgvEventos.ReadOnly = true;
             dgvEventos.MultiSelect = false;
             dgvEventos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -179,13 +174,13 @@ namespace GUI_327LG.GUI_Gestion_Usuarios
         private void CargarGrilla_327LG(List<Evento_327LG> eventos)
         {
             dgvEventos.DataSource = eventos.Select(e => new FilaEvento(e)).ToList();
-            dgvEventos.Columna("IdEvento_327LG").FillWeight = 90;
+            dgvEventos.Columna("IdEvento_327LG").FillWeight = 190;
             dgvEventos.Columna("Login_327LG").FillWeight = 80;
-            dgvEventos.Columna("Fecha_327LG").FillWeight = 80;
-            dgvEventos.Columna("Hora_327LG").FillWeight = 70;
-            dgvEventos.Columna("Modulo_327LG").FillWeight = 160;
-            dgvEventos.Columna("evento_327LG").FillWeight = 160;
-            dgvEventos.Columna("Criticidad_327LG").FillWeight = 60;
+            dgvEventos.Columna("Fecha_327LG").FillWeight = 96;
+            dgvEventos.Columna("Hora_327LG").FillWeight = 83;
+            dgvEventos.Columna("Modulo_327LG").FillWeight = 192;
+            dgvEventos.Columna("evento_327LG").FillWeight = 193;
+            dgvEventos.Columna("Criticidad_327LG").FillWeight = 102;
 
             Actualizar_327LG();
         }

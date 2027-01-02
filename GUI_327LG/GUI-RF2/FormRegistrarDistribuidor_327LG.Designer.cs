@@ -54,7 +54,7 @@ namespace GUI_327LG.GUI_RF2
             dgvDistribuidores.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvDistribuidores.Location = new Point(12, 79);
             dgvDistribuidores.Name = "dgvDistribuidores";
-            dgvDistribuidores.Size = new Size(736, 306);
+            dgvDistribuidores.Size = new Size(757, 277);
             dgvDistribuidores.TabIndex = 0;
             //
             // lblTitulo
@@ -71,35 +71,35 @@ namespace GUI_327LG.GUI_RF2
             //
             txtCuit.Location = new Point(781, 97);
             txtCuit.Name = "txtCuit";
-            txtCuit.Size = new Size(100, 23);
+            txtCuit.Size = new Size(171, 23);
             txtCuit.TabIndex = 2;
             //
             // txtEmpresa
             //
             txtEmpresa.Location = new Point(781, 149);
             txtEmpresa.Name = "txtEmpresa";
-            txtEmpresa.Size = new Size(100, 23);
+            txtEmpresa.Size = new Size(171, 23);
             txtEmpresa.TabIndex = 3;
             //
             // txtTelefono
             //
             txtTelefono.Location = new Point(781, 201);
             txtTelefono.Name = "txtTelefono";
-            txtTelefono.Size = new Size(100, 23);
+            txtTelefono.Size = new Size(171, 23);
             txtTelefono.TabIndex = 4;
             //
             // txtDireccion
             //
             txtDireccion.Location = new Point(781, 258);
             txtDireccion.Name = "txtDireccion";
-            txtDireccion.Size = new Size(100, 23);
+            txtDireccion.Size = new Size(171, 23);
             txtDireccion.TabIndex = 5;
             //
             // txtCorreo
             //
             txtCorreo.Location = new Point(781, 315);
             txtCorreo.Name = "txtCorreo";
-            txtCorreo.Size = new Size(100, 23);
+            txtCorreo.Size = new Size(171, 23);
             txtCorreo.TabIndex = 6;
             //
             // btnRegistrar
@@ -107,7 +107,7 @@ namespace GUI_327LG.GUI_RF2
             btnRegistrar.Font = new Font("Segoe UI", 12F);
             btnRegistrar.Location = new Point(970, 79);
             btnRegistrar.Name = "btnRegistrar";
-            btnRegistrar.Size = new Size(92, 35);
+            btnRegistrar.Size = new Size(112, 39);
             btnRegistrar.TabIndex = 7;
             btnRegistrar.Text = "Registrar";
             btnRegistrar.UseVisualStyleBackColor = true;
@@ -116,9 +116,9 @@ namespace GUI_327LG.GUI_RF2
             // btnModificar
             //
             btnModificar.Font = new Font("Segoe UI", 12F);
-            btnModificar.Location = new Point(970, 135);
+            btnModificar.Location = new Point(970, 134);
             btnModificar.Name = "btnModificar";
-            btnModificar.Size = new Size(92, 35);
+            btnModificar.Size = new Size(112, 39);
             btnModificar.TabIndex = 8;
             btnModificar.Text = "Modificar";
             btnModificar.UseVisualStyleBackColor = true;
@@ -127,9 +127,9 @@ namespace GUI_327LG.GUI_RF2
             // btnEliminar
             //
             btnEliminar.Font = new Font("Segoe UI", 12F);
-            btnEliminar.Location = new Point(970, 191);
+            btnEliminar.Location = new Point(970, 189);
             btnEliminar.Name = "btnEliminar";
-            btnEliminar.Size = new Size(92, 35);
+            btnEliminar.Size = new Size(112, 39);
             btnEliminar.TabIndex = 9;
             btnEliminar.Text = "Eliminar";
             btnEliminar.UseVisualStyleBackColor = true;
@@ -183,9 +183,9 @@ namespace GUI_327LG.GUI_RF2
             // btnAplicar
             //
             btnAplicar.Font = new Font("Segoe UI", 12F);
-            btnAplicar.Location = new Point(970, 249);
+            btnAplicar.Location = new Point(970, 244);
             btnAplicar.Name = "btnAplicar";
-            btnAplicar.Size = new Size(92, 35);
+            btnAplicar.Size = new Size(112, 39);
             btnAplicar.TabIndex = 15;
             btnAplicar.Text = "Aplicar";
             btnAplicar.UseVisualStyleBackColor = true;
@@ -194,9 +194,9 @@ namespace GUI_327LG.GUI_RF2
             // btnCancelar
             //
             btnCancelar.Font = new Font("Segoe UI", 12F);
-            btnCancelar.Location = new Point(970, 305);
+            btnCancelar.Location = new Point(970, 299);
             btnCancelar.Name = "btnCancelar";
-            btnCancelar.Size = new Size(92, 33);
+            btnCancelar.Size = new Size(112, 39);
             btnCancelar.TabIndex = 16;
             btnCancelar.Text = "Cancelar";
             btnCancelar.UseVisualStyleBackColor = true;
@@ -215,7 +215,7 @@ namespace GUI_327LG.GUI_RF2
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1093, 447);
+            ClientSize = new Size(1096, 409);
             Controls.Add(lblModo);
             Controls.Add(btnCancelar);
             Controls.Add(btnAplicar);

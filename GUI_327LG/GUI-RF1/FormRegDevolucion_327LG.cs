@@ -26,6 +26,7 @@ namespace GUI_327LG.GUIRF1
             this.bllPrestamo_327LG = bllPrestamo_327LG;
             this.ventanas = ventanas;
             InitializeComponent();
+            EstiloDemo.Configurar(this, lblTituloForm, btnRegistrarDevolucion);
             LM_327LG.AgregarObservador_327LG(this);
 
 
@@ -155,10 +156,9 @@ namespace GUI_327LG.GUIRF1
 
         private void FormRegDevolucion_327LG_Load(object sender, EventArgs e)
         {
-            EstiloDemo.Aplicar(this, dgvPrestamos, btnRegistrarDevolucion);
+
             btnRegistrarDevolucion.Width = 190 * DeviceDpi / 96;
             btnRegistrarDevolucion.Left = (ClientSize.Width - btnRegistrarDevolucion.Width) / 2;
-            lblTituloForm.Left = (ClientSize.Width - lblTituloForm.Width) / 2;
             CargarGrillaPrestamos_327LG(null);
         }
         public void Actualizar_327LG()
@@ -166,7 +166,6 @@ namespace GUI_327LG.GUIRF1
             LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
 
             lblTituloForm.Text = LM_327LG.ObtenerString("label.lblTituloForm");
-            Text = "Book&Go  ·  " + lblTituloForm.Text;
             lblPrestamos.Text = LM_327LG.Idioma_327LG == "english" ? "Active loans" : "Préstamos activos";
             lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNICliente");
             lblEstadoLibro.Text = LM_327LG.ObtenerString("label.lblEstadoLibro");
