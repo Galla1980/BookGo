@@ -9,6 +9,7 @@ namespace GUI_327LG.GUIRF1
     {
 
 
+        private bool desdeInicio;
         private string? dniCliente_327LG;
         private Estado_327LG Estado = Estado_327LG.Disponible;
 
@@ -31,6 +32,10 @@ namespace GUI_327LG.GUIRF1
             dgvPrestamos.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvPrestamos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvPrestamos.MultiSelect = false;
+            dgvPrestamos.ReadOnly = true;
+            dgvPrestamos.AllowUserToAddRows = false;
+            cmbEstadoLibro.DropDownStyle = ComboBoxStyle.DropDownList;
+            txtDNICliente.TextChanged += (_, _) => dgvPrestamos.ClearSelection();
             Actualizar_327LG();
         }
 
@@ -41,10 +46,10 @@ namespace GUI_327LG.GUIRF1
             {
                 LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
 
-                var resultados = bllPrestamo_327LG.ObtenerPrestamos_327LG(txtDNICliente.Text);
-                if (resultados.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
-                dniCliente_327LG = txtDNICliente.Text;
-                MostrarPrestamos(resultados);
+                dniCliente_327LG = string.IsNullOrWhiteSpace(txtDNICliente.Text) ? null : txtDNICliente.Text.Trim();
+                CargarGrillaPrestamos_327LG(dniCliente_327LG);
+                if (dgvPrestamos.Rows.Count == 0)
+                    throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamos_no_encontrados"));
             }
             catch (Exception ex)
             {
@@ -86,7 +91,8 @@ namespace GUI_327LG.GUIRF1
                 bllPrestamo_327LG.RegistrarDevolucion_327LG(prestamo, Estado, confirmadas);
                 if (confirmadas.Count > 0) Informar("sancion_cargada");
                 Informar("devolucion_cargada");
-                CargarGrillaPrestamos_327LG(null);
+                if (desdeInicio) Close();
+                else CargarGrillaPrestamos_327LG(dniCliente_327LG);
             }
             catch (Exception ex)
             {
@@ -107,36 +113,44 @@ namespace GUI_327LG.GUIRF1
 
         private void MostrarPrestamos(List<BEPrestamo_327LG> prestamos)
         {
-            var linq = from x in prestamos select new { nroPrestamo = x.nroPrestamo_327LG, FechaDevolucion = x.FechaDevolucion_327LG, FechaADevolver = x.FechaADevolver_327LG, TituloLibro = x.Ejemplar_327LG.libro_327LG.titulo_327LG, Estado = x.Activo_327LG };
-            dgvPrestamos.DataSource = linq.ToList();
-            dgvPrestamos.Columns[4].Visible = false;
-            foreach (DataGridViewRow row in dgvPrestamos.Rows)
-            {
-                if (Convert.ToBoolean(row.Cells[4].Value) == false)
+            dgvPrestamos.DataSource = prestamos.Where(p => p.Activo_327LG)
+                .OrderBy(p => p.FechaADevolver_327LG)
+                .Select(p => new
                 {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(218, 244, 236);
-                }
-                else if (Convert.ToDateTime(row.Cells[2].Value) < DateTime.Today)
-                {
-                    row.DefaultCellStyle.BackColor = Color.MistyRose;
-                }
-            }
-            dgvPrestamos.ClearSelection();
-            dgvPrestamos.Columns[0].HeaderText = LM_327LG.ObtenerString("datagridview.columna.nro_prestamo");
-            dgvPrestamos.Columns[1].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_devolucion");
-            dgvPrestamos.Columns[2].HeaderText = LM_327LG.ObtenerString("datagridview.columna.fecha_a_devolver");
-            dgvPrestamos.Columns[3].HeaderText = LM_327LG.ObtenerString("datagridview.columna.titulo_libro");
+                    Numero = p.nroPrestamo_327LG,
+                    Lector = p.Cliente_327LG.Nombre_327LG + " " + p.Cliente_327LG.Apellido_327LG,
+                    Vencimiento = p.FechaADevolver_327LG,
+                    Titulo = p.Ejemplar_327LG.libro_327LG.titulo_327LG
+                }).ToList();
             bool en = LM_327LG.Idioma_327LG == "english";
             dgvPrestamos.Columns[0].HeaderText = en ? "Loan" : "N.º";
-            dgvPrestamos.Columns[1].HeaderText = en ? "Returned" : "Devolución";
+            dgvPrestamos.Columns[1].HeaderText = en ? "Reader" : "Lector";
             dgvPrestamos.Columns[2].HeaderText = en ? "Due date" : "Vencimiento";
-            dgvPrestamos.Columns[1].DefaultCellStyle.NullValue = en ? "Pending" : "Pendiente";
-            dgvPrestamos.Columns[1].DefaultCellStyle.Format = "dd/MM/yyyy";
+            dgvPrestamos.Columns[3].HeaderText = en ? "Title" : "Título";
             dgvPrestamos.Columns[2].DefaultCellStyle.Format = "dd/MM/yyyy";
-            dgvPrestamos.Columns[0].FillWeight = 10;
-            dgvPrestamos.Columns[1].FillWeight = 21;
+            dgvPrestamos.Columns[0].FillWeight = 11;
+            dgvPrestamos.Columns[1].FillWeight = 24;
             dgvPrestamos.Columns[2].FillWeight = 21;
-            dgvPrestamos.Columns[3].FillWeight = 48;
+            dgvPrestamos.Columns[3].FillWeight = 44;
+            foreach (DataGridViewRow fila in dgvPrestamos.Rows)
+                if (fila.Cells[2].Value is DateTime vence && vence < DateTime.Today)
+                    fila.DefaultCellStyle.BackColor = Color.MistyRose;
+            dgvPrestamos.ClearSelection();
+        }
+
+        internal void SeleccionarPrestamo(int numero)
+        {
+            desdeInicio = true;
+            foreach (DataGridViewRow fila in dgvPrestamos.Rows)
+            {
+                if (!Equals(fila.Cells[0].Value, numero)) continue;
+                dgvPrestamos.CurrentCell = fila.Cells[0];
+                fila.Selected = true;
+                return;
+            }
+            Close();
+            LM_327LG.CargarFormulario_327LG("FormRegDevolucion_327LG");
+            throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamo_ya_devuelto"));
         }
 
         private void FormRegDevolucion_327LG_Load(object sender, EventArgs e)
@@ -153,7 +167,7 @@ namespace GUI_327LG.GUIRF1
 
             lblTituloForm.Text = LM_327LG.ObtenerString("label.lblTituloForm");
             Text = "Book&Go  ·  " + lblTituloForm.Text;
-            lblPrestamos.Text = LM_327LG.ObtenerString("label.lblPrestamos");
+            lblPrestamos.Text = LM_327LG.Idioma_327LG == "english" ? "Active loans" : "Préstamos activos";
             lblDNICliente.Text = LM_327LG.ObtenerString("label.lblDNICliente");
             lblEstadoLibro.Text = LM_327LG.ObtenerString("label.lblEstadoLibro");
 

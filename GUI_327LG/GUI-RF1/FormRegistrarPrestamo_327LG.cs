@@ -20,7 +20,6 @@ namespace GUI_327LG.GUIRF1
     {
 
 
-        BECliente_327LG? clienteSeleccionado;
         BEEjemplar_327LG? ejemplarPrestamo;
         private readonly LanguageManager_327LG LM_327LG;
         private readonly BLLCliente_327LG bllCliente_327LG;
@@ -42,6 +41,7 @@ namespace GUI_327LG.GUIRF1
             dgvClientes.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvClientes.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvClientes.MultiSelect = false;
+            dgvClientes.CellFormatting += MostrarCorreo;
             LM_327LG.AgregarObservador_327LG(this);
             HabilitarLibroSeleccionado_327LG(false);
 
@@ -130,7 +130,9 @@ namespace GUI_327LG.GUIRF1
 
         private void CargarGrillaClientes_327LG()
         {
-            dgvClientes.DataSource = bllCliente_327LG.ObtenerClientes_327LG();
+            string? anterior = dgvClientes.SelectedRows.Count == 0 ? null :
+                (dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG)?.DNI_327LG;
+            dgvClientes.DataSource = bllCliente_327LG.ObtenerClientes_327LG().Where(c => c.Activo_327LG).ToList();
             dgvClientes.Columna("Direccion_327LG").Visible = false;
             dgvClientes.Columna("Telefono_327LG").Visible = false;
             dgvClientes.Columna("DNI_327LG").FillWeight = 20;
@@ -138,51 +140,19 @@ namespace GUI_327LG.GUIRF1
             dgvClientes.Columna("Apellido_327LG").FillWeight = 20;
             dgvClientes.Columna("Email_327LG").FillWeight = 47;
             dgvClientes.Columna("Activo_327LG").Visible = false;
-            if (chkVerMail.Checked)
+            dgvClientes.Columna("Email_327LG").Visible = chkVerMail.Checked;
+            dgvClientes.ClearSelection();
+            foreach (DataGridViewRow fila in dgvClientes.Rows)
             {
-                try
+                if (fila.DataBoundItem is BECliente_327LG cliente && cliente.DNI_327LG == anterior)
                 {
-                    var filas = dgvClientes.Rows.Cast<DataGridViewRow>().Where(f => !f.IsNewRow).ToArray();
-                    var correos = filas.Select(f => Encriptador_327LG.DesencriptarReversible_327LG(
-                        f.Cells["Email_327LG"].Value?.ToString() ?? "")).ToArray();
-                    for (int i = 0; i < filas.Length; i++)
-                        filas[i].Cells["Email_327LG"].Value = correos[i];
-                }
-                catch (Exception ex) when (ex is FormatException or InvalidOperationException or
-                    System.Security.Cryptography.CryptographicException or ArgumentException)
-                {
-                    chkVerMail.Checked = false;
-                    MessageBox.Show(this, LM_327LG.Idioma_327LG == "english"
-                        ? "Cannot read email. Check the key and migration settings."
-                        : "No se pudo leer el correo. Revisá la clave y la configuración de migración.",
-                        "Book&Go", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    dgvClientes.CurrentCell = fila.Cells["DNI_327LG"];
+                    fila.Selected = true;
+                    break;
                 }
             }
             Actualizar_327LG();
         }
-        private void btnSeleccionarCliente_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (dgvClientes.SelectedRows.Count == 0) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
-                string dniSeleccionado = dgvClientes.SelectedRows[0].Cells["DNI_327LG"].Identificador();
-                switch (bllPrestamo_327LG.ConsultarSituacion(dniSeleccionado))
-                {
-                    case SituacionLector.PrestamoActivo:
-                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamo_activo"));
-                    case SituacionLector.LimiteDeSanciones:
-                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
-                }
-                clienteSeleccionado = dgvClientes.SelectedRows[0].DataBoundItem as BECliente_327LG
-                    ?? throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
-                MessageBoxPersonalizado.Show(LM_327LG.ObtenerString("messagebox.mensaje.cliente_seleccionado") + " " + clienteSeleccionado.Nombre_327LG + " " + clienteSeleccionado.Apellido_327LG, LM_327LG.ObtenerString("messagebox.titulo.cliente_seleccionado"), LM_327LG.ObtenerString("messagebox.button.aceptar"), MessageBoxIcon.Information);
-            }
-            catch (Exception ex)
-            {
-                Errores.Mostrar(ex, LM_327LG);
-            }
-        }
-
         private void FormRegistrarPrestamo_327LG_FormClosed(object sender, FormClosedEventArgs e)
         {
             LM_327LG.EliminarObservador_327LG(this);
@@ -191,15 +161,26 @@ namespace GUI_327LG.GUIRF1
         {
             try
             {
-                if (clienteSeleccionado == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
+                LM_327LG.CargarFormulario_327LG("FormRegistrarPrestamo_327LG");
+                if (dgvClientes.SelectedRows.Count == 0 ||
+                    dgvClientes.SelectedRows[0].DataBoundItem is not BECliente_327LG clienteSeleccionado)
+                    throw new OperacionRechazada(LM_327LG.ObtenerString("exception.cliente_no_seleccionado"));
                 if (ejemplarPrestamo == null) throw new OperacionRechazada(LM_327LG.ObtenerString("exception.libro_no_seleccionado"));
+                switch (bllPrestamo_327LG.ConsultarSituacion(clienteSeleccionado.DNI_327LG))
+                {
+                    case SituacionLector.PrestamoActivo:
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.prestamo_activo"));
+                    case SituacionLector.LimiteDeSanciones:
+                        throw new OperacionRechazada(LM_327LG.ObtenerString("exception.sanciones_excedidas"));
+                }
                 bool ingles = LM_327LG.Idioma_327LG == "english";
                 var cultura = System.Globalization.CultureInfo.GetCultureInfo(ingles ? "en-US" : "es-AR");
                 string importe = BLLPrestamo_327LG.ImporteSeña.ToString("N0", cultura);
                 var aviso = ingles
                     ? $"Register this loan and simulate a deposit of ARS {importe}? No payment will be made."
                     : $"¿Registrar el préstamo y simular una seña de ${importe}? No se realizará ningún cobro.";
-                if (MessageBox.Show(this, aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
+                string resumen = $"{clienteSeleccionado.Nombre_327LG} {clienteSeleccionado.Apellido_327LG} · {ejemplarPrestamo.libro_327LG.titulo_327LG}";
+                if (MessageBox.Show(this, resumen + Environment.NewLine + aviso, "Book&Go · Demo", MessageBoxButtons.OKCancel) != DialogResult.OK)
                     return;
                 bllPrestamo_327LG.RegistrarPrestamo_327LG(clienteSeleccionado, ejemplarPrestamo);
                 LM_327LG.CargarFormulario_327LG("FormRegistrarPrestamo_327LG");
@@ -232,7 +213,6 @@ namespace GUI_327LG.GUIRF1
             btnRegistrarCliente.Text = LM_327LG.ObtenerString("button.btnRegistrarCliente");
             btnRegistrarPrestamo.Text = LM_327LG.ObtenerString("button.btnRegistrarPrestamo");
             //btnFiltrar.Text = LM_327LG.ObtenerString("button.btnFiltrarClientes");
-            btnSeleccionarCliente.Text = LM_327LG.ObtenerString("button.btnSeleccionarCliente");
             //strings libro seleccionado
             lblTituloLibro.Text = LM_327LG.ObtenerString("label.lblTituloLibro");
             lblAutor.Text = LM_327LG.ObtenerString("label.lblAutor");
@@ -243,9 +223,25 @@ namespace GUI_327LG.GUIRF1
 
         }
 
+        private void MostrarCorreo(object? sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (!chkVerMail.Checked || e.ColumnIndex < 0 || dgvClientes.Columns[e.ColumnIndex].Name != "Email_327LG"
+                || e.Value is not string correo) return;
+            try
+            {
+                e.Value = Encriptador_327LG.DesencriptarReversible_327LG(correo);
+            }
+            catch (Exception ex) when (ex is FormatException or InvalidOperationException or
+                System.Security.Cryptography.CryptographicException or ArgumentException)
+            {
+                e.Value = LM_327LG.Idioma_327LG == "english" ? "Unavailable" : "No disponible";
+            }
+            e.FormattingApplied = true;
+        }
+
         private void chkVerMail_CheckedChanged(object sender, EventArgs e)
         {
-            CargarGrillaClientes_327LG();
+            dgvClientes.Columna("Email_327LG").Visible = chkVerMail.Checked;
         }
     }
 }

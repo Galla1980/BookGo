@@ -26,6 +26,7 @@ dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --verificar-interfaz
 | [Bitácora y mensajes](../GUI_327LG/VerificacionInterfaz.cs) | Selección de dos operadores, limpieza de la selección y mensajes en español e inglés sin detalles técnicos. |
 | [Seguridad](../Seguridad.Tests/ProteccionTests.cs) | Generación y verificación de contraseñas, cifrado, claves ausentes, formatos anteriores y datos alterados. |
 | [Integración con SQL Server](../Demo/Program.cs) | Inicio de sesión, permisos, clientes, reportes, movimientos, rechazos y reversión de cambios. El último control verifica el cierre de la sesión temporal. |
+| [Inicio de biblioteca](../GUI_327LG/VerificacionInterfaz.cs) | Comprueba la vista sin sesión, dos tamaños, filtros, idioma, búsqueda sin tildes, selección de libro y de préstamo e historial. El recorrido abre los formularios y ejecuta el alta y la devolución desde la BLL sobre LocalDB. Los diálogos de confirmación se revisan manualmente. |
 | [Interfaz](../GUI_327LG/Program.cs) | La aplicación carga los formularios en segundo plano, ingresa con la cuenta de la demo, comprueba los datos de lectores y cambia el idioma. También prueba los cuatro tipos de [reporte PDF](../GUI_327LG/VerificacionReportes.cs) sin abrir un visor. El éxito se indica con código de salida 0. |
 
 La [verificación de interfaz](../GUI_327LG/VerificacionInterfaz.cs) también selecciona usuarios con la aplicación en inglés. La ventana de reparación se construye con la referencia a su formulario padre y se libera sin iniciar la reparación.
@@ -41,7 +42,7 @@ La [verificación de interfaz](../GUI_327LG/VerificacionInterfaz.cs) también se
 
 ## Generar capturas
 
-Después de compilar, la siguiente orden vuelve a crear las cuatro imágenes en `docs/capturas`. Usa el contenido de las ventanas WinForms y una sesión nueva, sin capturar el escritorio ni la ventana de credenciales.
+Después de compilar, la siguiente orden vuelve a crear las seis imágenes en `docs/capturas`. Usa el contenido de las ventanas WinForms y una sesión nueva, sin capturar el escritorio ni la ventana de credenciales.
 
 ```powershell
 dotnet GUI_327LG/bin/Release/net10.0-windows/BookAndGo.dll --capturas

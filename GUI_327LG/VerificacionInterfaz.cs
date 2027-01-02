@@ -1,9 +1,103 @@
 using BE_327LG;
+using BLL_327LG;
+using GUI_327LG.GUIRF1;
+using Services_327LG.Observer_327LG;
 
 namespace GUI_327LG;
 
 internal static class VerificacionInterfaz
 {
+    internal static void ComprobarInicioCerrado(Form inicio)
+    {
+        var tabla = (DataGridView)inicio.Controls.Find("dgvInicio", true).Single();
+        if (tabla.Visible || tabla.Rows.Count != 0 || inicio.Controls.Find("txtBuscar", true).Single().Text != "")
+            throw new InvalidOperationException("El inicio conserva información sin sesión.");
+    }
+
+    internal static void ComprobarBiblioteca(Form principal, FormMenuPrincipal_327LG inicio, LanguageManager_327LG idiomas,
+        IBLLPrestamo_327LG prestamos, BLLEjemplar_327LG inventario)
+    {
+        static void Exigir(bool cumple, string caso)
+        {
+            if (!cumple) throw new InvalidOperationException("Inicio · " + caso);
+        }
+        Control Buscar(string nombre) => inicio.Controls.Find(nombre, true).Single();
+        var tabla = (DataGridView)Buscar("dgvInicio");
+        var buscar = Buscar("txtBuscar");
+        var filtro = (ComboBox)Buscar("cmbFiltro");
+        var accion = (Button)Buscar("btnAccion");
+        var estado = Buscar("lblEstado");
+        Exigir(tabla.Visible && tabla.Rows.Count == 4 && estado.Text.Contains("5 de 6"), "inventario inicial");
+        var normal = principal.ClientSize;
+        principal.ClientSize = new Size(860, 560);
+        Exigir(buscar.Right < filtro.Left && filtro.Right < accion.Left && tabla.Height > 100 &&
+            accion.Right <= inicio.ClientSize.Width, "distribución en ventana reducida");
+        principal.ClientSize = normal;
+        tabla.CurrentCell = tabla.Rows[2].Cells[0];
+        Exigir(Buscar("lblDetalle").Text.Contains(tabla.CurrentCell.Texto()), "cambio de fila");
+        buscar.Text = "xyz";
+        Exigir(tabla.Rows.Count == 0 && !accion.Enabled, "búsqueda vacía");
+        buscar.Text = "ULTIMO";
+        Exigir(tabla.Rows.Count == 1 && accion.Enabled, "búsqueda sin tilde");
+        ((RadioButton)Buscar("rbLectores")).Checked = true;
+        filtro.SelectedIndex = 1;
+        Exigir(tabla.Rows.Count == 2 && !accion.Visible, "lectores sin préstamo");
+        buscar.Text = "00000013";
+        Exigir(tabla.Rows.Count == 1 && tabla.CurrentRow?.Tag is BECliente_327LG, "DNI");
+        idiomas.CambiarIdioma_327LG("english");
+        Exigir(filtro.SelectedIndex == 1 && tabla.Columns[0].HeaderText == "Reader" && tabla.Rows.Count == 1, "idioma");
+        idiomas.CambiarIdioma_327LG("spanish");
+        ((RadioButton)Buscar("rbCatalogo")).Checked = true;
+        buscar.Text = "algoritmos";
+        accion.PerformClick();
+        using var alta = principal.MdiChildren.OfType<FormRegistrarPrestamo_327LG>().Single();
+        Exigir(alta.Controls.Find("txtTitulo", true).Single().Text == "La casa de los algoritmos", "libro sugerido");
+        var clientes = (DataGridView)alta.Controls.Find("dgvClientes", true).Single();
+        var cora = clientes.Rows.Cast<DataGridViewRow>().Single(f => f.Cells["DNI_327LG"].Texto() == "00000013");
+        clientes.CurrentCell = cora.Cells["DNI_327LG"];
+        var lector = (BECliente_327LG)cora.DataBoundItem!;
+        var correo = lector.Email_327LG;
+        ((CheckBox)alta.Controls.Find("chkVerMail", true).Single()).Checked = true;
+        Exigir(cora.Selected && cora.Cells["Email_327LG"].FormattedValue?.ToString() == "lector3@example.invalid"
+            && lector.Email_327LG == correo, "mostrar el correo conserva la selección y el dato enlazado");
+
+        // Ejecutar las operaciones reales en la base temporal sin automatizar los diálogos de confirmación.
+        var copia = inventario.ObtenerEjemplares("0000000000004").First(e => e.Estado_327LG == Estado_327LG.Disponible);
+        prestamos.RegistrarPrestamo_327LG(lector, copia);
+        alta.Close();
+        Exigir(estado.Text.Contains("4 de 6") && tabla.Rows.Count == 1, "actualizar stock conservando la búsqueda");
+        ((RadioButton)Buscar("rbPrestamos")).Checked = true;
+        Exigir(tabla.Rows.Count == 2, "préstamos activos");
+        filtro.SelectedIndex = 1;
+        buscar.Text = "Bruno";
+        Exigir(tabla.Rows.Count == 1 && !accion.Enabled, "devolución cerrada");
+        buscar.Text = "Cora";
+        var prestamo = (BEPrestamo_327LG)tabla.CurrentRow!.Tag!;
+        accion.PerformClick();
+        using var devolver = principal.MdiChildren.OfType<FormRegDevolucion_327LG>().Single();
+        var pendientes = (DataGridView)devolver.Controls.Find("dgvPrestamos", true).Single();
+        Exigir(pendientes.Rows.Count == 2 && pendientes.SelectedRows.Count == 1 &&
+            Equals(pendientes.SelectedRows[0].Cells[0].Value, prestamo.nroPrestamo_327LG), "préstamo sugerido");
+        prestamos.RegistrarDevolucion_327LG(prestamo, Estado_327LG.Disponible);
+        devolver.Close();
+        Exigir(estado.Text.Contains("5 de 6") && buscar.Text == "Cora" && filtro.SelectedIndex == 1 &&
+            tabla.Rows.Count == 1 && !accion.Enabled, "devolución e historial");
+
+        // Un título con una sola copia debe desaparecer al filtrar por disponibilidad.
+        var unica = inventario.ObtenerEjemplares("0000000000003").Single();
+        prestamos.RegistrarPrestamo_327LG(lector, unica);
+        inicio.Actualizar_327LG();
+        ((RadioButton)Buscar("rbCatalogo")).Checked = true;
+        buscar.Text = unica.ISBN_327LG;
+        Exigir(tabla.Rows.Count == 1 && !accion.Enabled, "título sin copias libres");
+        filtro.SelectedIndex = 1;
+        Exigir(tabla.Rows.Count == 0 && !accion.Enabled, "filtrar por disponibilidad");
+        var pendiente = prestamos.ObtenerPrestamos_327LG(lector.DNI_327LG).Single(p => p.Activo_327LG);
+        prestamos.RegistrarDevolucion_327LG(pendiente, Estado_327LG.Disponible);
+        inicio.Actualizar_327LG();
+        Exigir(tabla.Rows.Count == 1 && accion.Enabled, "recuperar disponibilidad");
+    }
+
     internal static void ComprobarUsuarios(Form usuarios)
     {
         var tabla = (DataGridView)usuarios.Controls.Find("dgvUsuarios", true).Single();

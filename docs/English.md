@@ -18,7 +18,7 @@ Open **Usuario → Iniciar sesión** and confirm the prefilled demo credentials.
 
 ## Try a loan and a return
 
-Choose Cora Prueba, reader `00000013`, and lend her one copy of *La casa de los algoritmos*. Available copies drop from five to four. Return the book in available condition and check the dashboard again.
+In **Catalog**, press **Ctrl + F** and search for *algoritmos*. Click **New loan**. Select the row for Cora Prueba, reader `00000013`, and lend her one copy of *La casa de los algoritmos*. Available copies drop from five to four. In [Loans](capturas/movimientos.png), look up Cora, click **Register return** and confirm the copy is available. Check the count again and find her in [Readers](capturas/lectores.png).
 
 [Catalog](capturas/catalogo.png) · [New loan](capturas/prestamos.png) · [Returns](capturas/devoluciones.png)
 

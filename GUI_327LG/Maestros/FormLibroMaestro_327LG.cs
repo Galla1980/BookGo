@@ -84,11 +84,11 @@ namespace GUI_327LG.Maestros
                            Edicion = x.edicion_327LG
                        };
             dgvLibros.DataSource = linq.ToList();
-            dgvLibros.Columna("ISBN").FillWeight = 100;
+            dgvLibros.Columna("ISBN").FillWeight = 123;
             dgvLibros.Columna("Titulo").FillWeight = 210;
             dgvLibros.Columna("Titulo").HeaderText = LM_327LG.Idioma_327LG == "english" ? "Title" : "Título";
             dgvLibros.Columna("Edicion").HeaderText = LM_327LG.Idioma_327LG == "english" ? "Edition" : "Edición";
-            dgvLibros.Columna("Autor").FillWeight = 150;
+            dgvLibros.Columna("Autor").FillWeight = 123;
             dgvLibros.Columna("Editorial").FillWeight = 120;
             dgvLibros.Columna("Edicion").FillWeight = 80;
         }

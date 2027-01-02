@@ -42,6 +42,8 @@ internal static class Program
                 principal.WindowState = FormWindowState.Normal;
                 principal.ClientSize = new Size(1220, 720);
                 Cargar(principal);
+                var panel = principal.MdiChildren.OfType<FormMenuPrincipal_327LG>().Single();
+                VerificacionInterfaz.ComprobarInicioCerrado(panel);
                 Cargar(login);
                 var usuario = login.Controls.Find("txtUsuario", true).Single().Text;
                 var clave = login.Controls.Find("txtContraseña", true).Single().Text;
@@ -58,6 +60,9 @@ internal static class Program
                 if (!capturar)
                 {
                     servicios.GetRequiredService<VerificacionReportes>().Ejecutar();
+                    VerificacionInterfaz.ComprobarBiblioteca(principal, panel, idiomas,
+                        servicios.GetRequiredService<IBLLPrestamo_327LG>(),
+                        servicios.GetRequiredService<BLLEjemplar_327LG>());
                     // Probar también tablas vacías y cambios de idioma con los formularios cargados.
                     using var clientes = ventanas.Crear<FormRegistrarCliente_327LG>();
                     using var seleccion = ventanas.Crear<FormSeleccionarLibro_327LG>();
@@ -100,9 +105,13 @@ internal static class Program
                         Directory.CreateDirectory("docs/capturas");
                         bitmap.Save($"docs/capturas/{archivo}.png", System.Drawing.Imaging.ImageFormat.Png);
                     }
-                    var panel = principal.MdiChildren.OfType<FormMenuPrincipal_327LG>().Single();
+
                     panel.Actualizar_327LG();
                     Guardar(panel, "inicio");
+                    ((RadioButton)panel.Controls.Find("rbPrestamos", true).Single()).Checked = true;
+                    Guardar(panel, "movimientos");
+                    ((RadioButton)panel.Controls.Find("rbLectores", true).Single()).Checked = true;
+                    Guardar(panel, "lectores");
                     using var libros = ventanas.Crear<Maestros.FormLibroMaestro_327LG>();
                     Cargar(libros);
                     Guardar(libros, "catalogo");
@@ -118,6 +127,9 @@ internal static class Program
                     fila.Selected = true;
                     Guardar(prestamos, "prestamos");
                 }
+                servicios.GetRequiredService<BLLUsuario_327LG>().CerrarSesion_327LG();
+                principal.ActualizarFormulario_327LG();
+                VerificacionInterfaz.ComprobarInicioCerrado(panel);
             }
             else
             {

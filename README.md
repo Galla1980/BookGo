@@ -22,24 +22,17 @@ Abrí **Usuario → Iniciar sesión** y confirmá los datos precargados. La demo
 
 ## Un préstamo paso a paso
 
-**1 · Consultá el catálogo.** Cada título puede tener varios ejemplares. En la pantalla inicial se ve que *La biblioteca de las mareas* tiene dos copias y una está prestada.
+**1 · Buscá un libro.** En **Catálogo**, usá **Ctrl + F** y escribí "algoritmos". Seleccioná *La casa de los algoritmos*. La columna **Disponibles** muestra cuántas copias se pueden prestar. Para editar las fichas, usá [el catálogo de Maestros](docs/capturas/catalogo.png).
 
-![Catálogo de cuatro libros con título, autor, editorial y edición](docs/capturas/catalogo.png)
-
-**2 · Registrá el préstamo.** En **Préstamos → Registrar préstamo**, elegí a Cora Prueba y pulsá **Seleccionar cliente**. En **Seleccionar libro**, elegí un ejemplar de *La casa de los algoritmos*. Confirmá el préstamo y la seña simulada. El panel pasará de cinco a cuatro ejemplares disponibles.
+**2 · Registrá el préstamo.** Pulsá **Nuevo préstamo**. El formulario propone una copia disponible del libro. Elegí la fila de Cora Prueba, pulsá **Registrar préstamo** y confirmá la seña simulada. Al volver al inicio quedan cuatro de los seis ejemplares disponibles.
 
 ![Cora Prueba y un ejemplar de La casa de los algoritmos en el formulario de préstamo](docs/capturas/prestamos.png)
 
-**3 · Comprobá la devolución.** En **Préstamos → Registrar devolución**, buscá a Cora con el identificador ficticio `00000013`. Devolvé el ejemplar como **Disponible**. El panel volverá a mostrar cinco ejemplares disponibles.
+**3 · Devolvé el ejemplar.** En la [pestaña Préstamos](docs/capturas/movimientos.png), buscá a Cora y pulsá **Registrar devolución**. Revisá la fila seleccionada, dejá el estado en **Disponible** y confirmá con **Registrar devolución**. El total vuelve a cinco. Elegí **Todo el historial** para consultar el préstamo cerrado.
 
-<details>
-<summary>Ver la pantalla de devoluciones al iniciar la demo</summary>
+![Formulario de devolución con el préstamo activo de Alba al inicio de la demo](docs/capturas/devoluciones.png)
 
-La biblioteca comienza con un préstamo abierto y otro devuelto fuera de plazo. Las fechas son relativas al día de ejecución.
-
-![Préstamo pendiente de Alba y devolución de Bruno registrada dos días después del vencimiento](docs/capturas/devoluciones.png)
-
-</details>
+En [Lectores](docs/capturas/lectores.png) podés buscar por nombre o DNI y filtrar a quienes no tienen préstamos. Las fechas de la demo se calculan al iniciar la aplicación.
 
 ## Del requisito al código
 

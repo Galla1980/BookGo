@@ -153,8 +153,12 @@ namespace GUI_327LG
 
         }
 
+        internal bool SesionIniciada => sesion.IsLoggedIn_327LG();
+        internal bool BibliotecaHabilitada => SesionIniciada && prestamosItem.Enabled;
+
         public void ActualizarFormulario_327LG()
         {
+            prestamosItem.Enabled = false;
 
             if (sesion.UsuarioActual is { } usuario)
             {
@@ -195,6 +199,7 @@ namespace GUI_327LG
                     if (bllPerfil_327LG.FamiliaContienePermiso_327LG(usuario.rol_327LG, new BEPermiso_327LG(4, "Prestamos")))
                     {
                         prestamosItem.Enabled = true;
+                        menuPrincipal_327LG?.Actualizar_327LG();
                     }
                     if (bllPerfil_327LG.FamiliaContienePermiso_327LG(usuario.rol_327LG, new BEPermiso_327LG(6, "Reposición")) || bllPerfil_327LG.FamiliaContienePermiso_327LG(usuario.rol_327LG, new BEPermiso_327LG(7, "Encargado")))
                     {
@@ -249,12 +254,14 @@ namespace GUI_327LG
             AbrirFormulario_327LG<FormGestionUsuarios_327LG>();
         }
 
-        private void AbrirFormulario_327LG<T>() where T : Form
+        internal void AbrirFormulario_327LG<T>(Action<T>? preparar = null) where T : Form
         {
-            var form = Application.OpenForms.OfType<T>().FirstOrDefault();
+            var form = MdiChildren.OfType<T>().FirstOrDefault();
             if (form != null)
             {
-                form.BringToFront();
+                // Si ya hay una operación en curso, conservar las elecciones del operador.
+                if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
+                form.Activate();
             }
             else
             {
@@ -266,6 +273,7 @@ namespace GUI_327LG
                         menuPrincipal_327LG.Actualizar_327LG();
                 };
                 form.Show();
+                preparar?.Invoke(form);
             }
         }
         public void CerrarFormularios()
